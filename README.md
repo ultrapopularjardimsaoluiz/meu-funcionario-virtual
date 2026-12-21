@@ -32,3 +32,6 @@ antes de apontar DNS.
 3. Apontar o domínio no Registro.br (A @ ×4 do GitHub Pages + CNAME www),
    igual ao Idade Real do Seu Pet, e aguardar HTTPS.
 4. Conferir ao vivo: página, prévia de compartilhamento e botão WhatsApp.
+
+## Painel do dono (/painel)
+Tela mobile do lojista vendo o Vini trabalhar: status/pose animada, números do dia e extrato de atividades clicável (abre a conversa). Hoje roda em modo demonstração com clientes simulados da Inspired. A tela só escuta eventos via `ViniPainel.emit('status'|'atividade'|'numeros', dados)`; para ligar o WhatsApp real, o webhook emite os mesmos eventos no lugar da simulação, sem refazer a tela.
