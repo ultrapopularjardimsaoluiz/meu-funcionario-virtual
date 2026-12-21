@@ -68,6 +68,9 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .vini-stack img.vini.on{opacity:1}
 .vini-stack.rapida img.vini{transition:opacity .12s ease}
 .rig{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.vini-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:26px;box-shadow:0 18px 40px rgba(10,47,110,.18);opacity:0;transition:opacity .35s ease}
+.vini-video.on{opacity:1}
+video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .rig.on{opacity:1}
 .rig img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rig .cabeca{position:absolute;inset:0;transform-origin:66.3% 60.4%;animation:cabeca 4.2s ease-in-out infinite}
@@ -126,7 +129,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
   <div class="stage">
    <div class="vini-box">
     <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Online e pronto!</span></span></div>
-    <div class="vini-wrap"><div class="vini-stack" id="viniStack"><img class="vini" id="viniA" src="poses/vini-acenando.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="552" height="560" fetchpriority="high"><img class="vini" id="viniB" src="poses/vini-celular.webp" alt="" aria-hidden="true" width="552" height="560"><div class="rig on" id="viniRig" aria-hidden="true"><img src="poses/rig-base.webp" alt="" width="552" height="560"><div class="cabeca"><img src="poses/rig-cabeca.webp" alt="" width="552" height="560"><img class="boca-fundo" src="poses/rig-boca-fundo.webp" alt="" width="552" height="560"><img class="boca" src="poses/rig-boca.webp" alt="" width="552" height="560"><img class="piscada" src="poses/rig-piscada.webp" alt="" width="552" height="560"></div><img class="braco" src="poses/rig-braco.webp" alt="" width="552" height="560"></div></div></div>
+    <div class="vini-wrap"><div class="vini-stack" id="viniStack"><img class="vini" id="viniA" src="poses/vini-acenando.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="552" height="560" fetchpriority="high"><img class="vini" id="viniB" src="poses/vini-celular.webp" alt="" aria-hidden="true" width="552" height="560"><video class="vini-video on" id="viniVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" autoplay muted loop playsinline preload="auto" aria-label="Vini acenando"></video></div></div>
     <div class="sombra" aria-hidden="true"></div>
     <div><span class="balao"><span id="balaoTxt">Oi, eu sou o Vini</span><span class="cursor" aria-hidden="true"></span></span></div>
    </div>
@@ -150,7 +153,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  <div class="wrap">
   <h2>Como funciona</h2>
   <p class="lead">Sem programar, sem complicação. Você monta pelo celular.</p>
-  <img class="pose" src="poses/vini-notebook.webp" alt="Vini sentado trabalhando no notebook" width="552" height="560" loading="lazy">
+  <video class="pose" src="poses/vini-notebook.mp4" poster="poses/vini-notebook.webp" autoplay muted loop playsinline preload="metadata" width="552" height="582" aria-label="Vini trabalhando no notebook"></video>
   <div class="passos">
    <div class="passo"><span class="n">1</span><h3>Você monta</h3><p>Escolhe a área do seu negócio, o nome do atendente e o jeito dele falar com seus clientes.</p></div>
    <div class="passo"><span class="n">2</span><h3>Ele aprende seu negócio</h3><p>Você informa serviços, preços, horários e as perguntas que os clientes mais fazem. Ele passa a responder com as suas informações.</p></div>
@@ -275,7 +278,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   var balaoTxt = document.getElementById('balaoTxt');
   var stack = document.getElementById('viniStack');
   var camadas = [document.getElementById('viniA'), document.getElementById('viniB')];
-  var rig = document.getElementById('viniRig');
+  var rig = document.getElementById('viniVideo');
   var frente = 0, poseAtual = 'acenando', poseBase = 'acenando';
   var digitando = false, falandoAberta = false;
   var msgs = document.querySelectorAll('.chat .msg[data-step]');
@@ -309,6 +312,7 @@ document.querySelectorAll('.montar').forEach(function(b){
     }
   }
   stack.addEventListener('animationend', function(){ stack.classList.remove('pula'); });
+  document.querySelectorAll('video').forEach(function(v){ if (reduz) { v.removeAttribute('autoplay'); v.pause(); } });
   if (reduz) { mostrar(5); statusTxt.textContent = CICLO[0].status; balaoTxt.textContent = FRASES[0]; return; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function(e){ visivel = e[0].isIntersecting; }).observe(stack);
@@ -335,15 +339,15 @@ document.querySelectorAll('.montar').forEach(function(b){
   // piscar a cada 3s (na pose principal)
   setInterval(function(){
     if (pausado() || poseBase !== 'acenando') return;
-    rig.classList.add('piscando');
-    setTimeout(function(){ rig.classList.remove('piscando'); }, 150);
+    
+    
   }, 3000);
   // boca alternando enquanto o balão digita (na pose principal)
   setInterval(function(){
-    if (pausado() || poseBase !== 'acenando') { rig.classList.remove('falando'); return; }
-    if (!digitando) { rig.classList.remove('falando'); return; }
+    if (pausado() || poseBase !== 'acenando') return;
+    if (!digitando) return;
     falandoAberta = !falandoAberta;
-    rig.classList.toggle('falando', falandoAberta);
+    falandoAberta = falandoAberta;
   }, 230);
   // balão com efeito de digitação, troca a cada 3s
   var fi = 0;
