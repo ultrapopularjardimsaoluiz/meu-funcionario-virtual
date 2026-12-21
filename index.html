@@ -439,8 +439,60 @@ document.querySelectorAll('.montar').forEach(function(b){
 <script>
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
- var sx,sy,ox,oy,moved=false;
- el.onclick=function(e){e.preventDefault(); i=(i+1)%3; aplicar();};
+ var sx,sy,ox,oy,moved=false,grande=false;
+ function aplicar(){
+  el.classList.remove('pequeno','medio','grande');
+  el.classList.add(grande?'grande':'medio');
+  if(el.style.left){
+   var x=Math.min(Math.max(0,parseFloat(el.style.left)),innerWidth-el.offsetWidth);
+   var y=Math.min(Math.max(0,parseFloat(el.style.top)),innerHeight-el.offsetHeight);
+   el.style.left=x+'px'; el.style.top=y+'px';
+  }
+ }
+ aplicar();
+ el.addEventListener('pointerdown',function(e){
+  sx=e.clientX; sy=e.clientY; moved=false;
+  var r=el.getBoundingClientRect(); ox=r.left; oy=r.top;
+  try{el.setPointerCapture(e.pointerId);}catch(_){}
+ });
+ el.addEventListener('pointermove',function(e){
+  if(sx===undefined) return;
+  var dx=e.clientX-sx, dy=e.clientY-sy;
+  if(Math.abs(dx)+Math.abs(dy)>8) moved=true;
+  if(!moved) return;
+  var x=Math.min(Math.max(0,ox+dx),innerWidth-el.offsetWidth);
+  var y=Math.min(Math.max(0,oy+dy),innerHeight-el.offsetHeight);
+  el.style.left=x+'px'; el.style.top=y+'px';
+  el.style.right='auto'; el.style.bottom='auto';
+ });
+ el.addEventListener('pointerup',function(){
+  if(sx===undefined) return;
+  sx=undefined;
+  if(!moved){ grande=!grande; aplicar(); }
+ });
+ el.addEventListener('pointercancel',function(){sx=undefined;});
+ el.addEventListener('click',function(e){e.preventDefault();});
+})();
+</script>
+<script>
+window.viniEstado=function(pose,status){
+ var v=document.getElementById('viniFlutuanteVideo'),s=document.getElementById('viniStatus');
+ if(v&&v.dataset.pose!==pose){v.dataset.pose=pose;v.src='poses/vini-'+pose+'.mp4';v.poster='poses/vini-'+pose+'.webp';v.play().catch(function(){});}
+ if(s&&status)s.textContent=status;
+};
+</script>
+<div id="instalarVini" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:70;background:#0a2a5e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);align-items:center;gap:12px">
+<img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px">
+<div style="flex:1;font-size:14px"><strong>Fixar o Vini na tela</strong><br>Abre igual aplicativo, sem procurar o link.</div>
+<button id="instalarBtn" style="background:#fff;color:#0a2a5e;border:0;border-radius:999px;padding:10px 16px;font-weight:800">Fixar</button>
+<button id="instalarFechar" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button></div>
+<script>
+(function(){
+ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+ var deferred=null,box=document.getElementById('instalarVini');
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
+ document.getElementById('instalarBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
+ document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';});
 })();
 </script>
 </body>
