@@ -385,7 +385,7 @@
   var ctaEl = document.getElementById('testeCta');
   if (!chipsEl || !chatEl) return;
 
-  var VINI_API_URL = ''; // preencher com URL da Vercel quando ligar a IA
+  var VINI_API_URL = 'https://meu-funcionario-virtual-api-vini.vercel.app'; // preencher com URL da Vercel quando ligar a IA
   var atual = 'pet';
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
   function bolha(texto, quem){
