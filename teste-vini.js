@@ -261,6 +261,22 @@
     chatEl.scrollTop = chatEl.scrollHeight;
     return d;
   }
+
+  var GERAIS = [
+    [/^(oi|ola|opa|e ai|bom dia|boa tarde|boa noite)\b/, 'Olá! Tudo bem? Sou o Vini 😊 Me fala o que você precisa que eu já te ajudo.'],
+    [/(fazer|quero|preciso).{0,12}pedido|quero pedir|fazer uma compra|quero comprar/, 'Claro, pode fazer! Qual seria o seu pedido? Me fala o produto e a quantidade que eu já anoto aqui pra você 📝'],
+    [/^(obrigad|valeu|agradec)/, 'Imagina, eu que agradeço! Precisando de mais alguma coisa, é só chamar 😊'],
+    [/^(tchau|ate mais|ate logo|fui)\b/, 'Até mais! Obrigado pela preferência 👋 Qualquer coisa, tô por aqui.'],
+    [/^(sim|pode|quero|isso|beleza|ok|ta bom)\b/, 'Perfeito! Me passa seu nome e o que você precisa que eu já deixo tudo anotado ✅'],
+    [/^(nao|agora nao|depois)\b/, 'Sem problema! Fico por aqui quando precisar 😊'],
+    [/quanto tempo|demora quanto/, null],
+    [/^(voce|vc) (e|eh) (um )?(robo|humano|pessoa)/, 'Sou o Vini, atendente virtual da loja 🤖 Resolvo o dia a dia e chamo o dono quando precisa de um humano.'],
+    [/tudo bem|como vai|como voce esta/, 'Tudo ótimo por aqui, obrigado! E você? Me fala o que procura que eu te ajudo 😊']
+  ];
+  function geral(p){
+    for (var i=0;i<GERAIS.length;i++){ if (GERAIS[i][1] && GERAIS[i][0].test(p)) return GERAIS[i][1]; }
+    return null;
+  }
   var ultimoTema = null;
   function responder(pergunta){
     bolha(pergunta, 'cliente');
@@ -279,6 +295,8 @@
     var curta = p.split(/\s+/).length <= 5;
     setTimeout(function(){
       dig.remove();
+      var g = geral(p);
+      if (g && (!ranque.length || /pedido|pedir|comprar|^(oi|ola|bom dia|boa tarde|boa noite|obrigad|tchau)/.test(p))) { bolha(g, 'vini'); return; }
       if (!ranque.length) {
         bolha('Boa pergunta! Essa eu não tenho na ponta da língua — já chamei o dono da loja pra te responder pessoalmente. É assim que eu trabalho: resolvo o repetitivo e chamo o humano quando precisa 😉', 'vini');
         return;
