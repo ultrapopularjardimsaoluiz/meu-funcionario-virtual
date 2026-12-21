@@ -130,7 +130,86 @@
         ['Vocês fazem backup e transferência?', ['backup','transferencia','passar','dados','formatar'], 'Fazemos transferência de dados e backup na troca de aparelho (exemplo).'],
         ['Que horas abre?', ['horario','abre','fecha','funciona'], 'Abrimos de segunda a sábado, das 9h às 19h (horário de exemplo).'],
         ['Compram celular usado?', ['compram','vender','usado','avaliacao','troca'], 'Avaliamos seu usado na troca por um novo (exemplo). Traz ele aqui que a gente avalia na hora.']
+      ]},
+    academia: { nome:'Academia e suplementos', ico:'🏋️', loja:'Academia Força Total (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente da Academia Força Total 🏋️ Posso ajudar com planos, aula experimental e suplementos como whey e creatina. Bora treinar?',
+      qa:[
+        ['Quanto custa o whey protein?', ['whey','whey protein','proteina em po','isolado','concentrado'], 'Temos whey concentrado, isolado e 3W a partir de R$ 129 o pote de 900g (valor de exemplo). Quer que eu te mostre as marcas e sabores?'],
+        ['Vocês têm creatina?', ['creatina','creatine','monohidratada'], 'Temos creatina monohidratada pura de 300g e 500g (exemplo), com laudo da marca. Quer que eu separe uma pra você?'],
+        ['Tem barra de proteína?', ['barra de proteina','barrinha','protein bar','snack proteico'], 'Temos barrinhas de proteína de vários sabores (exemplo), inclusive caixa fechada com desconto. Quer levar pra semana toda?'],
+        ['Quanto é o plano mensal?', ['plano mensal','mensalidade','plano anual','quanto custa treinar','preco da academia'], 'O plano mensal sai R$ 119 e o anual sai bem mais em conta por mês (valores de exemplo), sem taxa escondida. Quer que eu calcule o melhor pra você?'],
+        ['Posso fazer aula experimental?', ['aula experimental','experimentar','conhecer','teste gratis','primeira aula'], 'Pode sim! A primeira aula é experimental e gratuita (exemplo). Me fala seu nome e o melhor horário que já deixo agendado ✅'],
+        ['Vocês têm personal trainer?', ['personal','personal trainer','treino personalizado','acompanhamento'], 'Temos personais parceiros com pacotes de 8 e 12 aulas (exemplo). Quer que eu te passe os valores e horários livres?'],
+        ['Que horas a academia abre?', ['abre','fecha','horario','funciona','horario de pico','lotada'], 'Abrimos de segunda a sexta das 5h às 23h e sábado até às 14h (horário de exemplo). O pico é das 18h às 20h — de manhã é bem mais tranquilo.'],
+        ['Como faço a matrícula?', ['matricula','inscricao','comecar','cadastrar','documentos'], 'A matrícula é rapidinha: documento com foto e a primeira mensalidade (exemplo). Dá pra começar hoje mesmo. Quer que eu já deixe seu cadastro pronto?'],
+        ['Tem pré-treino?', ['pre-treino','pre treino','pre workout','cafeina','energia pra treinar'], 'Temos pré-treino com e sem cafeína (exemplo). Atenção: quem tem pressão alta ou problema no coração precisa de liberação médica antes, tá? Quer ver as opções?']
+      ]},
+    acougue: { nome:'Açougue', ico:'🥩', loja:'Açougue Boi na Brasa (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente do Açougue Boi na Brasa 🥩 Posso ajudar com cortes, kit churrasco, encomenda e entrega. Vai sair um churrasco hoje?',
+      qa:[
+        ['Quanto tá a picanha?', ['picanha','preco da picanha','quilo da picanha'], 'A picanha tá R$ 69,90 o quilo (valor de exemplo), peça inteira ou fatiada do jeito que você gosta. Quer que eu separe uma?'],
+        ['Vocês têm kit churrasco?', ['kit churrasco','kit','churrasco pra','combo churrasco'], 'Temos kit churrasco pra 5, 10 e 20 pessoas (exemplo), com carne, linguiça, frango e carvão. Pra quantas pessoas é o seu?'],
+        ['Vocês entregam em casa?', ['entrega','entregam','delivery','motoboy'], 'Entregamos na região no mesmo dia (exemplo), carne embalada e refrigerada. Me passa seu bairro e a lista que eu já monto.'],
+        ['Posso encomendar pra sábado?', ['encomenda','encomendar','reservar','sabado','fim de semana'], 'Pode encomendar sim! Deixo seu corte separado e fresquinho pro horário que você passar (exemplo). O que vai ser?'],
+        ['Vocês cortam na hora?', ['cortam na hora','corte','fatiar','bife','pedaco'], 'Cortamos na hora, do tamanho que você pedir: bife, cubos pra espetinho, tiras pra strogonoff (exemplo). É só falar o corte.'],
+        ['Tem frango inteiro e coxa?', ['frango','coxa','sobrecoxa','peito de frango','file de frango'], 'Temos frango inteiro, coxa, sobrecoxa e filé de peito fresquinhos (exemplo). Quer temperado também?'],
+        ['Tem linguiça e espetinho?', ['linguica','espetinho','espeto','toscana','calabresa'], 'Temos linguiça toscana, calabresa e espetinhos montados de carne, frango e queijo coalho (exemplo). Quantos você precisa?'],
+        ['Vocês têm carne temperada?', ['temperada','temperado','marinada','pronta pra assar'], 'Temos cortes temperados e marinados prontos pra brasa ou forno (exemplo). Quer que eu te passe as opções do dia?'],
+        ['Que horas vocês abrem?', ['abre','fecha','horario','funciona','domingo'], 'Abrimos de segunda a sábado das 7h às 20h e domingo até às 13h (horário de exemplo), pra garantir o churrasco do almoço.']
+      ]},
+    padaria: { nome:'Padaria e confeitaria', ico:'🥐', loja:'Padaria Pão Dourado (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente da Padaria Pão Dourado 🥐 Posso ajudar com pão quentinho, bolo de encomenda e kit festa. O que vai ser hoje?',
+      qa:[
+        ['Que horas sai pão francês quentinho?', ['pao frances','quentinho','fornada','paozinho','sai o pao'], 'Tem fornada de pão francês às 6h, 11h e 16h (horário de exemplo) — sai quentinho e crocante. Quer que eu separe os seus?'],
+        ['Vocês fazem bolo de encomenda?', ['bolo de encomenda','encomendar bolo','bolo de aniversario','bolo'], 'Fazemos bolo de aniversário sob encomenda (exemplo), vários recheios e tamanhos. Pra quantas pessoas e pra quando é?'],
+        ['Tem salgado pra festa?', ['salgado','coxinha','bolinha de queijo','salgadinho','cento'], 'Temos salgadinhos por cento: coxinha, bolinha de queijo, risoles e empadinha (exemplo). Quer frito na hora ou congelado?'],
+        ['Vocês servem café da manhã?', ['cafe da manha','cafe','cappuccino','lanche','misto quente'], 'Servimos café, cappuccino, misto quente e pão na chapa o dia todo (exemplo). Quer montar seu café da manhã aqui?'],
+        ['Tem pão de queijo?', ['pao de queijo','queijo'], 'Tem pão de queijo quentinho saindo do forno várias vezes ao dia (exemplo), e também o pacote congelado pra assar em casa.'],
+        ['Vocês fazem torta?', ['torta','torta doce','torta salgada','cheesecake'], 'Temos tortas doces e salgadas na vitrine e por encomenda (exemplo): limão, morango, frango e palmito. Qual você procura?'],
+        ['Tem kit festa?', ['kit festa','kit','festa completa','combo festa'], 'Montamos kit festa com bolo, salgadinhos, docinhos e refrigerante (exemplo), do tamanho da sua festa. Pra quantas pessoas?'],
+        ['Vocês entregam?', ['entrega','entregam','delivery'], 'Entregamos na região (exemplo), inclusive encomenda de bolo com cuidado redobrado. Me passa seu bairro que confirmo.'],
+        ['Que horas abre?', ['abre','fecha','horario','funciona'], 'Abrimos todo dia das 6h às 21h (horário de exemplo), inclusive feriado.']
+      ]},
+    salao: { nome:'Salão e barbearia', ico:'💇', loja:'Salão Bela Forma (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente do Salão Bela Forma 💇 Posso ajudar com corte, coloração, unha, barba e agendamento. Quer marcar um horário?',
+      qa:[
+        ['Quanto custa o corte?', ['corte','cortar o cabelo','quanto custa cortar'], 'O corte feminino sai a partir de R$ 60 e o masculino a partir de R$ 35 (valores de exemplo), com lavagem inclusa. Quer agendar?'],
+        ['Vocês fazem escova e hidratação?', ['escova','hidratacao','progressiva','selagem','botox capilar'], 'Fazemos escova, hidratação profunda e reconstrução (exemplo). O resultado varia com o tipo do cabelo — na avaliação a gente te fala certinho o que ele precisa.'],
+        ['Vocês fazem coloração?', ['coloracao','tinta','pintar','luzes','mechas','loiro'], 'Fazemos coloração, luzes e mechas (exemplo). Antes de química fazemos teste de mecha pra segurança do seu cabelo, tá? Quer agendar a avaliação?'],
+        ['Tem manicure e pedicure?', ['unha','manicure','pedicure','esmalte','gel','alongamento'], 'Temos manicure, pedicure, esmaltação em gel e alongamento (exemplo). Quer marcar pé e mão juntos?'],
+        ['Fazem barba?', ['barba','barbearia','navalha'], 'Fazemos barba na navalha com toalha quente (exemplo), e combo corte + barba sai mais em conta. Quer um horário hoje?'],
+        ['Como agendo um horário?', ['agendar','marcar','horario','agenda','vaga'], 'É só me falar o serviço e o melhor dia e horário que eu já deixo reservado e confirmo aqui ✅ (demonstração)'],
+        ['Vocês têm pacote pra noiva?', ['noiva','pacote noiva','madrinha','formatura','debutante'], 'Temos pacote noiva com penteado, maquiagem e prova antes do grande dia (exemplo). Qual é a data? A gente monta tudo com calma.'],
+        ['Aceita Pix e cartão?', ['pix','cartao','pagamento','parcel'], 'Aceitamos Pix, cartão e dinheiro (exemplo). Pacotes maiores parcelamos.'],
+        ['Que horas vocês atendem?', ['abre','fecha','funciona','atende ate'], 'Atendemos de terça a sábado, das 9h às 19h (horário de exemplo). Sábado lota rápido — melhor agendar antes!']
+      ]},
+    oficina: { nome:'Oficina mecânica', ico:'🔧', loja:'Oficina Auto Center Silva (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente da Oficina Auto Center Silva 🔧 Posso ajudar com revisão, orçamento e agendamento. O que seu carro precisa?',
+      qa:[
+        ['Quanto custa a revisão?', ['revisao','revisar','manutencao preventiva'], 'A revisão completa sai a partir de R$ 299 mais as peças (valor de exemplo). O preço fechado a gente confirma depois de avaliar o carro, sem surpresa. Quer agendar?'],
+        ['Vocês trocam óleo?', ['troca de oleo','oleo','filtro de oleo'], 'Trocamos óleo e filtro na hora, com óleo da especificação do seu carro (exemplo). Me fala o modelo e ano que passo o valor.'],
+        ['Meu freio tá fazendo barulho', ['freio','pastilha','disco','barulho ao frear','pedal'], 'Barulho no freio não dá pra deixar pra depois 😟 Traz o carro pra gente avaliar pastilha e disco — o orçamento é sem compromisso e só fechamos depois do diagnóstico.'],
+        ['Vocês mexem com suspensão?', ['suspensao','amortecedor','mola','batendo','barulho na suspensao'], 'Mexemos com suspensão completa: amortecedor, bucha, pivô e bandeja (exemplo). Primeiro avaliamos e te mostramos o que realmente precisa trocar.'],
+        ['Como faço um orçamento?', ['orcamento','quanto custa','preco','valor'], 'Me conta o problema e o modelo do carro que já te passo uma estimativa. O orçamento fechado é só depois da avaliação na oficina (demonstração), pra não te prometer errado.'],
+        ['Qual o prazo do serviço?', ['prazo','demora','pronto','quanto tempo'], 'Serviço simples sai no mesmo dia (exemplo). O prazo certinho confirmamos depois do diagnóstico e da chegada das peças.'],
+        ['Vocês têm guincho?', ['guincho','reboque','carro quebrou','nao pega','pane'], 'Temos guincho parceiro 24h na região (exemplo). Me passa sua localização que já aciono e aviso a oficina.'],
+        ['Fazem alinhamento e balanceamento?', ['alinhamento','balanceamento','geometria','puxando'], 'Fazemos alinhamento, balanceamento e rodízio de pneus (exemplo), com relatório impresso do antes e depois.'],
+        ['Que horas a oficina abre?', ['abre','fecha','horario','funciona','sabado'], 'Abrimos de segunda a sexta das 8h às 18h e sábado até às 12h (horário de exemplo).']
+      ]},
+    cosmeticos: { nome:'Cosméticos e perfumes', ico:'💄', loja:'Loja Essência Cosméticos (loja de exemplo)',
+      saudacao:'Oi! Sou o Vini, atendente da Essência Cosméticos 💄 Posso ajudar com perfume, skincare, maquiagem e kit presente. O que você procura?',
+      qa:[
+        ['Vocês têm perfume importado?', ['perfume','importado','fragrancia','colonia'], 'Temos perfumes importados e nacionais (exemplo), com tester na loja pra você sentir na pele antes de levar. É pra você ou pra presente?'],
+        ['Tem produto pra skincare?', ['skincare','pele','serum','vitamina c','protetor solar','hidratante facial'], 'Temos linha completa de skincare: limpeza, sérum, hidratante e protetor solar (exemplo). Me conta seu tipo de pele que mostro as opções.'],
+        ['Vocês vendem maquiagem?', ['maquiagem','batom','base','rimel','mascara','sombra','blush'], 'Temos maquiagem completa, do básico ao profissional (exemplo), com provador na loja. Quer ajuda pra montar um kit?'],
+        ['Tem produto pra cabelo?', ['cabelo','shampoo','mascara capilar','oleo capilar','leave-in'], 'Temos shampoo, máscara, óleo e leave-in pra cada tipo de cabelo (exemplo): cacheado, liso, com química. Qual é o seu?'],
+        ['Vocês montam kit presente?', ['kit presente','presente','kit','cesta','lembrancinha'], 'Montamos kit presente na caixa decorada (exemplo), do tamanho do seu bolso, com cartãozinho. Pra quem é o presente?'],
+        ['Posso testar antes de comprar?', ['tester','testar','provar','amostra'], 'Pode! Temos tester de perfume e maquiagem na loja (exemplo) pra você experimentar sem compromisso.'],
+        ['Vocês trocam produto lacrado?', ['troca','trocar','lacrado','devolver'], 'Produto lacrado, com nota, trocamos em até 7 dias (exemplo). Produto aberto por higiene não conseguimos trocar, tá?'],
+        ['Vocês entregam?', ['entrega','entregam','delivery'], 'Entregamos na região no mesmo dia (exemplo), embalagem discreta e protegida. Me passa seu bairro.'],
+        ['Aceita Pix e parcela?', ['pix','cartao','parcela','pagamento'], 'Aceitamos Pix com desconto e parcelamos no cartão (exemplo).']
       ]}
+
   };
 
 
@@ -225,7 +304,62 @@
       ['Tem fone e smartwatch?', ['fone','smartwatch','relogio','caixa de som'], 'Temos fones, smartwatches e caixas de som (exemplo). Quer que eu te mostre as opções?'],
       ['Vocês entregam acessório?', ['entrega','entregam','delivery'], 'Entregamos acessórios na região (exemplo). Me passa seu bairro e o modelo do aparelho.'],
       ['Consertam placa?', ['placa','nao liga','curto','molhou placa'], 'Fazemos reparo de placa com avaliação prévia (exemplo) — o valor e prazo só fechamos depois do diagnóstico, sem promessa furada.']
+    ],
+    academia:[
+      ['Tem BCAA e glutamina?', ['bcaa','glutamina','aminoacido','eaa'], 'Temos BCAA, glutamina e EAA em pó e cápsula (exemplo). Quer que eu monte um combo com o whey? Sai mais em conta junto.'],
+      ['Vocês fazem avaliação física?', ['avaliacao fisica','bioimpedancia','medidas','percentual de gordura'], 'Fazemos avaliação física com bioimpedância (exemplo), inclusa no plano anual. Ela mostra onde você está pra montar o treino certo.'],
+      ['Vocês vendem roupa e acessório de treino?', ['roupa de treino','legging','camiseta','luva','coqueteleira','garrafa','cinto'], 'Temos roupa de treino, luvas, coqueteleira, garrafa e cinturão (exemplo) na lojinha da academia.'],
+      ['Vocês entregam suplemento?', ['entrega','entregam','delivery','entregar suplemento'], 'Entregamos suplemento na região no mesmo dia (exemplo). Me passa seu bairro e a lista que já monto seu pedido.'],
+      ['Posso parcelar o plano anual?', ['parcelar','parcela','cartao','recorrente'], 'O plano anual parcelamos no cartão e o mensal pode ser recorrente sem ocupar seu limite (exemplo). Quer que eu calcule?'],
+      ['Quero emagrecer rápido, o que tomo?', ['emagrecer','perder peso','queimar gordura','termogenico','resultado rapido'], 'Resultado vem de treino, alimentação e constância — suplemento sozinho não faz milagre, tá? Posso te mostrar as opções e agendar uma conversa com nosso professor pra montar seu plano.'],
+      ['Posso congelar meu plano?', ['congelar','pausar','trancar','viagem','atestado'], 'Dá pra congelar o plano em caso de viagem ou atestado (exemplo), sem perder os dias. Me fala o período que já deixo registrado.']
+    ],
+    acougue:[
+      ['Quanto tá a fraldinha e a alcatra?', ['fraldinha','alcatra','contrafile','contra file'], 'Fraldinha e alcatra estão com preço de exemplo na vitrine do dia — me fala quantos quilos que confirmo o valor e já separo o corte mais bonito.'],
+      ['Tem costela pra assar?', ['costela','costelao','janela','minga'], 'Temos costela janela e minga pra assar devagar (exemplo), cortada no tamanho da sua churrasqueira ou forno.'],
+      ['Vocês moem carne na hora?', ['moida','moer','patinho','acem','carne moida'], 'Moemos na hora o corte que você escolher — patinho, acém, coxão mole (exemplo) — pra você ver a qualidade.'],
+      ['Tem promoção do dia?', ['promocao do dia','oferta','desconto','promocao'], 'Todo dia tem um corte em promoção (exemplo). Quer que eu te mande a oferta de hoje?'],
+      ['Aceita Pix e cartão?', ['pix','cartao','pagamento','vale alimentacao'], 'Aceitamos Pix, cartão e vale-alimentação das principais bandeiras (exemplo).'],
+      ['A carne é fresca?', ['fresca','qualidade','procedencia','validade'], 'Trabalhamos com carne fresca, reposição diária e câmara fria controlada (exemplo). Cada corte tem etiqueta com data.'],
+      ['Tem osso e miúdo?', ['osso','miudo','figado','mocoto','rabada'], 'Temos osso pra caldo, rabada, mocotó e miúdos fresquinhos (exemplo), conforme o dia. Quer que eu reserve?']
+    ],
+    padaria:[
+      ['Tem bolo de pote e docinho?', ['bolo de pote','docinho','brigadeiro','beijinho','doce'], 'Temos bolo de pote, brigadeiro, beijinho e docinhos por cento pra festa (exemplo). Quer montar uma caixinha?'],
+      ['Vocês fazem pão de fermentação natural?', ['fermentacao natural','levain','pao artesanal','integral'], 'Temos pão de fermentação natural e integrais artesanais (exemplo), fornada limitada — melhor reservar.'],
+      ['Tem lanche natural e sanduíche?', ['lanche natural','sanduiche','baguete','croissant'], 'Temos lanche natural, baguete recheada e croissant (exemplo), montados na hora.'],
+      ['Aceita encomenda pelo WhatsApp?', ['encomenda','encomendar','pedido','reservar'], 'Aceita sim! Me fala o que precisa, o dia e horário que já deixo anotado e confirmo aqui ✅ (demonstração)'],
+      ['Tem produto sem glúten e diet?', ['sem gluten','diet','sem acucar','diabetico'], 'Temos linha diet e opções sem glúten (exemplo), preparadas com cuidado. Me conta sua restrição que mostro o que temos hoje.'],
+      ['Aceita Pix e cartão?', ['pix','cartao','pagamento','vale refeicao'], 'Aceitamos Pix, cartão e vale-refeição (exemplo).'],
+      ['Vocês fazem café colonial?', ['cafe colonial','buffet de cafe','cafe da tarde'], 'Temos buffet de café da manhã nos fins de semana (exemplo), com pães, bolos, frios e suco. Quer reservar mesa?']
+    ],
+    salao:[
+      ['Vocês fazem penteado?', ['penteado','coque','tranca','escova modelada'], 'Fazemos penteado pra festa, formatura e casamento (exemplo). Me manda uma foto de referência que a gente combina o estilo.'],
+      ['Tem maquiagem profissional?', ['maquiagem','make','maquiadora'], 'Temos maquiagem social e pra noiva (exemplo), com produtos profissionais. É pra qual ocasião?'],
+      ['Posso remarcar meu horário?', ['remarcar','cancelar','desmarcar','atrasar'], 'Pode remarcar sem custo avisando com antecedência (exemplo). Me fala seu nome e o novo horário que eu ajusto aqui.'],
+      ['Vocês atendem criança?', ['crianca','infantil','kids','meu filho'], 'Atendemos criança com todo cuidado e paciência (exemplo), corte infantil com cadeira especial.'],
+      ['Tem pacote mensal?', ['pacote mensal','plano','assinatura','clube'], 'Temos clube com escova e unha toda semana por preço fechado no mês (exemplo). Quer que eu calcule sua economia?'],
+      ['Vocês vendem produto pra cabelo?', ['produto','shampoo','mascara','oleo','home care'], 'Vendemos a linha profissional pra você manter o resultado em casa (exemplo), e indicamos o certo pro seu cabelo.'],
+      ['Precisa agendar ou pode chegar?', ['sem agendar','encaixe','chegar','ordem de chegada'], 'Trabalhamos com agendamento pra você não esperar (exemplo), mas sempre tentamos encaixe no dia. Quer que eu veja o próximo horário livre?']
+    ],
+    oficina:[
+      ['Vocês dão garantia do serviço?', ['garantia','garantia do servico'], 'Serviço com garantia da oficina e peça com garantia do fabricante (exemplo), tudo registrado na ordem de serviço.'],
+      ['Posso parcelar o conserto?', ['parcelar','parcela','cartao','pix'], 'Parcelamos no cartão e no Pix tem condição especial (exemplo). O valor a gente fecha depois do diagnóstico, sem surpresa.'],
+      ['Meu carro tá esquentando', ['esquentando','fervendo','temperatura','radiador','agua baixando'], 'Carro esquentando não pode rodar, pode fundir o motor 😟 Para num lugar seguro e me passa sua localização que acionamos o guincho parceiro.'],
+      ['Vocês mexem com injeção eletrônica?', ['injecao','scanner','luz da injecao','falhando','engasgando'], 'Temos scanner pra diagnóstico de injeção eletrônica (exemplo). A luz acesa a gente lê o erro e te mostra antes de trocar qualquer peça.'],
+      ['Trocam correia dentada?', ['correia dentada','correia','tensor'], 'Trocamos correia dentada e tensor (exemplo) — item que não pode atrasar, porque se arrebentar o prejuízo é grande. Me fala a quilometragem do seu carro.'],
+      ['Vocês buscam o carro em casa?', ['buscar','leva e traz','retirar o carro','entregar o carro'], 'Temos leva-e-traz na região (exemplo): buscamos, fazemos o serviço e devolvemos lavado. Quer agendar?'],
+      ['Atendem carro importado?', ['importado','automatico','cambio automatico'], 'Atendemos nacionais e importados (exemplo), inclusive troca de óleo de câmbio automático com equipamento próprio.']
+    ],
+    cosmeticos:[
+      ['Tem perfume pra presente masculino?', ['perfume masculino','presente pra ele','homem'], 'Temos linha masculina completa (exemplo), do amadeirado ao cítrico, já na caixa de presente. Ele gosta de perfume forte ou suave?'],
+      ['Vocês têm produto vegano e cruelty free?', ['vegano','cruelty free','natural','organico'], 'Temos linha vegana e cruelty free (exemplo) de skincare, cabelo e maquiagem.'],
+      ['Tem protetor solar com cor?', ['protetor com cor','protetor solar','fps'], 'Temos protetor solar com e sem cor, vários FPS e acabamentos (exemplo). Quer ajuda pra escolher pro seu tom de pele?'],
+      ['Vocês fazem lista de presente?', ['lista de presente','cha de panela','aniversario lista'], 'Montamos sua lista de presente e compartilhamos o link com os convidados (exemplo), sem repetir presente.'],
+      ['Tem promoção em kit?', ['promocao','desconto','oferta','kit promocional'], 'Temos kits promocionais toda semana (exemplo). Me fala o que você procura que vejo a melhor condição.'],
+      ['Vocês têm esmalte e unha?', ['esmalte','unha','acetona','lixa'], 'Temos esmaltes, base, top coat e tudo pra unha (exemplo), inclusive as cores do momento.'],
+      ['O produto é original?', ['original','autentico','nota','garantia'], 'Trabalhamos só com produto original, de distribuidor oficial, com nota (exemplo).']
     ]
+
   };
   function comuns(){
     return [
