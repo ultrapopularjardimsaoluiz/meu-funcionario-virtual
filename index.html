@@ -63,7 +63,12 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .status .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:pulso 1.2s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:1}50%{opacity:.35}}
 .vini-wrap{position:relative;width:min(260px,68vw);margin:10px auto 0;animation:flutua 3.6s ease-in-out infinite}
-.hero img.vini{width:100%;height:auto;display:block;animation:aceno 5s ease-in-out infinite;transform-origin:50% 85%}
+.vini-stack{position:relative;aspect-ratio:552/560}
+.vini-stack img.vini{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s ease}
+.vini-stack img.vini.on{opacity:1}
+.vini-stack.rapida img.vini{transition:opacity .12s ease}
+.pose{display:block;margin:0 auto 18px;width:min(190px,52vw);height:auto}
+.pose-sm{width:min(130px,38vw);margin-bottom:10px}
 .sombra{width:62%;height:18px;margin:2px auto 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,47,110,.35),rgba(10,47,110,0) 70%);animation:sombra 3.6s ease-in-out infinite}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
 @keyframes sombra{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.78);opacity:.5}}
@@ -71,7 +76,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .balao{min-height:44px;min-width:min(300px,86vw)}
 .balao .cursor{display:inline-block;width:2px;height:1em;background:var(--azul);vertical-align:-2px;margin-left:2px;animation:pisca .8s steps(1) infinite}
 @keyframes pisca{50%{opacity:0}}
-.hero img.vini.pula{animation:pulo .65s ease}
+.vini-stack.pula{animation:pulo .65s ease}
 @keyframes pulo{0%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-2deg)}65%{transform:translateY(0)}82%{transform:translateY(-8px)}100%{transform:translateY(0)}}
 .chat{min-height:352px;text-align:left}
 .msg{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
@@ -85,7 +90,8 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 @media(min-width:700px){.stage{grid-template-columns:1fr 1fr}.vini-wrap{width:min(320px,80vw)}}
 @media(prefers-reduced-motion:reduce){
  .status .dot,.digitando i,.balao .cursor{animation:none}
- .vini-wrap,.hero img.vini,.sombra{animation:none}
+ .vini-wrap,.vini-stack,.sombra{animation:none}
+ .vini-stack img.vini{transition:none}
  .msg{transition:none;transform:none}
  html{scroll-behavior:auto}
 }
@@ -109,10 +115,10 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
   <p class="sub">Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
   <div class="stage">
    <div class="vini-box">
-    <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Atendendo cliente...</span></span></div>
-    <div class="vini-wrap"><img class="vini" id="viniImg" src="vini-transparente.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="589" height="558" fetchpriority="high"></div>
+    <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Online e pronto!</span></span></div>
+    <div class="vini-wrap"><div class="vini-stack" id="viniStack"><img class="vini on" id="viniA" src="poses/vini-acenando.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="552" height="560" fetchpriority="high"><img class="vini" id="viniB" src="poses/vini-celular.webp" alt="" aria-hidden="true" width="552" height="560"></div></div>
     <div class="sombra" aria-hidden="true"></div>
-    <div><span class="balao"><span id="balaoTxt">Oi, eu sou o Vini 👋</span><span class="cursor" aria-hidden="true"></span></span></div>
+    <div><span class="balao"><span id="balaoTxt">Oi, eu sou o Vini</span><span class="cursor" aria-hidden="true"></span></span></div>
    </div>
    <div class="chat" aria-label="Conversa de exemplo">
     <div class="rot">Conversa de exemplo</div>
@@ -134,6 +140,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  <div class="wrap">
   <h2>Como funciona</h2>
   <p class="lead">Sem programar, sem complicação. Você monta pelo celular.</p>
+  <img class="pose" src="poses/vini-notebook.webp" alt="Vini sentado trabalhando no notebook" width="552" height="560" loading="lazy">
   <div class="passos">
    <div class="passo"><span class="n">1</span><h3>Você monta</h3><p>Escolhe a área do seu negócio, o nome do atendente e o jeito dele falar com seus clientes.</p></div>
    <div class="passo"><span class="n">2</span><h3>Ele aprende seu negócio</h3><p>Você informa serviços, preços, horários e as perguntas que os clientes mais fazem. Ele passa a responder com as suas informações.</p></div>
@@ -147,6 +154,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  <div class="wrap">
   <h2>Áreas atendidas</h2>
   <p class="lead">Feito pra negócio pequeno que vive no WhatsApp.</p>
+  <img class="pose" src="poses/vini-celular.webp" alt="Vini respondendo mensagens no celular" width="552" height="560" loading="lazy">
   <div class="areas">
    <div class="area"><div class="ico">🐾</div><h3>Pet</h3><p>Agenda banho e tosa e responde sobre preços e horários.</p></div>
    <div class="area"><div class="ico">💇</div><h3>Salão</h3><p>Marca horário, confirma e lembra a cliente no dia.</p></div>
@@ -163,6 +171,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  <div class="wrap">
   <h2>Funcionário de verdade x virtual</h2>
   <p class="lead">O virtual não substitui gente em tudo. Ele cobre o atendimento repetitivo e chama você quando precisa.</p>
+  <img class="pose" src="poses/vini-comemorando.webp" alt="Vini comemorando com confete" width="552" height="560" loading="lazy">
   <table>
    <tr><th></th><th>Funcionário de verdade</th><th>Funcionário virtual</th></tr>
    <tr><td>Horário</td><td>Horário comercial</td><td>24 horas, todo dia</td></tr>
@@ -174,16 +183,26 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  </div>
 </section>
 
+<section style="padding-top:0">
+ <div class="wrap">
+  <img class="pose" src="poses/vini-dormindo.webp" alt="Vini dormindo" width="552" height="560" loading="lazy">
+  <h2>Enquanto você dorme, ele atende</h2>
+  <p class="lead">Cliente chamou às 3 da manhã? O Vini responde, agenda e só te chama quando precisa de você.</p>
+ </div>
+</section>
+
 <section>
  <div class="wrap">
   <h2>Planos</h2>
   <p class="lead">Preços em breve. Entre na lista pelo botão e a gente te avisa no lançamento.</p>
+  <img class="pose pose-sm" src="poses/vini-pensando.webp" alt="Vini pensando, com uma lâmpada acesa" width="552" height="560" loading="lazy">
   <div class="planos">
    <div class="plano">
     <h3>Básico</h3><div class="preco">Em breve</div>
     <ul><li>Atendimento no WhatsApp 24h</li><li>Respostas com as informações do seu negócio</li><li>Te chama quando precisar de você</li></ul>
    </div>
    <div class="plano destaque">
+    <img class="pose pose-sm" src="poses/vini-calendario.webp" alt="Vini segurando um calendário e um lápis" width="552" height="560" loading="lazy">
     <h3>Profissional</h3><div class="preco">Em breve</div>
     <ul><li>Tudo do Básico</li><li>Agendamento com confirmação e lembrete</li><li>Mais áreas e serviços cadastrados</li></ul>
    </div>
@@ -200,6 +219,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
   <div class="cta">
    <h2>Pronto pra ter um funcionário que nunca falta?</h2>
    <p class="lead">Monte o seu em 5 minutos, direto do celular.</p>
+   <img class="pose pose-sm" src="poses/vini-apontando.webp" alt="Vini apontando para o botão abaixo" width="552" height="560" loading="lazy">
    <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
    <p class="lead" style="margin:14px auto 0">🛡️ Feito pra trabalhar dentro das regras do WhatsApp: canal oficial, sem risco pro número da sua loja.</p>
   </div>
@@ -225,32 +245,56 @@ document.querySelectorAll('.montar').forEach(function(b){
   });
 });
 
-// ===== Animação do Vini: status, balão e conversa =====
+// ===== Animação do Vini: poses, status, balão e conversa =====
 (function(){
-  var STATUS = ['Atendendo cliente...','Agendando horário...','Avisando o dono...'];
-  var FRASES = ['Oi, eu sou o Vini 👋','Atendo seu cliente às 3 da manhã','Respondo no WhatsApp por você','Quer me testar?'];
+  var POSES = {
+    acenando:'poses/vini-acenando.webp', piscando:'poses/vini-piscando.webp',
+    falando:'poses/vini-falando.webp', celular:'poses/vini-celular.webp',
+    calendario:'poses/vini-calendario.webp', comemorando:'poses/vini-comemorando.webp'
+  };
+  Object.keys(POSES).forEach(function(k){ var i = new Image(); i.src = POSES[k]; });
+  var CICLO = [
+    {pose:'acenando',    status:'Online e pronto!',     ms:6000},
+    {pose:'celular',     status:'Atendendo cliente...', ms:3000},
+    {pose:'calendario',  status:'Agendando horário...', ms:3000},
+    {pose:'comemorando', status:'Venda fechada!',       ms:3000}
+  ];
+  var FRASES = ['Oi, eu sou o Vini','Atendo seu cliente às 3 da manhã','Respondo no WhatsApp por você','Quer me testar?'];
   var PASSO_MS = 2000;
   var statusTxt = document.getElementById('statusTxt');
   var balaoTxt = document.getElementById('balaoTxt');
-  var vini = document.getElementById('viniImg');
+  var stack = document.getElementById('viniStack');
+  var camadas = [document.getElementById('viniA'), document.getElementById('viniB')];
+  var frente = 0, poseAtual = 'acenando', poseBase = 'acenando';
+  var digitando = false, falandoAberta = false;
   var msgs = document.querySelectorAll('.chat .msg[data-step]');
   var dig1 = document.getElementById('dig1');
   var dig2 = document.getElementById('dig2');
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var visivel = true;
   function pausado(){ return document.hidden || !visivel; }
+  function trocarPose(nome, rapida){
+    if (nome === poseAtual) return;
+    poseAtual = nome;
+    var tras = 1 - frente;
+    camadas[tras].src = POSES[nome];
+    stack.classList.toggle('rapida', !!rapida);
+    camadas[tras].classList.add('on');
+    camadas[frente].classList.remove('on');
+    frente = tras;
+  }
   function mostrar(passo){
     msgs.forEach(function(m){ m.classList.toggle('on', passo >= Number(m.dataset.step)); });
     dig1.classList.toggle('on', passo === 0 || passo === 1);
     dig2.classList.toggle('on', passo === 3);
     if (passo === 4 && !reduz) {
-      vini.classList.remove('pula'); void vini.offsetWidth; vini.classList.add('pula');
+      stack.classList.remove('pula'); void stack.offsetWidth; stack.classList.add('pula');
     }
   }
-  vini.addEventListener('animationend', function(){ vini.classList.remove('pula'); });
-  if (reduz) { mostrar(5); statusTxt.textContent = STATUS[0]; balaoTxt.textContent = FRASES[0]; return; }
+  stack.addEventListener('animationend', function(){ stack.classList.remove('pula'); });
+  if (reduz) { mostrar(5); statusTxt.textContent = CICLO[0].status; balaoTxt.textContent = FRASES[0]; return; }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function(e){ visivel = e[0].isIntersecting; }).observe(vini);
+    new IntersectionObserver(function(e){ visivel = e[0].isIntersecting; }).observe(stack);
   }
   // conversa simulada em loop
   var passo = 0;
@@ -260,24 +304,42 @@ document.querySelectorAll('.montar').forEach(function(b){
     passo = (passo + 1) % 6;
     mostrar(passo);
   }, PASSO_MS);
-  // status alternando
-  var si = 0;
+  // ciclo status + pose (fade suave)
+  var ci = 0;
+  (function ciclo(){
+    if (pausado()) { setTimeout(ciclo, 600); return; }
+    poseBase = CICLO[ci].pose;
+    statusTxt.textContent = CICLO[ci].status;
+    trocarPose(poseBase, false);
+    var espera = CICLO[ci].ms;
+    ci = (ci + 1) % CICLO.length;
+    setTimeout(ciclo, espera);
+  })();
+  // piscar a cada 3s (na pose principal)
   setInterval(function(){
-    if (pausado()) return;
-    si = (si + 1) % STATUS.length;
-    statusTxt.textContent = STATUS[si];
-  }, 2500);
+    if (pausado() || poseBase !== 'acenando' || digitando) return;
+    trocarPose('piscando', true);
+    setTimeout(function(){ if (poseBase === 'acenando' && !digitando) trocarPose('acenando', true); }, 150);
+  }, 3000);
+  // boca alternando enquanto o balão digita (na pose principal)
+  setInterval(function(){
+    if (pausado() || poseBase !== 'acenando') return;
+    if (!digitando) { if (poseAtual === 'falando') trocarPose('acenando', true); return; }
+    falandoAberta = !falandoAberta;
+    trocarPose(falandoAberta ? 'falando' : 'acenando', true);
+  }, 230);
   // balão com efeito de digitação, troca a cada 3s
   var fi = 0;
   function digitar(){
     if (pausado()) { setTimeout(digitar, 600); return; }
     var frase = FRASES[fi], letras = Array.from(frase), i = 0;
     balaoTxt.textContent = '';
+    digitando = true;
     (function tecla(){
       if (pausado()) { setTimeout(tecla, 600); return; }
       balaoTxt.textContent = letras.slice(0, ++i).join('');
       if (i < letras.length) setTimeout(tecla, 38);
-      else setTimeout(function(){ fi = (fi + 1) % FRASES.length; digitar(); }, 3000);
+      else { digitando = false; setTimeout(function(){ fi = (fi + 1) % FRASES.length; digitar(); }, 3000); }
     })();
   }
   digitar();
