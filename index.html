@@ -135,6 +135,11 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .faq details{background:#fff;border:1px solid #dbe7f7;border-radius:14px;padding:14px 16px;margin:10px 0;text-align:left}
 .faq summary{font-weight:800;color:#0a2a5e;cursor:pointer}
 .faq p{margin:10px 0 2px;color:#335}
+.vini-flutuante video{transition:width .25s,height .25s}
+.vini-flutuante.pequeno video{width:56px;height:56px}
+.vini-flutuante.medio video{width:84px;height:84px}
+.vini-flutuante.grande video{width:120px;height:120px}
+.vini-flutuante.pequeno span{display:none}
 </style>
 </head>
 <body>
@@ -460,6 +465,19 @@ window.viniEstado=function(pose,status){
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
  document.getElementById('instalarBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
  document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';});
+})();
+</script>
+<script>
+(function(){
+ var el=document.querySelector('.vini-flutuante'); if(!el) return;
+ var tamanhos=['pequeno','medio','grande'], i=+(localStorage.getItem('viniTam')||1), toques=0, timer;
+ function aplicar(){ tamanhos.forEach(function(t){el.classList.remove(t);}); el.classList.add(tamanhos[i]); localStorage.setItem('viniTam',i); }
+ aplicar();
+ el.addEventListener('click',function(e){
+   toques++; clearTimeout(timer);
+   if(toques===1){ timer=setTimeout(function(){ if(toques===1){ location.hash='testar'; } toques=0; },350); e.preventDefault(); }
+   else { e.preventDefault(); timer=setTimeout(function(){ if(toques===2){ i=Math.max(0,i-1); } if(toques>=3){ i=Math.min(2,i+1); } aplicar(); toques=0; },350); }
+ });
 })();
 </script>
 </body>
