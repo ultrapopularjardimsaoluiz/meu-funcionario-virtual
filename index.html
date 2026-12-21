@@ -140,6 +140,16 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .vini-flutuante.medio video{width:84px;height:84px}
 .vini-flutuante.grande video{width:120px;height:120px}
 .vini-flutuante.pequeno span{display:none}
+.vini-flutuante{flex-direction:row-reverse;align-items:center;transition:transform .3s ease}
+.vini-flutuante.sobe{transform:translateY(-84px)}
+.vini-flutuante.sobe2{transform:translateY(-168px)}
+.vini-flutuante #viniStatus{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+.vini-flutuante.pequeno span{display:block;font-size:10px;padding:2px 8px}
+.vini-flutuante .vini-dica{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%) translateX(6px);background:#0a2a5e;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(10,60,140,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.vini-flutuante .vini-dica.on{opacity:1;transform:translateY(-50%) translateX(0)}
+@keyframes viniPulsa{0%,100%{scale:1}30%{scale:1.12}60%{scale:.96}}
+.vini-flutuante.pulsa{animation:viniPulsa .9s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.vini-flutuante.pulsa{animation:none}}
 </style>
 </head>
 <body>
@@ -250,7 +260,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
  </div>
 </section>
 
-<section>
+<section id="planos">
  <div class="wrap">
   <h2>Planos</h2>
   <p class="lead">Instalação única de R$ 297 — a gente configura tudo pra sua loja. Sem fidelidade: cancela quando quiser.</p>
@@ -273,7 +283,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
  </div>
 </section>
 
-<section>
+<section id="faq">
  <div class="wrap">
   <h2>Perguntas de quem tem loja</h2>
   <div class="faq">
@@ -432,54 +442,102 @@ document.querySelectorAll('.montar').forEach(function(b){
 <script src="teste-vini.js?v=12" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Testar o Vini">
 <video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
-<span id="viniStatus">Vini · Testar agora</span></a>
-<script>
-(function(){var s=['Vini · Testar agora','Atendendo cliente...','Agendando horário...','Venda fechada! ✓'],i=0,el=document.getElementById('viniStatus');if(!el)return;setInterval(function(){i=(i+1)%s.length;el.textContent=s[i];},3000);})();
-</script>
+<span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra diminuir</span></a>
 <script>
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
- var sx,sy,ox,oy,moved=false,grande=false;
+ var video=document.getElementById('viniFlutuanteVideo'), status=document.getElementById('viniStatus'), dica=document.getElementById('viniDica');
+ var pref=localStorage.getItem('viniTamanhoPref')||'medio'; // medio (padrao) | pequeno | grande
+ var secao='normal', digitando=false, demoAte=0, celebraAte=0, ciclo=0;
+ var sx,sy,ox,oy,moved=false,arrastou=false;
+
+ function autoPequeno(){ return digitando || secao==='planos' || secao==='faq'; }
  function aplicar(){
-  el.classList.remove('pequeno','medio','grande');
-  el.classList.add(grande?'grande':'medio');
-  if(el.style.left){
+  var tam=autoPequeno()?'pequeno':pref;
+  el.classList.remove('pequeno','medio','grande'); el.classList.add(tam);
+  if(el.style.left){ // mantem dentro da tela ao mudar de tamanho
    var x=Math.min(Math.max(0,parseFloat(el.style.left)),innerWidth-el.offsetWidth);
    var y=Math.min(Math.max(0,parseFloat(el.style.top)),innerHeight-el.offsetHeight);
    el.style.left=x+'px'; el.style.top=y+'px';
   }
  }
- aplicar();
- el.addEventListener('pointerdown',function(e){
-  sx=e.clientX; sy=e.clientY; moved=false;
-  var r=el.getBoundingClientRect(); ox=r.left; oy=r.top;
-  try{el.setPointerCapture(e.pointerId);}catch(_){}
- });
+ function pose(p){ if(video&&video.dataset.pose!==p){video.dataset.pose=p;video.src='poses/vini-'+p+'.mp4';video.poster='poses/vini-'+p+'.webp';video.play().catch(function(){});} }
+ function definirStatus(){
+  if(Date.now()<demoAte) return; // expressao da demonstracao tem prioridade
+  if(digitando||secao==='testar'){ status.textContent='Vini · Testar agora'; pose('acenando'); }
+  else if(secao==='planos'){
+   if(Date.now()<celebraAte){ status.textContent='Venda fechada! ✓'; pose('comemorando'); }
+   else { status.textContent='Vini · Ver planos'; pose('acenando'); }
+  }
+  else if(secao==='faq'){ status.textContent='Vini · Tirando dúvidas'; pose('pensando'); }
+  else {
+   var opcoes=[['Vini · Testar agora','acenando'],['Atendendo cliente...','celular'],['Agendando horário...','calendario']];
+   var o=opcoes[ciclo%opcoes.length]; status.textContent=o[0]; pose(o[1]);
+  }
+ }
+ // expressoes vindas da demonstracao (teste-vini.js)
+ window.viniEstado=function(p,s){ demoAte=Date.now()+4500; pose(p); if(s)status.textContent=s; };
+
+ // secao atual pelo centro da tela
+ var alvos=[['testar','testar'],['planos','planos'],['faq','faq']];
+ function detectarSecao(){
+  var meio=innerHeight/2, atual='normal';
+  alvos.forEach(function(a){ var e=document.getElementById(a[0]); if(!e)return; var r=e.getBoundingClientRect(); if(r.top<=meio&&r.bottom>=meio)atual=a[1]; });
+  if(atual!==secao){ secao=atual; if(secao==='planos')celebraAte=Date.now()+3000; aplicar(); definirStatus(); }
+ }
+ // nunca cobrir botao/preco visivel: sobe em degraus ate liberar
+ function evitarCobertura(){
+  if(arrastou) return;
+  el.classList.remove('sobe','sobe2');
+  var itens=document.querySelectorAll('.btn,.preco,.teste-form button,#testeCta');
+  function colide(){ var r=el.getBoundingClientRect(); for(var i=0;i<itens.length;i++){ var b=itens[i].getBoundingClientRect(); if(b.bottom>0&&b.top<innerHeight&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)return true; } return false; }
+  if(colide()){ el.classList.add('sobe'); if(colide())el.classList.add('sobe2'); }
+ }
+ var tick=false;
+ function aoRolar(){ if(tick)return; tick=true; requestAnimationFrame(function(){ tick=false; detectarSecao(); evitarCobertura(); }); }
+ addEventListener('scroll',aoRolar,{passive:true}); addEventListener('resize',aoRolar);
+
+ var input=document.getElementById('testeInput');
+ if(input){
+  input.addEventListener('focus',function(){ digitando=true; aplicar(); definirStatus(); evitarCobertura(); });
+  input.addEventListener('blur',function(){ digitando=false; aplicar(); definirStatus(); evitarCobertura(); });
+ }
+
+ // ciclo de status coerente + comemoracao ocasional nos planos
+ setInterval(function(){
+  ciclo++;
+  if(secao==='planos'&&Date.now()>=celebraAte&&ciclo%4===0)celebraAte=Date.now()+3000;
+  definirStatus();
+ },3000);
+
+ // toque alterna pequeno/grande e lembra; arrastar move sem mudar tamanho
+ el.addEventListener('pointerdown',function(e){ sx=e.clientX;sy=e.clientY;moved=false; var r=el.getBoundingClientRect();ox=r.left;oy=r.top; try{el.setPointerCapture(e.pointerId);}catch(_){} });
  el.addEventListener('pointermove',function(e){
-  if(sx===undefined) return;
-  var dx=e.clientX-sx, dy=e.clientY-sy;
-  if(Math.abs(dx)+Math.abs(dy)>8) moved=true;
-  if(!moved) return;
+  if(sx===undefined)return; var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)+Math.abs(dy)>8)moved=true; if(!moved)return;
+  arrastou=true; el.classList.remove('sobe','sobe2');
   var x=Math.min(Math.max(0,ox+dx),innerWidth-el.offsetWidth);
   var y=Math.min(Math.max(0,oy+dy),innerHeight-el.offsetHeight);
-  el.style.left=x+'px'; el.style.top=y+'px';
-  el.style.right='auto'; el.style.bottom='auto';
+  el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';
  });
  el.addEventListener('pointerup',function(){
-  if(sx===undefined) return;
-  sx=undefined;
-  if(!moved){ grande=!grande; aplicar(); }
+  if(sx===undefined)return; sx=undefined;
+  if(!moved){ pref=(pref==='pequeno')?'grande':'pequeno'; localStorage.setItem('viniTamanhoPref',pref); aplicar(); evitarCobertura(); }
  });
  el.addEventListener('pointercancel',function(){sx=undefined;});
  el.addEventListener('click',function(e){e.preventDefault();});
+
+ aplicar(); detectarSecao(); definirStatus(); evitarCobertura();
+
+ // dica so na primeira visita
+ if(!localStorage.getItem('viniDicaVista')){
+  setTimeout(function(){
+   localStorage.setItem('viniDicaVista','1');
+   el.classList.add('pulsa'); if(dica)dica.classList.add('on');
+   setTimeout(function(){ el.classList.remove('pulsa'); if(dica)dica.classList.remove('on'); },3000);
+  },2000);
+ }
 })();
-</script>
-<script>
-window.viniEstado=function(pose,status){
- var v=document.getElementById('viniFlutuanteVideo'),s=document.getElementById('viniStatus');
- if(v&&v.dataset.pose!==pose){v.dataset.pose=pose;v.src='poses/vini-'+pose+'.mp4';v.poster='poses/vini-'+pose+'.webp';v.play().catch(function(){});}
- if(s&&status)s.textContent=status;
-};
 </script>
 <div id="instalarVini" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:70;background:#0a2a5e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);align-items:center;gap:12px">
 <img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px">
