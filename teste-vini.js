@@ -385,6 +385,7 @@
   var ctaEl = document.getElementById('testeCta');
   if (!chipsEl || !chatEl) return;
 
+  var VINI_API_URL = ''; // preencher com URL da Vercel quando ligar a IA
   var atual = 'pet';
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
   function bolha(texto, quem){
@@ -418,7 +419,19 @@
     dig.innerHTML = '<i></i><i></i><i></i>';
     chatEl.scrollTop = chatEl.scrollHeight;
     var p = norm(pergunta);
+    if (VINI_API_URL) {
+      var n = NICHOS[atual];
+      fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ dig.remove(); if (d && d.resposta) { bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } })
+      .catch(function(){ responderBanco(pergunta,p,dig); });
+      return;
+    }
     if (window.viniEstado) window.viniEstado('pensando','Vini · Pesquisando...');
+    responderBanco(pergunta,p,dig);
+  }
+  function responderBanco(pergunta,p,dig){
     var ranque = [];
     NICHOS[atual].qa.forEach(function(item){
       var pts = 0;
