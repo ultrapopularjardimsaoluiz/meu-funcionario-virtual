@@ -422,7 +422,7 @@
     if (VINI_API_URL) {
       var n = NICHOS[atual];
       fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
+        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
       .then(function(r){ return r.json(); })
       .then(function(d){ dig.remove(); if (d && d.resposta) { bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } })
       .catch(function(){ responderBanco(pergunta,p,dig); });

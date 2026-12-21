@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   else if (h.n >= LIMITE) return res.status(429).json({ erro: 'limite', limite: LIMITE });
   else h.n++;
 
-  const { pergunta, nicho, loja, base } = req.body || {};
+  const { pergunta, nicho, loja, base, historico } = req.body || {};
   if (!pergunta || String(pergunta).length > 300) return res.status(400).json({ erro: 'pergunta' });
   if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ erro: 'sem-chave' });
 
@@ -48,7 +48,8 @@ module.exports = async (req, res) => {
         max_tokens: 220,
         temperature: 0.4,
         messages: [
-          { role: 'system', content: system },
+          { role: 'system', content: system + '\nUse o histórico da conversa: respostas curtas do cliente (ex.: "minha esposa", "para presente", "sim") continuam o assunto anterior. Nunca trate continuação como pergunta nova.' },
+          ...(Array.isArray(historico) ? historico.slice(-8).filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content).map(m => ({ role: m.role, content: String(m.content).slice(0, 300) })) : []),
           { role: 'user', content: String(pergunta) }
         ]
       })
