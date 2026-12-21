@@ -56,6 +56,31 @@ td:first-child{font-weight:700;color:var(--azul2)}
 .plano li::before{content:"✓";position:absolute;left:0;color:var(--azul);font-weight:800}
 .cta{background:var(--claro);text-align:center;border-radius:24px;padding:36px 20px}
 footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 40px}
+
+.stage{display:grid;gap:18px;align-items:center;max-width:860px;margin:0 auto 26px}
+.vini-box{text-align:center}
+.status{display:inline-flex;align-items:center;gap:8px;background:var(--azul2);color:#fff;font-weight:700;font-size:.92rem;padding:8px 16px;border-radius:999px;min-height:38px;box-shadow:0 6px 16px rgba(10,47,110,.25)}
+.status .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:pulso 1.2s ease-in-out infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.35}}
+.hero img.vini{width:min(260px,68vw);height:auto;display:block;margin:10px auto 0}
+.hero img.vini.pula{animation:pulo .65s ease}
+@keyframes pulo{0%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-2deg)}65%{transform:translateY(0)}82%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+.chat{min-height:352px;text-align:left}
+.msg{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.msg.on{opacity:1;transform:none}
+.msg.sistema{background:#fff3cd;color:#7a5b00;margin:0 auto;text-align:center;font-size:.88rem;font-weight:700;max-width:94%}
+.digitando{display:none;width:58px;padding:12px 14px}
+.digitando.on{display:block;opacity:1;transform:none}
+.digitando i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7a9a6d;margin-right:4px;animation:dig 1s ease-in-out infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s;margin-right:0}
+@keyframes dig{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+@media(min-width:700px){.stage{grid-template-columns:1fr 1fr}.hero img.vini{width:min(320px,80vw)}}
+@media(prefers-reduced-motion:reduce){
+ .status .dot,.digitando i{animation:none}
+ .hero img.vini.pula{animation:none}
+ .msg{transition:none;transform:none}
+ html{scroll-behavior:auto}
+}
 @media(min-width:700px){
  .passos{grid-template-columns:repeat(3,1fr)}
  .areas{grid-template-columns:repeat(3,1fr)}
@@ -72,10 +97,25 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 
 <div class="hero">
  <div class="wrap">
-  <img class="vini" src="vini.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="760" height="598" fetchpriority="high">
-  <div><span class="balao">Oi, eu sou o Vini 👋</span></div>
   <h1>O funcionário que nunca falta, nunca atrasa e atende às 3 da manhã.</h1>
   <p class="sub">Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
+  <div class="stage">
+   <div class="vini-box">
+    <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Verificando a agenda...</span></span></div>
+    <img class="vini" id="viniImg" src="vini.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="760" height="598" fetchpriority="high">
+    <div><span class="balao">Oi, eu sou o Vini 👋</span></div>
+   </div>
+   <div class="chat" aria-label="Conversa de exemplo">
+    <div class="rot">Conversa de exemplo</div>
+    <div class="msg cliente" data-step="0">Oi! Vocês têm horário amanhã de manhã? E quanto custa?</div>
+    <div class="msg vini digitando" id="dig1" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="msg vini" data-step="2">Oi! Sou o Vini 😊 Amanhã temos 9h e 10h30 livres, e o serviço sai por R$ 50. Qual horário fica melhor pra você?</div>
+    <div class="msg cliente" data-step="3">10h30, por favor</div>
+    <div class="msg vini digitando" id="dig2" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="msg vini" data-step="4">Pronto, agendado pra amanhã às 10h30 ✅ Te mando um lembrete antes.</div>
+    <div class="msg sistema" data-step="5">📲 Dono avisado: novo agendamento amanhã às 10h30</div>
+   </div>
+  </div>
   <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
   <a class="btn btn-s" href="#como-funciona">Ver como funciona</a>
  </div>
@@ -93,19 +133,6 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
  </div>
 </section>
 
-<section style="background:#f6faff">
- <div class="wrap">
-  <h2>Veja um atendimento</h2>
-  <p class="lead">Exemplo de conversa, pra você imaginar o seu:</p>
-  <div class="chat">
-   <div class="rot">Conversa de exemplo</div>
-   <div class="msg cliente">Oi! Vocês têm horário amanhã de manhã?</div>
-   <div class="msg vini">Oi! Sou o Vini 😊 Amanhã temos 9h e 10h30 livres. Qual fica melhor pra você?</div>
-   <div class="msg cliente">10h30, por favor</div>
-   <div class="msg vini">Pronto, agendado pra amanhã às 10h30 ✅ Te mando um lembrete antes.</div>
-  </div>
- </div>
-</section>
 
 <section>
  <div class="wrap">
@@ -187,6 +214,39 @@ document.querySelectorAll('.montar').forEach(function(b){
     location.href = 'https://wa.me/' + WHATSAPP + '?text=' + msg;
   });
 });
+
+// ===== Animação do Vini: status + conversa sincronizados =====
+(function(){
+  var STATUS = ['Verificando a agenda...','Consultando os preços...','Confirmando o horário...','Digitando resposta...','Agendamento feito ✓','Avisando o dono...'];
+  var PASSO_MS = 2000;
+  var statusTxt = document.getElementById('statusTxt');
+  var vini = document.getElementById('viniImg');
+  var msgs = document.querySelectorAll('.chat .msg[data-step]');
+  var dig1 = document.getElementById('dig1');
+  var dig2 = document.getElementById('dig2');
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mostrar(passo){
+    statusTxt.textContent = STATUS[passo];
+    msgs.forEach(function(m){ m.classList.toggle('on', passo >= Number(m.dataset.step)); });
+    // pontinhos antes de cada resposta do Vini (passos 0-1 e passo 3)
+    dig1.classList.toggle('on', passo === 0 || passo === 1);
+    dig2.classList.toggle('on', passo === 3);
+    if (passo === 4 && !reduz) {
+      vini.classList.remove('pula'); void vini.offsetWidth; vini.classList.add('pula');
+    }
+  }
+  if (reduz) { mostrar(5); statusTxt.textContent = STATUS[4]; return; }
+  var passo = 0, visivel = true;
+  mostrar(0);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(e){ visivel = e[0].isIntersecting; }).observe(vini);
+  }
+  setInterval(function(){
+    if (document.hidden || !visivel) return;
+    passo = (passo + 1) % STATUS.length;
+    mostrar(passo);
+  }, PASSO_MS);
+})();
 </script>
 </body>
 </html>
