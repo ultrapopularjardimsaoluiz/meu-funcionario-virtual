@@ -135,7 +135,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .faq details{background:#fff;border:1px solid #dbe7f7;border-radius:14px;padding:14px 16px;margin:10px 0;text-align:left}
 .faq summary{font-weight:800;color:#0a2a5e;cursor:pointer}
 .faq p{margin:10px 0 2px;color:#335}
-.vini-flutuante video{transition:width .25s,height .25s}
+.vini-flutuante video{transition:width .25s,height .25s;pointer-events:none}.vini-flutuante span{pointer-events:none}
 .vini-flutuante.pequeno video{width:56px;height:56px}
 .vini-flutuante.medio video{width:84px;height:84px}
 .vini-flutuante.grande video{width:120px;height:120px}
@@ -440,51 +440,7 @@ document.querySelectorAll('.montar').forEach(function(b){
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
  var sx,sy,ox,oy,moved=false;
- el.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;var r=el.getBoundingClientRect();ox=r.left;oy=r.top;moved=false;el.setPointerCapture(e.pointerId);});
- el.addEventListener('pointermove',function(e){if(sx===undefined)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(!moved)return;var w=el.offsetWidth,hh=el.offsetHeight;var x=Math.min(Math.max(0,ox+dx),innerWidth-w);var y=Math.min(Math.max(0,oy+dy),innerHeight-hh);el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';});
- el.addEventListener('pointerup',function(){sx=undefined;});
- el.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;}});
-})();
-</script>
-<script>
-window.viniEstado=function(pose,status){
- var v=document.getElementById('viniFlutuanteVideo'),s=document.getElementById('viniStatus');
- if(v&&v.dataset.pose!==pose){v.dataset.pose=pose;v.src='poses/vini-'+pose+'.mp4';v.poster='poses/vini-'+pose+'.webp';v.play().catch(function(){});}
- if(s&&status)s.textContent=status;
-};
-</script>
-<div id="instalarVini" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:70;background:#0a2a5e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);align-items:center;gap:12px">
-<img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px">
-<div style="flex:1;font-size:14px"><strong>Fixar o Vini na tela</strong><br>Abre igual aplicativo, sem procurar o link.</div>
-<button id="instalarBtn" style="background:#fff;color:#0a2a5e;border:0;border-radius:999px;padding:10px 16px;font-weight:800">Fixar</button>
-<button id="instalarFechar" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button></div>
-<script>
-(function(){
- if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
- var deferred=null,box=document.getElementById('instalarVini');
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
- document.getElementById('instalarBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
- document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';});
-})();
-</script>
-<script>
-(function(){
- var el=document.querySelector('.vini-flutuante'); if(!el) return;
- var tamanhos=['pequeno','medio','grande'], i=+(localStorage.getItem('viniTam')||1), toques=0, timer, px, py, pt;
- function aplicar(){ tamanhos.forEach(function(t){el.classList.remove(t);}); el.classList.add(tamanhos[i]); localStorage.setItem('viniTam',i); }
- aplicar();
- el.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY;pt=Date.now();});
- el.addEventListener('pointerup',function(e){
-   if(px===undefined) return;
-   var dist=Math.abs(e.clientX-px)+Math.abs(e.clientY-py); px=undefined;
-   if(dist>12 || Date.now()-pt>500) return; // foi arrasto, nao toque
-   toques++; clearTimeout(timer);
-   timer=setTimeout(function(){
-     if(toques===1){ i=(i+1)%3; aplicar(); }
-     toques=0;
-   },250);
- });
- el.addEventListener('click',function(e){e.preventDefault();});
+ el.onclick=function(e){e.preventDefault(); i=(i+1)%3; aplicar();};
 })();
 </script>
 </body>
