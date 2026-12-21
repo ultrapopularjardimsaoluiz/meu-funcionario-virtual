@@ -67,6 +67,16 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .vini-stack img.vini{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s ease}
 .vini-stack img.vini.on{opacity:1}
 .vini-stack.rapida img.vini{transition:opacity .12s ease}
+.rig{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.rig.on{opacity:1}
+.rig img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rig .cabeca{position:absolute;inset:0;transform-origin:66.3% 60.4%;animation:cabeca 4.2s ease-in-out infinite}
+.rig .braco{transform-origin:43.9% 59.7%;animation:braco 1.6s ease-in-out infinite}
+.rig .piscada,.rig .boca,.rig .boca-fundo{opacity:0}
+.rig.piscando .piscada{opacity:1}
+.rig.falando .boca,.rig.falando .boca-fundo{opacity:1}
+@keyframes braco{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes cabeca{0%,100%{transform:rotate(-2.4deg) translateY(0)}50%{transform:rotate(2.4deg) translateY(-4px)}}
 .pose{display:block;margin:0 auto 18px;width:min(190px,52vw);height:auto}
 .pose-sm{width:min(130px,38vw);margin-bottom:10px}
 .sombra{width:62%;height:18px;margin:2px auto 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,47,110,.35),rgba(10,47,110,0) 70%);animation:sombra 3.6s ease-in-out infinite}
@@ -90,7 +100,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 @media(min-width:700px){.stage{grid-template-columns:1fr 1fr}.vini-wrap{width:min(320px,80vw)}}
 @media(prefers-reduced-motion:reduce){
  .status .dot,.digitando i,.balao .cursor{animation:none}
- .vini-wrap,.vini-stack,.sombra{animation:none}
+ .vini-wrap,.vini-stack,.sombra,.rig .cabeca,.rig .braco{animation:none}
  .vini-stack img.vini{transition:none}
  .msg{transition:none;transform:none}
  html{scroll-behavior:auto}
@@ -116,7 +126,7 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
   <div class="stage">
    <div class="vini-box">
     <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Online e pronto!</span></span></div>
-    <div class="vini-wrap"><div class="vini-stack" id="viniStack"><img class="vini on" id="viniA" src="poses/vini-acenando.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="552" height="560" fetchpriority="high"><img class="vini" id="viniB" src="poses/vini-celular.webp" alt="" aria-hidden="true" width="552" height="560"></div></div>
+    <div class="vini-wrap"><div class="vini-stack" id="viniStack"><img class="vini" id="viniA" src="poses/vini-acenando.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="552" height="560" fetchpriority="high"><img class="vini" id="viniB" src="poses/vini-celular.webp" alt="" aria-hidden="true" width="552" height="560"><div class="rig on" id="viniRig" aria-hidden="true"><img src="poses/rig-base.webp" alt="" width="552" height="560"><div class="cabeca"><img src="poses/rig-cabeca.webp" alt="" width="552" height="560"><img class="boca-fundo" src="poses/rig-boca-fundo.webp" alt="" width="552" height="560"><img class="boca" src="poses/rig-boca.webp" alt="" width="552" height="560"><img class="piscada" src="poses/rig-piscada.webp" alt="" width="552" height="560"></div><img class="braco" src="poses/rig-braco.webp" alt="" width="552" height="560"></div></div></div>
     <div class="sombra" aria-hidden="true"></div>
     <div><span class="balao"><span id="balaoTxt">Oi, eu sou o Vini</span><span class="cursor" aria-hidden="true"></span></span></div>
    </div>
@@ -265,6 +275,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   var balaoTxt = document.getElementById('balaoTxt');
   var stack = document.getElementById('viniStack');
   var camadas = [document.getElementById('viniA'), document.getElementById('viniB')];
+  var rig = document.getElementById('viniRig');
   var frente = 0, poseAtual = 'acenando', poseBase = 'acenando';
   var digitando = false, falandoAberta = false;
   var msgs = document.querySelectorAll('.chat .msg[data-step]');
@@ -276,9 +287,15 @@ document.querySelectorAll('.montar').forEach(function(b){
   function trocarPose(nome, rapida){
     if (nome === poseAtual) return;
     poseAtual = nome;
+    stack.classList.toggle('rapida', !!rapida);
+    if (nome === 'acenando') {
+      rig.classList.add('on');
+      camadas.forEach(function(c){ c.classList.remove('on'); });
+      return;
+    }
+    rig.classList.remove('on');
     var tras = 1 - frente;
     camadas[tras].src = POSES[nome];
-    stack.classList.toggle('rapida', !!rapida);
     camadas[tras].classList.add('on');
     camadas[frente].classList.remove('on');
     frente = tras;
@@ -317,16 +334,16 @@ document.querySelectorAll('.montar').forEach(function(b){
   })();
   // piscar a cada 3s (na pose principal)
   setInterval(function(){
-    if (pausado() || poseBase !== 'acenando' || digitando) return;
-    trocarPose('piscando', true);
-    setTimeout(function(){ if (poseBase === 'acenando' && !digitando) trocarPose('acenando', true); }, 150);
+    if (pausado() || poseBase !== 'acenando') return;
+    rig.classList.add('piscando');
+    setTimeout(function(){ rig.classList.remove('piscando'); }, 150);
   }, 3000);
   // boca alternando enquanto o balão digita (na pose principal)
   setInterval(function(){
-    if (pausado() || poseBase !== 'acenando') return;
-    if (!digitando) { if (poseAtual === 'falando') trocarPose('acenando', true); return; }
+    if (pausado() || poseBase !== 'acenando') { rig.classList.remove('falando'); return; }
+    if (!digitando) { rig.classList.remove('falando'); return; }
     falandoAberta = !falandoAberta;
-    trocarPose(falandoAberta ? 'falando' : 'acenando', true);
+    rig.classList.toggle('falando', falandoAberta);
   }, 230);
   // balão com efeito de digitação, troca a cada 3s
   var fi = 0;
