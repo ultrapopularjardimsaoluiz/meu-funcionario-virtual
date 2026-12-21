@@ -284,6 +284,7 @@
     dig.innerHTML = '<i></i><i></i><i></i>';
     chatEl.scrollTop = chatEl.scrollHeight;
     var p = norm(pergunta);
+    if (window.viniEstado) window.viniEstado('pensando','Vini · Pesquisando...');
     var ranque = [];
     NICHOS[atual].qa.forEach(function(item){
       var pts = 0;
@@ -295,6 +296,12 @@
     var curta = p.split(/\s+/).length <= 5;
     setTimeout(function(){
       dig.remove();
+      if (window.viniEstado) {
+        if (/pedido|pedir|comprar|agendar|marcar|reservar/.test(p)) window.viniEstado('comemorando','Venda fechada! ✓');
+        else if (/entrega|entregam|delivery/.test(p)) window.viniEstado('celular','Atendendo cliente...');
+        else if (/horario|agenda|amanha/.test(p)) window.viniEstado('calendario','Agendando horário...');
+        else window.viniEstado('acenando','Vini · Testar agora');
+      }
       var g = geral(p);
       if (g && (!ranque.length || /pedido|pedir|comprar|^(oi|ola|bom dia|boa tarde|boa noite|obrigad|tchau)/.test(p))) { bolha(g, 'vini'); return; }
       if (!ranque.length) {

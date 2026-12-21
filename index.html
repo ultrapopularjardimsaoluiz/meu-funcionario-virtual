@@ -408,7 +408,7 @@ document.querySelectorAll('.montar').forEach(function(b){
 </script>
 <script src="teste-vini.js" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Testar o Vini">
-<video src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
+<video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
 <span id="viniStatus">Vini · Testar agora</span></a>
 <script>
 (function(){var s=['Vini · Testar agora','Atendendo cliente...','Agendando horário...','Venda fechada! ✓'],i=0,el=document.getElementById('viniStatus');if(!el)return;setInterval(function(){i=(i+1)%s.length;el.textContent=s[i];},3000);})();
@@ -422,6 +422,13 @@ document.querySelectorAll('.montar').forEach(function(b){
  el.addEventListener('pointerup',function(){sx=undefined;});
  el.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;}});
 })();
+</script>
+<script>
+window.viniEstado=function(pose,status){
+ var v=document.getElementById('viniFlutuanteVideo'),s=document.getElementById('viniStatus');
+ if(v&&v.dataset.pose!==pose){v.dataset.pose=pose;v.src='poses/vini-'+pose+'.mp4';v.poster='poses/vini-'+pose+'.webp';v.play().catch(function(){});}
+ if(s&&status)s.textContent=status;
+};
 </script>
 </body>
 </html>
