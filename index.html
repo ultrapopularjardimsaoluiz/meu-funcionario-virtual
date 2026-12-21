@@ -470,14 +470,23 @@ window.viniEstado=function(pose,status){
 <script>
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
- var tamanhos=['pequeno','medio','grande'], i=+(localStorage.getItem('viniTam')||1), toques=0, timer;
+ var tamanhos=['pequeno','medio','grande'], i=+(localStorage.getItem('viniTam')||1), toques=0, timer, px, py, pt;
  function aplicar(){ tamanhos.forEach(function(t){el.classList.remove(t);}); el.classList.add(tamanhos[i]); localStorage.setItem('viniTam',i); }
  aplicar();
- el.addEventListener('click',function(e){
+ el.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY;pt=Date.now();});
+ el.addEventListener('pointerup',function(e){
+   if(px===undefined) return;
+   var dist=Math.abs(e.clientX-px)+Math.abs(e.clientY-py); px=undefined;
+   if(dist>12 || Date.now()-pt>500) return; // foi arrasto, nao toque
    toques++; clearTimeout(timer);
-   if(toques===1){ timer=setTimeout(function(){ if(toques===1){ location.hash='testar'; } toques=0; },350); e.preventDefault(); }
-   else { e.preventDefault(); timer=setTimeout(function(){ if(toques===2){ i=Math.max(0,i-1); } if(toques>=3){ i=Math.min(2,i+1); } aplicar(); toques=0; },350); }
+   timer=setTimeout(function(){
+     if(toques===1){ document.getElementById('testar').scrollIntoView({behavior:'smooth'}); }
+     if(toques===2){ i=Math.max(0,i-1); aplicar(); }
+     if(toques>=3){ i=Math.min(2,i+1); aplicar(); }
+     toques=0;
+   },400);
  });
+ el.addEventListener('click',function(e){e.preventDefault();});
 })();
 </script>
 </body>
