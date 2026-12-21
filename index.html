@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Funcionário Virtual — o funcionário que nunca falta</title>
+<meta name="description" content="Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.">
+<link rel="icon" href="favicon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meu Funcionário Virtual">
+<meta property="og:description" content="O funcionário que nunca falta, nunca atrasa e atende às 3 da manhã.">
+<meta property="og:image" content="https://meufuncionariovirtual.com.br/share.jpg">
+<meta property="og:url" content="https://meufuncionariovirtual.com.br/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b5ed7">
+<style>
+:root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#fff;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:10px;padding:16px 20px;max-width:980px;margin:0 auto}
+header img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.logo{font-weight:800;font-size:1.05rem;color:var(--azul2)}
+.logo span{color:var(--azul)}
+.hero{background:linear-gradient(180deg,var(--claro),#fff);text-align:center;padding:28px 0 44px}
+.hero img.vini{width:min(320px,80vw);height:auto}
+.balao{display:inline-block;background:#fff;border:2px solid #cfe4ff;border-radius:18px;padding:8px 16px;font-weight:700;color:var(--azul2);margin:6px 0 14px}
+h1{font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.15;color:var(--azul2);max-width:720px;margin:0 auto 14px}
+.sub{font-size:1.08rem;color:var(--suave);max-width:620px;margin:0 auto 26px}
+.btn{display:block;width:100%;max-width:420px;margin:0 auto 12px;padding:17px 22px;border-radius:16px;font-size:1.1rem;font-weight:800;text-decoration:none;text-align:center}
+.btn-p{background:var(--azul);color:#fff;box-shadow:0 8px 20px rgba(11,94,215,.28)}
+.btn-s{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+section{padding:44px 0}
+h2{font-size:1.55rem;color:var(--azul2);text-align:center;margin-bottom:8px}
+.lead{text-align:center;color:var(--suave);max-width:560px;margin:0 auto 26px}
+.passos,.areas,.planos{display:grid;gap:14px}
+.passo,.area,.plano{background:#f6faff;border:1px solid #dcebfd;border-radius:18px;padding:20px}
+.passo .n{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:10px}
+.passo h3,.area h3,.plano h3{color:var(--azul2);margin-bottom:6px}
+.passo p,.area p,.plano p{color:var(--suave);font-size:.97rem}
+.area .ico{font-size:1.7rem;margin-bottom:8px}
+.chat{max-width:440px;margin:0 auto;background:#eef6ee;border-radius:20px;padding:18px}
+.chat .rot{text-align:center;font-size:.8rem;color:var(--suave);margin-bottom:12px}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;margin-bottom:10px;font-size:.97rem}
+.msg.cliente{background:#fff;margin-right:auto;border-bottom-left-radius:4px}
+.msg.vini{background:#d9f2c9;margin-left:auto;border-bottom-right-radius:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dcebfd;border-radius:16px;overflow:hidden}
+th,td{padding:13px 12px;text-align:left;font-size:.95rem;border-bottom:1px solid #e6f0fd;vertical-align:top}
+th{background:var(--claro);color:var(--azul2)}
+td:first-child{font-weight:700;color:var(--azul2)}
+.plano.destaque{border:2px solid var(--azul);background:#fff}
+.plano .preco{font-size:1.25rem;font-weight:800;color:var(--azul);margin:8px 0}
+.plano ul{list-style:none;color:var(--suave);font-size:.97rem}
+.plano li{padding:4px 0 4px 24px;position:relative}
+.plano li::before{content:"✓";position:absolute;left:0;color:var(--azul);font-weight:800}
+.cta{background:var(--claro);text-align:center;border-radius:24px;padding:36px 20px}
+footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 40px}
+@media(min-width:700px){
+ .passos{grid-template-columns:repeat(3,1fr)}
+ .areas{grid-template-columns:repeat(3,1fr)}
+ .planos{grid-template-columns:repeat(3,1fr)}
+ .btn{display:inline-block;width:auto;min-width:280px;margin:0 6px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <img src="favicon.png" alt="Vini, o funcionário virtual" width="44" height="44">
+ <div class="logo">Meu <span>Funcionário</span> Virtual</div>
+</header>
+
+<div class="hero">
+ <div class="wrap">
+  <img class="vini" src="vini.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="760" height="598" fetchpriority="high">
+  <div><span class="balao">Oi, eu sou o Vini 👋</span></div>
+  <h1>O funcionário que nunca falta, nunca atrasa e atende às 3 da manhã.</h1>
+  <p class="sub">Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
+  <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
+  <a class="btn btn-s" href="#como-funciona">Ver como funciona</a>
+ </div>
+</div>
+
+<section id="como-funciona">
+ <div class="wrap">
+  <h2>Como funciona</h2>
+  <p class="lead">Sem programar, sem complicação. Você monta pelo celular.</p>
+  <div class="passos">
+   <div class="passo"><span class="n">1</span><h3>Você monta</h3><p>Escolhe a área do seu negócio, o nome do atendente e o jeito dele falar com seus clientes.</p></div>
+   <div class="passo"><span class="n">2</span><h3>Ele aprende seu negócio</h3><p>Você informa serviços, preços, horários e as perguntas que os clientes mais fazem. Ele passa a responder com as suas informações.</p></div>
+   <div class="passo"><span class="n">3</span><h3>Ele atende 24h</h3><p>Responde no WhatsApp a qualquer hora, agenda e tira dúvidas. Quando o assunto precisa de você, ele te chama.</p></div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#f6faff">
+ <div class="wrap">
+  <h2>Veja um atendimento</h2>
+  <p class="lead">Exemplo de conversa, pra você imaginar o seu:</p>
+  <div class="chat">
+   <div class="rot">Conversa de exemplo</div>
+   <div class="msg cliente">Oi! Vocês têm horário amanhã de manhã?</div>
+   <div class="msg vini">Oi! Sou o Vini 😊 Amanhã temos 9h e 10h30 livres. Qual fica melhor pra você?</div>
+   <div class="msg cliente">10h30, por favor</div>
+   <div class="msg vini">Pronto, agendado pra amanhã às 10h30 ✅ Te mando um lembrete antes.</div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Áreas atendidas</h2>
+  <p class="lead">Feito pra negócio pequeno que vive no WhatsApp.</p>
+  <div class="areas">
+   <div class="area"><div class="ico">🐾</div><h3>Pet</h3><p>Agenda banho e tosa e responde sobre preços e horários.</p></div>
+   <div class="area"><div class="ico">💇</div><h3>Salão</h3><p>Marca horário, confirma e lembra a cliente no dia.</p></div>
+   <div class="area"><div class="ico">🏥</div><h3>Clínicas</h3><p>Responde dúvidas frequentes e organiza agendamentos.</p></div>
+   <div class="area"><div class="ico">🔧</div><h3>Oficina</h3><p>Recebe o pedido de orçamento e avisa quando o carro fica pronto.</p></div>
+   <div class="area"><div class="ico">🏠</div><h3>Imobiliária</h3><p>Responde sobre imóveis e agenda visita com o interessado.</p></div>
+   <div class="area"><div class="ico">🍽️</div><h3>Restaurante</h3><p>Tira dúvida do cardápio e recebe reserva de mesa.</p></div>
+   <div class="area"><div class="ico">🛍️</div><h3>Lojas</h3><p>Responde preço, disponibilidade e horário de funcionamento.</p></div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#f6faff">
+ <div class="wrap">
+  <h2>Funcionário de verdade x virtual</h2>
+  <p class="lead">O virtual não substitui gente em tudo. Ele cobre o atendimento repetitivo e chama você quando precisa.</p>
+  <table>
+   <tr><th></th><th>Funcionário de verdade</th><th>Funcionário virtual</th></tr>
+   <tr><td>Horário</td><td>Horário comercial</td><td>24 horas, todo dia</td></tr>
+   <tr><td>Falta e atraso</td><td>Acontece</td><td>Nunca falta, nunca atrasa</td></tr>
+   <tr><td>Férias e folga</td><td>Precisa</td><td>Não precisa</td></tr>
+   <tr><td>Custo</td><td>Salário + encargos todo mês</td><td>Mensalidade do plano, sem encargos</td></tr>
+   <tr><td>Assunto delicado</td><td>Resolve na hora</td><td>Chama você pra resolver</td></tr>
+  </table>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Planos</h2>
+  <p class="lead">Preços em breve. Entre na lista pelo botão e a gente te avisa no lançamento.</p>
+  <div class="planos">
+   <div class="plano">
+    <h3>Básico</h3><div class="preco">Em breve</div>
+    <ul><li>Atendimento no WhatsApp 24h</li><li>Respostas com as informações do seu negócio</li><li>Te chama quando precisar de você</li></ul>
+   </div>
+   <div class="plano destaque">
+    <h3>Profissional</h3><div class="preco">Em breve</div>
+    <ul><li>Tudo do Básico</li><li>Agendamento com confirmação e lembrete</li><li>Mais áreas e serviços cadastrados</li></ul>
+   </div>
+   <div class="plano">
+    <h3>Profissional + Agente Pessoal</h3><div class="preco">Em breve</div>
+    <ul><li>Tudo do Profissional</li><li>Um agente pessoal pro dono</li><li>Resumo do dia e ajuda nas suas tarefas</li></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="cta">
+   <h2>Pronto pra ter um funcionário que nunca falta?</h2>
+   <p class="lead">Monte o seu em 5 minutos, direto do celular.</p>
+   <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
+  </div>
+ </div>
+</section>
+
+<footer>
+ Meu Funcionário Virtual · Atendimento · Suporte · Vendas<br>
+ O Vini é um atendente virtual com inteligência artificial.
+</footer>
+
+<script>
+// ===== Configuração (um lugar só) =====
+const MONTADOR_URL = ''; // quando o montador existir, cole a URL aqui
+const WHATSAPP = '5511992623051';
+// ======================================
+document.querySelectorAll('.montar').forEach(function(b){
+  b.addEventListener('click', function(e){
+    e.preventDefault();
+    if (MONTADOR_URL) { location.href = MONTADOR_URL; return; }
+    var msg = encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Quero montar meu funcionário virtual.');
+    location.href = 'https://wa.me/' + WHATSAPP + '?text=' + msg;
+  });
+});
+</script>
+</body>
+</html>
