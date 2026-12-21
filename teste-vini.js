@@ -133,6 +133,116 @@
       ]}
   };
 
+
+  // Banco expandido: perguntas específicas + comuns a todo comércio
+  var EXTRAS = {
+    pet:[
+      ['Tem táxi dog?', ['taxi dog','buscar','levar','transporte'], 'Temos táxi dog na região (exemplo): buscamos e levamos seu pet com segurança. Me passa seu bairro que confirmo o valor.'],
+      ['Vocês têm hospedagem?', ['hospedagem','hotel','dormir','viagem','creche'], 'Temos hospedagem e creche com monitoramento (exemplo). Quer agendar uma visita pra conhecer o espaço?'],
+      ['Fazem tosa higiênica?', ['tosa higienica','unha','ouvido','dente'], 'Fazemos tosa higiênica, corte de unha e limpeza de ouvido (exemplo). Posso encaixar junto com o banho.'],
+      ['Tem ração pra gato castrado?', ['castrado','gato castrado','obeso','light'], 'Temos linhas pra castrados e controle de peso (exemplo). Me fala idade e peso do seu gato que mostro as opções.'],
+      ['Vocês vendem aquário e peixe?', ['aquario','peixe','passaro','hamster','coelho'], 'Trabalhamos também com peixes, aves e pequenos mamíferos (exemplo). O que você procura?'],
+      ['Meu pet tá com pulga, o que faço?', ['pulga','carrapato','coceira','antipulgas'], 'Temos antipulgas em pipeta, coleira e comprimido (exemplo) — a escolha depende do peso e da idade. Se tiver ferida ou muita coceira, o certo é o veterinário olhar. Me fala o peso dele?'],
+      ['Tem desconto em pacote de banho?', ['pacote','desconto','promocao','fidelidade'], 'No pacote mensal de banhos sai mais barato que avulso (exemplo). Quer que eu monte as contas pro porte do seu pet?']
+    ],
+    drogaria:[
+      ['Tem genérico mais barato?', ['generico','mais barato','similar','referencia'], 'Na maioria dos itens temos o genérico, que costuma sair bem mais em conta (exemplo). Me manda o nome ou foto da receita que comparo pra você.'],
+      ['Vocês aplicam injeção?', ['injecao','injetavel','aplicar','ampola'], 'Aplicação de injetável é feita pelo farmacêutico, com a receita quando exigida (exemplo). Traz a receita que ele avalia na hora.'],
+      ['Tem dermocosmético e protetor?', ['dermo','protetor solar','creme','skincare','vitamina c'], 'Temos a linha de dermocosméticos e proteção solar (exemplo). Quer ajuda pra escolher pro seu tipo de pele?'],
+      ['Vocês fazem entrega de madrugada?', ['madrugada','24 horas','urgente','noite'], 'Nosso horário vai até às 22h (exemplo). Me fala o que precisa que vejo a entrega mais rápida pra você agora.'],
+      ['Tem aparelho de pressão pra vender?', ['aparelho de pressao','glicosimetro','termometro','oximetro'], 'Temos aparelhos de pressão, glicosímetro e termômetro (exemplo), e ensinamos a usar na loja.'],
+      ['Meu remédio acabou, consigo sem receita?', ['acabou','sem receita','renovar','uso continuo'], 'Depende do medicamento: alguns só com receita nova, por lei. Me manda o nome que o farmacêutico confere e te orienta o caminho certo.'],
+      ['Tem desconto pra idoso?', ['idoso','desconto','cadastro','fidelidade','promocao'], 'Temos desconto no cadastro e condições especiais em uso contínuo (exemplo). Quer que eu cadastre seu CPF pra já valer hoje?']
+    ],
+    manipulacao:[
+      ['Qual a validade da fórmula?', ['validade','vence','duracao','conservar','geladeira'], 'A validade vem no rótulo e varia por fórmula (exemplo). Na entrega explicamos como conservar certinho.'],
+      ['Posso repetir a fórmula?', ['repetir','renovar','mesma formula','refazer'], 'Se a receita ainda estiver válida, repetimos sem você precisar vir aqui (exemplo). Me confirma seu nome que localizo a última fórmula.'],
+      ['Vocês manipulam pra pet?', ['pet','cachorro','gato','veterinario'], 'Manipulamos fórmulas veterinárias com receita do veterinário (exemplo), inclusive com sabor pra facilitar.'],
+      ['Tem desconto em fórmula contínua?', ['desconto','continuo','promocao','fidelidade'], 'Em tratamento contínuo temos condição especial na repetição (exemplo). Quer que eu calcule pra 60 e 90 dias?'],
+      ['Vocês fazem cosmético personalizado?', ['cosmetico','serum','creme facial','shampoo'], 'Fazemos dermocosméticos personalizados conforme prescrição (exemplo). Manda a receita que orçamos.'],
+      ['Posso retirar na loja?', ['retirar','retirada','buscar'], 'Pode retirar aqui ou receber em casa (exemplo). Avisamos no WhatsApp assim que ficar pronto ✅'],
+      ['Aceitam receita de outro estado?', ['outro estado','receita digital','assinatura digital'], 'Aceitamos receita digital com assinatura válida (exemplo). Manda a foto/PDF que a farmacêutica confere.']
+    ],
+    ervas:[
+      ['Tem produto a granel?', ['granel','solta','peso','100g'], 'Quase tudo é a granel: você leva a quantidade que quiser, a partir de 100g (exemplo), sem desperdício.'],
+      ['Vocês têm farinha sem glúten?', ['sem gluten','farinha','tapioca','amendoas','coco'], 'Temos farinhas sem glúten e low carb (exemplo): amêndoas, coco, aveia sem glúten e outras.'],
+      ['Tem suplemento natural?', ['suplemento','colageno','maca','spirulina','clorella'], 'Temos suplementos naturais em cápsula e a granel (exemplo). Lembro: não substitui orientação de profissional de saúde, tá?'],
+      ['Vocês montam kit de chás?', ['kit','presente','cesta'], 'Montamos kits de chás e temperos pra presente (exemplo), do tamanho do seu bolso.'],
+      ['Tem produto pra vegano?', ['vegano','vegetariano','proteina vegetal'], 'Temos linha vegana completa: proteínas, grãos, leites vegetais e temperos (exemplo).'],
+      ['O produto é fresco?', ['fresco','validade','qualidade','procedencia'], 'Giramos o estoque toda semana e cada lote tem validade na etiqueta (exemplo). Quer que eu separe do lote mais novo?'],
+      ['Tem desconto comprando mais?', ['desconto','promocao','quantidade','atacado'], 'Em quantidades maiores o preço por quilo cai (exemplo). Me fala quanto precisa que monto a melhor conta.']
+    ],
+    restaurante:[
+      ['Tem marmita mensal?', ['marmita mensal','plano','mensal','todo dia'], 'Temos plano de marmita mensal com preço fechado (exemplo), entrega no horário combinado. Quer os valores?'],
+      ['Vocês têm rodízio?', ['rodizio','buffet','quilo','self service'], 'Temos buffet por quilo no almoço (exemplo), com saladas e sobremesa inclusas no prato feito.'],
+      ['Tem prato kids?', ['kids','crianca','infantil'], 'Temos prato kids com porção menor e suco (exemplo). Traz a família que a gente capricha!'],
+      ['Vocês fazem marmitex pra empresa?', ['empresa','funcionario','corporativo','quantidade'], 'Atendemos empresas com entrega programada e faturamento (exemplo). Quantas refeições por dia vocês precisam?'],
+      ['Tem sobremesa?', ['sobremesa','doce','pudim'], 'Todo dia tem sobremesa caseira (exemplo): pudim, mousse ou fruta da estação.'],
+      ['Posso pedir pelo WhatsApp?', ['pedir','pedido','encomendar'], 'Pode! Me fala o prato, o endereço e a forma de pagamento que já deixo seu pedido na cozinha ✅'],
+      ['Tem estacionamento?', ['estacionamento','carro','parar'], 'Temos estacionamento próprio na frente (exemplo), sem custo pra cliente.']
+    ],
+    hamburgueria:[
+      ['Quanto tempo demora a entrega?', ['tempo','demora','quanto tempo','chega'], 'O tempo médio é de 40 minutos (exemplo). Em horário de pico confirmo certinho antes de fechar seu pedido.'],
+      ['Tem adicional de bacon e cheddar?', ['adicional','bacon','cheddar','extra','ovo'], 'Temos adicionais de bacon, cheddar, ovo, onion rings e maionese extra (exemplo). Quer turbinar o seu?'],
+      ['Tem promoção hoje?', ['promocao','desconto','cupom','oferta'], 'Hoje tem promoção no segundo lanche (exemplo). Quer que eu já monte seu pedido com o desconto?'],
+      ['O pão é brioche?', ['pao','brioche','artesanal','blend','carne'], 'Usamos pão brioche e blend artesanal de 180g (exemplo), carne fresca moída todo dia.'],
+      ['Vocês têm combo família?', ['familia','combo grande','4 pessoas'], 'Temos combo família com 4 lanches, batata grande e refri 2L (exemplo). Sai bem mais em conta que separado.'],
+      ['Posso retirar no balcão?', ['retirar','balcao','buscar'], 'Pode retirar sem taxa (exemplo) — fica pronto em cerca de 20 minutos. Me fala seu nome que deixo separado.'],
+      ['Tem lanche sem glúten?', ['sem gluten','celiaco','alergia','lactose'], 'Temos opção com pão sem glúten e montagem sem queijo (exemplo). Me avisa da restrição no pedido que a cozinha capricha no cuidado.']
+    ],
+    roupa:[
+      ['Vocês fazem encomenda?', ['encomenda','encomendar','pedir modelo'], 'Se não tiver seu tamanho, encomendamos e avisamos quando chegar (exemplo), sem compromisso.'],
+      ['Tem roupa de festa?', ['festa','vestido','social','formatura'], 'Temos linha festa e social (exemplo), com ajuste de barra na loja. É pra qual ocasião?'],
+      ['Vocês ajustam a barra?', ['ajuste','barra','costura','conserto'], 'Fazemos ajuste de barra e pequenos reparos (exemplo), geralmente pronto em 3 dias.'],
+      ['Tem tamanho infantil?', ['infantil','crianca','bebe'], 'Temos infantil do bebê ao teen (exemplo). Qual idade e tamanho você procura?'],
+      ['Posso reservar uma peça?', ['reservar','separar','guardar'], 'Reservo por 24h sem custo (exemplo). Me manda a foto e o tamanho que deixo separada no seu nome.'],
+      ['Tem promoção?', ['promocao','desconto','liquidacao','oferta'], 'Temos arara de promoção com peças selecionadas (exemplo). Quer fotos do seu tamanho?'],
+      ['Vocês vendem pelo Instagram?', ['instagram','online','catalogo','foto'], 'Mandamos fotos e fechamos tudo por aqui mesmo (exemplo), com entrega ou retirada.']
+    ],
+    calcados:[
+      ['Tem calçado confortável pra trabalhar em pé?', ['confortavel','trabalhar em pe','ortopedico','sola','macio'], 'Temos linha conforto com sola macia e palmilha anatômica (exemplo), feita pra quem fica em pé o dia todo.'],
+      ['Vocês têm bota e sandália?', ['bota','sandalia','chinelo','sapatilha','social'], 'Temos botas, sandálias, chinelos e social (exemplo). Qual estilo você procura?'],
+      ['Tem meia e palmilha?', ['meia','palmilha','cadarco','impermeabilizante'], 'Temos meias, palmilhas e produtos de cuidado com o calçado (exemplo).'],
+      ['Posso reservar um par?', ['reservar','separar','guardar'], 'Reservo por 24h (exemplo). Me manda modelo e número que deixo separado.'],
+      ['Tem promoção?', ['promocao','desconto','liquidacao','oferta'], 'Temos pares selecionados em promoção (exemplo), inclusive marcas conhecidas. Quer ver do seu número?'],
+      ['O tênis é original?', ['original','marca','garantia','nota'], 'Trabalhamos só com produto original, com nota e garantia da marca (exemplo).'],
+      ['Tem numeração especial?', ['numeracao especial','pe grande','45','46','pequeno'], 'Temos numerações até o 46 em modelos selecionados (exemplo). Qual seu número?']
+    ],
+    adega:[
+      ['Tem combo com gelo e energético?', ['combo','energetico','kit'], 'Montamos combo com gelo e energético com preço fechado (exemplo), só pra maior de 18. Quer pra quantas pessoas?'],
+      ['Entregam rápido?', ['rapido','urgente','tempo','demora'], 'Na região entregamos em cerca de 30 minutos (exemplo), gelada e com documento na entrega.'],
+      ['Tem cerveja artesanal?', ['artesanal','ipa','pilsen','long neck'], 'Temos linha artesanal e long necks geladas (exemplo). Prefere mais leve ou mais encorpada?'],
+      ['Tem refrigerante e suco?', ['refrigerante','suco','agua','sem alcool'], 'Temos refrigerante, suco, água e cerveja sem álcool (exemplo) pra todo mundo da festa.'],
+      ['Posso deixar encomendado?', ['encomenda','reservar','separar'], 'Deixo separado e gelando pro horário que você passar (exemplo). Me fala a lista.'],
+      ['Tem promoção no engradado?', ['promocao','desconto','oferta'], 'No engradado fechado tem preço especial (exemplo). Quer que eu calcule pra sua festa?'],
+      ['Vocês vendem cigarro?', ['cigarro','tabaco','isqueiro'], 'Trabalhamos com tabacaria apenas pra maiores de 18 com documento (exemplo).']
+    ],
+    celular:[
+      ['Troca de bateria quanto custa?', ['bateria','viciada','descarregando','inchada'], 'Depende do modelo — me fala qual é que passo a estimativa. Se a bateria estiver inchada, não usa o aparelho e traz logo, por segurança. Orçamento fechado só após avaliação (demonstração).'],
+      ['Vocês dão garantia no conserto?', ['garantia','conserto garantia'], 'Serviço com garantia da loja (exemplo) e peça testada na sua frente na entrega.'],
+      ['Tem seminovo com garantia?', ['seminovo','usado com garantia','revisado'], 'Seminovos revisados, com bateria testada e garantia (exemplo). Quer ver os modelos dentro do seu orçamento?'],
+      ['Vocês desbloqueiam?', ['desbloquear','senha','formatar','conta google'], 'Trabalhamos com desbloqueio e formatação com comprovação de propriedade do aparelho (exemplo), por segurança.'],
+      ['Tem fone e smartwatch?', ['fone','smartwatch','relogio','caixa de som'], 'Temos fones, smartwatches e caixas de som (exemplo). Quer que eu te mostre as opções?'],
+      ['Vocês entregam acessório?', ['entrega','entregam','delivery'], 'Entregamos acessórios na região (exemplo). Me passa seu bairro e o modelo do aparelho.'],
+      ['Consertam placa?', ['placa','nao liga','curto','molhou placa'], 'Fazemos reparo de placa com avaliação prévia (exemplo) — o valor e prazo só fechamos depois do diagnóstico, sem promessa furada.']
+    ]
+  };
+  function comuns(){
+    return [
+      ['Onde vocês ficam?', ['onde','endereco','localizacao','como chegar','fica'], 'Ficamos na rua principal do bairro (endereço de exemplo). Quer que eu te mande a localização pra chegar fácil?'],
+      ['Tem estacionamento?', ['estacionamento','parar o carro','vaga'], 'Temos estacionamento na frente da loja (exemplo), sem custo pra cliente.'],
+      ['A loja é acessível?', ['acessivel','cadeirante','rampa','acessibilidade'], 'Temos entrada acessível e atendimento prioritário (exemplo). Se precisar de ajuda ao chegar, é só chamar aqui.'],
+      ['Qual o pedido mínimo?', ['pedido minimo','minimo','taxa de entrega'], 'O pedido mínimo pra entrega é de R$ 30 (exemplo) e a taxa varia pelo bairro — me passa o seu que confirmo.'],
+      ['Quero falar com uma pessoa', ['humano','pessoa','atendente','dono','responsavel','gerente'], 'Claro! Já chamei o responsável da loja pra te atender pessoalmente. Um minutinho que ele já entra aqui 🙏'],
+      ['Meu pedido atrasou', ['atrasou','atraso','reclamacao','problema','errado','veio errado','demorando'], 'Sinto muito pelo transtorno 😟 Já chamei o responsável pra resolver agora e te dar uma posição. Obrigado por avisar.'],
+      ['Vocês têm promoção?', ['promocao','desconto','oferta','cupom'], 'Temos ofertas da semana (exemplo). Me fala o que você procura que vejo a melhor condição pra você.'],
+      ['Quero agendar', ['agendar','marcar','reservar','quero horario'], 'Perfeito! Me fala seu nome e o melhor dia e horário que eu já deixo anotado e confirmo aqui ✅']
+    ];
+  }
+  Object.keys(NICHOS).forEach(function(id){
+    NICHOS[id].qa = NICHOS[id].qa.concat(EXTRAS[id] || [], comuns());
+  });
+
   var chipsEl = document.getElementById('testeChips');
   var chatEl = document.getElementById('testeChat');
   var lojaEl = document.getElementById('testeLoja');
@@ -151,21 +261,39 @@
     chatEl.scrollTop = chatEl.scrollHeight;
     return d;
   }
+  var ultimoTema = null;
   function responder(pergunta){
     bolha(pergunta, 'cliente');
     var dig = bolha('', 'vini digitando');
     dig.innerHTML = '<i></i><i></i><i></i>';
     chatEl.scrollTop = chatEl.scrollHeight;
-    var p = norm(pergunta), melhor = null, pontos = 0;
+    var p = norm(pergunta);
+    var ranque = [];
     NICHOS[atual].qa.forEach(function(item){
       var pts = 0;
       item[1].forEach(function(k){ if (p.indexOf(norm(k)) >= 0) pts += k.length; });
-      if (pts > pontos) { pontos = pts; melhor = item; }
+      if (pts > 0) ranque.push({item:item, pts:pts});
     });
+    ranque.sort(function(a,b){ return b.pts - a.pts; });
+    // contexto: pergunta curta de continuação ("e pra entregar?", "e o preço?")
+    var curta = p.split(/\s+/).length <= 5;
     setTimeout(function(){
       dig.remove();
-      if (melhor) bolha(melhor[2], 'vini');
-      else bolha('Boa pergunta! Essa eu não tenho na ponta da língua — já chamei o dono da loja pra te responder pessoalmente. É assim que eu trabalho: resolvo o repetitivo e chamo o humano quando precisa 😉', 'vini');
+      if (!ranque.length) {
+        bolha('Boa pergunta! Essa eu não tenho na ponta da língua — já chamei o dono da loja pra te responder pessoalmente. É assim que eu trabalho: resolvo o repetitivo e chamo o humano quando precisa 😉', 'vini');
+        return;
+      }
+      var top = ranque[0];
+      // cruzamento: segundo assunto forte e diferente entra na mesma bolha
+      var segundo = null;
+      for (var i = 1; i < ranque.length; i++) {
+        if (ranque[i].pts >= 5 && ranque[i].item[2] !== top.item[2]) { segundo = ranque[i]; break; }
+      }
+      var texto = top.item[2];
+      if (segundo && p.length > 18) texto += '\n\nE sobre o outro ponto: ' + segundo.item[2];
+      else if (curta && ultimoTema && top.item[0] !== ultimoTema) texto = 'Sobre isso: ' + texto;
+      ultimoTema = top.item[0];
+      bolha(texto, 'vini');
     }, 900);
   }
   function ativar(id){
