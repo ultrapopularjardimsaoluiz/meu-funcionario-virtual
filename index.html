@@ -13,6 +13,8 @@
 <meta property="og:url" content="https://meufuncionariovirtual.com.br/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b5ed7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -429,6 +431,20 @@ window.viniEstado=function(pose,status){
  if(v&&v.dataset.pose!==pose){v.dataset.pose=pose;v.src='poses/vini-'+pose+'.mp4';v.poster='poses/vini-'+pose+'.webp';v.play().catch(function(){});}
  if(s&&status)s.textContent=status;
 };
+</script>
+<div id="instalarVini" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:70;background:#0a2a5e;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);align-items:center;gap:12px">
+<img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px">
+<div style="flex:1;font-size:14px"><strong>Fixar o Vini na tela</strong><br>Abre igual aplicativo, sem procurar o link.</div>
+<button id="instalarBtn" style="background:#fff;color:#0a2a5e;border:0;border-radius:999px;padding:10px 16px;font-weight:800">Fixar</button>
+<button id="instalarFechar" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button></div>
+<script>
+(function(){
+ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+ var deferred=null,box=document.getElementById('instalarVini');
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
+ document.getElementById('instalarBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
+ document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';});
+})();
 </script>
 </body>
 </html>
