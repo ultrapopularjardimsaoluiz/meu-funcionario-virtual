@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel do dono — Vini trabalhando</title><meta name="theme-color" content="#0b5ed7"><link rel="icon" href="../favicon.png">
+<title>Paínel do dono — Vini trabalhando</title><meta name="theme-color" content="#0b5ed7"><link rel="icon" href="../favicon.png">
 <style>
 :root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186;--verde:#18b26b}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#f4f8ff}
@@ -14,7 +14,15 @@ h1{font-size:1.35rem;color:var(--azul2)}.sub{color:var(--suave);font-size:.92rem
 .acoes button.primario{background:var(--azul);color:#fff}
 .palco{background:linear-gradient(180deg,var(--claro),#fff);border-radius:24px;padding:18px 14px 16px;text-align:center;box-shadow:0 10px 30px rgba(10,60,140,.10)}
 .balao{background:#fff;border:2px solid #cfe4ff;border-radius:18px;padding:10px 14px;font-weight:700;color:var(--azul2);min-height:48px;display:flex;align-items:center;justify-content:center}
-.palco video{width:min(300px,78vw);aspect-ratio:552/650;object-fit:cover;border-radius:20px;margin-top:12px;background:#eaf3ff}
+.vini-wrap{position:relative;width:min(320px,84vw);margin:6px auto 0}
+.vini-float{animation:flutua 3.4s ease-in-out infinite;will-change:transform}
+@keyframes flutua{0%,100%{transform:translateY(4px)}50%{transform:translateY(-10px)}}
+.palco video{width:100%;aspect-ratio:552/620;object-fit:cover;display:block;mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 47%,#000 58%,transparent 76%);
+ mask-image:radial-gradient(ellipse 74% 72% at 50% 47%,#000 58%,transparent 76%)}
+.sombra{width:52%;height:20px;margin:-14px auto 2px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,50,120,.38),transparent 68%);animation:sombra 3.4s ease-in-out infinite}
+@keyframes sombra{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.72);opacity:.45}}
+.pill-nova{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;background:#0a2f6e;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 10px 26px rgba(6,30,70,.35);cursor:pointer;font:inherit}
 .status{font-weight:900;color:var(--azul2);margin-top:10px;font-size:1.05rem}
 .numeros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
 .num{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(10,60,140,.07)}
@@ -32,14 +40,14 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 .msg.vini{background:#d9f8c4;margin-left:auto;border-bottom-right-radius:4px}
 .aviso{display:none;background:#0a2f6e;color:#fff;border-radius:16px;padding:13px 15px;margin:12px 0;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body><main class="wrap">
+</style></head><body><maín class="wrap">
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
 <div class="acoes"><button id="btnPausar">⏸ Pausar o Vini</button><button id="btnAssumir" class="primario">🙋 Assumir conversas</button></div>
 <div class="aviso" id="aviso"></div>
 <section class="palco">
-<div class="balao" id="balao">Oi! Sou o Vini, atendente da Inspired Fragrâncias 😊</div>
-<video id="viniVideo" src="../poses/vini-notebook.mp4" poster="../poses/vini-notebook.webp" muted loop playsinline autoplay></video>
-<p class="status" id="status">Atendendo cliente agora...</p>
+<div class="balao" id="balao">Oi! Sou o Vini, atendente da Inspired Fragrâncias 😊 Tô de olho aqui.</div>
+<div class="vini-wrap"><div class="vini-float"><video id="viniVideo" src="../poses/vini-notebook.mp4" poster="../poses/vini-notebook.webp" muted loop playsinline autoplay></video></div><div class="sombra"></div></div>
+<p class="status" id="status">Trabalhando, de olho no WhatsApp...</p>
 </section>
 <section class="numeros">
 <div class="num"><b id="nAtendidos">12</b><span>Atendidos hoje</span></div>
@@ -50,19 +58,20 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 <h2>O que o Vini fez</h2>
 <div id="atividades"></div>
 <p style="color:var(--suave);font-size:.85rem;margin-top:16px;text-align:center">Demonstração com clientes simulados. Quando o WhatsApp real conectar, esta mesma tela mostra o trabalho de verdade.</p>
-</main>
+</maín>
+<button class="pill-nova" id="pillNova">Nova atividade do Vini ↑</button>
 <div class="modal" id="modal"><div class="folha"><button class="fechar" id="fechar">✕</button><h3 id="convTitulo"></h3><div id="convMsgs"></div></div></div>
 <script>
 /*
-  Arquitetura de eventos do painel:
+  Arquitetura de eventos do paínel:
   A tela NÃO sabe de onde vêm os eventos. Ela só escuta:
-    ViniPainel.emit('status', {pose, status, fala})
-    ViniPainel.emit('atividade', {hora, texto, conversa:{cliente, mensagens:[[quem,texto]]}})
-    ViniPainel.emit('numeros', {atendidos, agendados, vendas, valor})
+    ViniPaínel.emit('status', {pose, status, fala})
+    ViniPaínel.emit('atividade', {hora, texto, conversa:{cliente, mensagens:[[quem,texto]]}})
+    ViniPaínel.emit('numeros', {atendidos, agendados, vendas, valor})
   Hoje quem emite é a simulação (fonte substituível no fim do arquivo).
   Amanhã, o webhook do WhatsApp oficial emite os mesmos eventos, sem refazer a tela.
 */
-var ViniPainel = (function(){
+var ViniPaínel = (function(){
   var ouvintes = {};
   function on(ev, fn){ (ouvintes[ev] = ouvintes[ev] || []).push(fn); }
   function emit(ev, dados){ (ouvintes[ev] || []).forEach(function(fn){ fn(dados); }); }
@@ -75,7 +84,7 @@ var statusEl = document.getElementById('status');
 var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var poseAtual = 'notebook';
 
-ViniPainel.on('status', function(d){
+ViniPaínel.on('status', function(d){
   if (d.pose && d.pose !== poseAtual) {
     poseAtual = d.pose;
     video.src = '../poses/vini-' + d.pose + '.mp4';
@@ -85,14 +94,16 @@ ViniPainel.on('status', function(d){
   if (d.status) statusEl.textContent = d.status;
   if (d.fala) balao.textContent = d.fala;
 });
-ViniPainel.on('numeros', function(n){
+ViniPaínel.on('numeros', function(n){
   if (n.atendidos != null) document.getElementById('nAtendidos').textContent = n.atendidos;
   if (n.agendados != null) document.getElementById('nAgendados').textContent = n.agendados;
   if (n.vendas != null) document.getElementById('nVendas').textContent = n.vendas;
   if (n.valor != null) document.getElementById('nValor').textContent = 'R$ ' + n.valor.toLocaleString('pt-BR');
 });
 var lista = document.getElementById('atividades');
-ViniPainel.on('atividade', function(a){
+var filaAtividades = [];
+var pillNova = document.getElementById('pillNova');
+function inserirAtividade(a){
   var b = document.createElement('button');
   b.className = 'atividade nova';
   b.innerHTML = '<span class="hora"></span><span class="txt"></span><span class="seta">›</span>';
@@ -100,7 +111,21 @@ ViniPainel.on('atividade', function(a){
   b.querySelector('.txt').textContent = a.texto;
   b.addEventListener('click', function(){ abrirConversa(a.conversa); });
   lista.prepend(b);
-  while (lista.children.length > 14) lista.lastChild.remove();
+  while (lista.children.length > 20) lista.lastChild.remove();
+}
+ViniPaínel.on('atividade', function(a){
+  /* dono desceu pra ler: nao puxa a tela, guarda e avisa discreto */
+  if (window.scrollY > 320) {
+    filaAtividades.push(a);
+    pillNova.textContent = filaAtividades.length > 1 ? filaAtividades.length + ' novas atividades do Vini ↑' : 'Nova atividade do Vini ↑';
+    pillNova.style.display = 'block';
+  } else inserirAtividade(a);
+});
+pillNova.addEventListener('click', function(){
+  filaAtividades.forEach(inserirAtividade); /* ordem: prepend mantem maís novo no topo */
+  filaAtividades = [];
+  pillNova.style.display = 'none';
+  lista.scrollIntoView({behavior:'smooth', block:'start'});
 });
 function abrirConversa(c){
   if (!c) return;
@@ -118,57 +143,82 @@ document.getElementById('modal').addEventListener('click', function(e){ if (e.ta
 var numeros = { atendidos: 12, agendados: 3, vendas: 4, valor: 540 };
 function agora(){ var d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
 
-var CENAS = [
- {pose:'celular', status:'Atendendo cliente agora...', fala:'Oi, Camila! O importado que você procura sai por R$ 120 aqui na Inspired 😊', tipo:'atendido',
-  texto:'Respondeu cliente sobre preço de perfume importado',
-  conversa:{cliente:'Camila', mensagens:[['cliente','Oi! Quanto custa aquele perfume importado?'],['vini','Oi, Camila! A nossa versão dele, 50ml Eau de Parfum, sai por R$ 120 😊 Quer que eu separe um pra você?'],['cliente','Quero sim!'],['vini','Separado ✅ Te passo as opções de entrega já já.']]}},
- {pose:'notebook', status:'Atendendo cliente agora...', fala:'Pra presente masculino, te mostro os mais pedidos da loja 👔', tipo:'atendido',
-  texto:'Ajudou cliente a escolher perfume masculino pra presente',
-  conversa:{cliente:'Rafael', mensagens:[['cliente','Preciso de um perfume masculino pra presente, o que você indica?'],['vini','Pra presente, os mais pedidos são os amadeirados e os frescos cítricos, R$ 120 o de 50ml. É pra alguém mais jovem ou mais clássico?'],['cliente','Mais clássico'],['vini','Então vai no amadeirado, não tem erro. Quer que eu separe?']]}},
- {pose:'calendario', status:'Agendando horário...', fala:'Perfeito, deixo sua retirada agendada pra amanhã às 10h 📅', tipo:'agendado',
-  texto:'Agendou retirada de perfume para amanhã às 10h',
-  conversa:{cliente:'Juliana', mensagens:[['cliente','Posso retirar amanhã de manhã?'],['vini','Pode sim! Deixo agendado pra amanhã às 10h, no seu nome 📅'],['cliente','Combinado, obrigada!']]}},
- {pose:'comemorando', status:'Venda fechada! 🎉', fala:'Pedido confirmado! Obrigado pela preferência 🎉', tipo:'venda', valor:120,
-  texto:'Fechou venda de R$ 120 (perfume 50ml)',
-  conversa:{cliente:'Marcos', mensagens:[['cliente','Vou querer esse de R$ 120, como pago?'],['vini','Aceitamos Pix e cartão. Te mando a chave do Pix aqui mesmo, tá?'],['cliente','Pago!'],['vini','Recebido ✅ Pedido confirmado, já separo o seu.']]}},
- {pose:'celular', status:'Atendendo cliente agora...', fala:'Entregamos na região sim! Me passa seu bairro que confirmo o prazo 🚚', tipo:'atendido',
-  texto:'Respondeu cliente sobre entrega na região',
-  conversa:{cliente:'Patrícia', mensagens:[['cliente','Vocês entregam aqui no bairro?'],['vini','Entregamos sim 🚚 Me passa seu bairro que confirmo o prazo e a taxa certinha pra você.']]}},
- {pose:'comemorando', status:'Venda fechada! 🎉', fala:'Premium separado! Esse é dos mais elogiados ✨', tipo:'venda', valor:150,
-  texto:'Fechou venda de R$ 150 (linha premium 50ml)',
-  conversa:{cliente:'Fernanda', mensagens:[['cliente','Quero aquele premium que você postou'],['vini','Ele sai por R$ 150, 50ml ✨ Quer retirar ou prefere entrega?'],['cliente','Entrega, por favor'],['vini','Fechado! Já anoto seu endereço e confirmo o prazo.']]}},
- {pose:'calendario', status:'Agendando horário...', fala:'Deixo sua prova de fragrâncias marcada pra sábado, pode ser?', tipo:'agendado',
-  texto:'Agendou prova de fragrâncias para sábado',
-  conversa:{cliente:'Diego', mensagens:[['cliente','Quero conhecer as fragrâncias antes de escolher'],['vini','Claro! Deixo sua prova marcada pra sábado de manhã, pode ser?'],['cliente','Pode!']]}},
- {pose:'notebook', status:'Atendendo cliente agora...', fala:'Temos opções femininas, masculinas e compartilháveis. Qual estilo você gosta?', tipo:'atendido',
-  texto:'Apresentou o catálogo de fragrâncias pra cliente nova',
-  conversa:{cliente:'Beatriz', mensagens:[['cliente','Oi, vocês têm quais perfumes?'],['vini','Oi, Beatriz! Temos um catálogo grande: femininos, masculinos e compartilháveis, a partir de R$ 120. Qual estilo você gosta mais: doce, fresco ou amadeirado?']]}}
+/* 22 cenas de perfume; pose principal = notebook trabalhando.
+   calendario/comemorando/dormindo são momentos curtos e volta pro notebook. */
+var CENAS_BRUTAS = [
+ ['atendido','Camila','Oi! Quanto custa aquele perfume importado?','Oi, Camila! Nossa versão dele, 50ml Eau de Parfum, saí por R$ 120 😊 Quer que eu separe?','Respondeu cliente sobre preço de perfume importado'],
+ ['atendido','Rafael','Preciso de um perfume masculino pra presente','Pra presente, os amadeirados são os maís pedidos, R$ 120 o de 50ml. E pra alguem maís jovem ou classico?','Ajudou a escolher perfume masculino pra presente'],
+ ['agendado','Juliana','Posso retirar amanhã de manhã?','Pode sim! Deixo sua retirada agendada pra amanhã às 10h 📅','Agendou retirada de perfume para amanhã'],
+ ['venda','Marcos','Vou querer esse de R$ 120, como pago?','Aceitamos Pix e cartão. Te mando a chave aqui mesmo, ta?','Fechou venda de R$ 120 (perfume 50ml)',120],
+ ['atendido','Patrícia','Vocês entregam aqui no baírro?','Entregamos sim 🚚 Me passa seu baírro que confirmo prazo e taxa certinha.','Respondeu sobre entrega na região'],
+ ['venda','Fernanda','Quero aquele premium que voce postou','Ele saí por R$ 150, 50ml ✨ Quer retirar ou entrega?','Fechou venda de R$ 150 (linha premium)',150],
+ ['agendado','Diego','Quero conhecer as fragrâncias antes de escolher','Claro! Deixo sua prova de fragrâncias marcada pra sábado de manhã, pode ser?','Agendou prova de fragrâncias para sábado'],
+ ['atendido','Beatriz','Oi, vocês tem quaís perfumes?','Temos catálogo grande: femininos, masculinos e compartilháveis, a partir de R$ 120. Qual estilo voce gosta: doce, fresco ou amadeirado?','Apresentou o catálogo pra cliente nova'],
+ ['atendido','Larissa','Tem perfume feminino docinho?','Tem sim! Os doces com baunilha são os queridinhos. Te mando as opções do catálogo?','Indicou perfume feminino doce'],
+ ['atendido','Thiago','Qual dura maís na pele?','Os amadeirados e os com baunilha fixam super bem, e Eau de Parfum com 20% de essência. Quer um pra testar?','Explicou fixação e concentração'],
+ ['venda','Aline','Me manda dois, um pra mim e um pra minha mãe','Perfeito! Dois de 50ml separados pra voce 🎁 Confirmo o endereco de entrega?','Fechou venda de 2 perfumes (R$ 240)',240],
+ ['atendido','Bruno','Tem promoção essa semana?','Temos condições especiaís no catálogo essa semana. Me fala o estilo que voce procura que vejo a melhor pra voce.','Respondeu sobre promoção da semana'],
+ ['agendado','Vanessa','Consigo passar aí hoje no fim da tarde?','Consegue sim! Deixo separado no seu nome pra retirada hoje no fim da tarde 📅','Agendou retirada para hoje'],
+ ['atendido','Gustavo','Esse importado aí é original?','Trabalhamos com fragrâncias inspiradas nos importados, 50ml Eau de Parfum, por uma fração do preço. Quer conhecer?','Explicou a proposta dos inspirados'],
+ ['atendido','Mariana','Quero um cheiro fresco pro dia a dia','Pro dia a dia, os cítricos e aquáticos são perfeitos, leves e marcantes. Te mostro os maís pedidos?','Indicou perfume fresco pro dia a dia'],
+ ['venda','Felipe','Fecha esse masculino pra mim','Fechado! Ja separo o seu e te passo o Pix pra confirmãr ✅','Fechou venda de R$ 120 (masculino)',120],
+ ['atendido','Camila','Vocês parcelam no cartão?','Parcelamos sim, e no Pix tem condição especial. Quer que eu monte seu pedido?','Respondeu sobre pagamento e parcelamento'],
+ ['atendido','Renata','E presente de aniversário pra minha irmã','Que legal! Pra presente a gente capricha na embalagem 🎁 Ela gosta de cheiro doce ou floral?','Ajudou com presente de aniversário'],
+ ['agendado','Andre','Dá pra provar antes de comprar?','Da sim! Marco sua prova de fragrâncias aqui na loja, sem compromisso. Qual dia fica bom?','Agendou prova de fragrâncias'],
+ ['atendido','Sofia','Tem algum parecido com aquele importado famoso?','Tem sim, e um dos maís pedidos da loja, R$ 120 o de 50ml. Quer que eu separe pra voce provar?','Indicou inspirado em importado famoso'],
+ ['venda','Lucas','Quero o premium, pode fechar','Premium separado ✨ Te confirmo a entrega ja ja. Obrigado pela preferencia!','Fechou venda de R$ 150 (premium)',150],
+ ['atendido','Paula','Qual o horário de vocês?','Atendemos de segunda a sábado, e aqui no WhatsApp eu respondo a qualquer hora 😊','Respondeu sobre horário de atendimento']
 ];
-var indice = 0, timer = null, pausado = false, assumido = false;
+var CENAS = CENAS_BRUTAS.map(function(c){
+  return { tipo:c[0], texto:c[4], valor:c[5]||0,
+    pose: c[0]==='agendado' ? 'calendario' : (c[0]==='venda' ? 'comemorando' : 'notebook'),
+    status: c[0]==='agendado' ? 'Agendando horário...' : (c[0]==='venda' ? 'Venda fechada! 🎉' : 'Atendendo cliente agora...'),
+    fala: c[3],
+    conversa:{ cliente:c[1], mensagens:[['cliente',c[2]],['vini',c[3]]] } };
+});
+var TRABALHANDO = [
+ 'Tô de olho no WhatsApp, qualquer cliente eu atendo na hora 💻',
+ 'Organizando os pedidos do dia por aqui...',
+ 'Conferindo o catálogo pra responder rapidinho.',
+ 'De olho nas mensagens, Luis. Pode deixar comigo.'
+];
+var indice = 0, timer = null, timerVolta = null, pausado = false, assumido = false, ultimaCena = -1, desdeDescanso = 0;
+function embaralhar(){
+  var i;
+  do { i = Math.floor(Math.random() * CENAS.length); } while (i === ultimaCena);
+  ultimaCena = i; return CENAS[i];
+}
+function voltarTrabalhar(){
+  if (pausado || assumido) return;
+  ViniPaínel.emit('status', {pose:'notebook', status:'Trabalhando, de olho no WhatsApp...',
+    fala: TRABALHANDO[Math.floor(Math.random() * TRABALHANDO.length)]});
+}
 function passo(){
   if (pausado || assumido) return;
-  var c = CENAS[indice % CENAS.length]; indice++;
-  ViniPainel.emit('status', {pose:c.pose, status:c.status, fala:c.fala});
+  desdeDescanso++;
+  if (desdeDescanso >= 7) { /* descanso curto e raro */
+    desdeDescanso = 0;
+    ViniPaínel.emit('status', {pose:'dormindo', status:'Descansando, mas de olho 😴',
+      fala:'Sem cliente agora... mas acordo na hora que chegar mensagem.'});
+    timer = setTimeout(passo, 5000);
+    return;
+  }
+  var c = embaralhar();
+  ViniPaínel.emit('status', {pose:c.pose, status:c.status, fala:c.fala});
   numeros.atendidos++;
   if (c.tipo === 'agendado') numeros.agendados++;
   if (c.tipo === 'venda') { numeros.vendas++; numeros.valor += c.valor; }
-  ViniPainel.emit('numeros', numeros);
-  ViniPainel.emit('atividade', {hora: agora(), texto: c.texto, conversa: c.conversa});
-  timer = setTimeout(descanso, 5200);
+  ViniPaínel.emit('numeros', numeros);
+  ViniPaínel.emit('atividade', {hora: agora(), texto: c.texto, conversa: c.conversa});
+  /* comemora/agenda rapidinho e volta a trabalhar no computador */
+  clearTimeout(timerVolta);
+  timerVolta = setTimeout(voltarTrabalhar, c.pose === 'notebook' ? 6500 : 3800);
+  /* ritmo de loja real: proxima atividade entre 8 e 15 segundos */
+  timer = setTimeout(passo, 8000 + Math.random() * 7000);
 }
-function descanso(){
-  if (pausado || assumido) return;
-  ViniPainel.emit('status', {pose:'dormindo', status:'Descansando, mas de olho 😴', fala:'Sem cliente agora... mas acordo na hora que chegar mensagem.'});
-  timer = setTimeout(passo, 4200);
-}
-function parar(){ clearTimeout(timer); }
-function retomar(){ parar(); timer = setTimeout(passo, 600); }
-
-/* atividades iniciais do dia */
-[['14:32','Respondeu cliente sobre perfume importado',0],['14:40','Agendou retirada para amanhã',2],['15:05','Fechou venda de R$ 120 (perfume 50ml)',3]].reverse().forEach(function(a){
-  ViniPainel.emit('atividade', {hora:a[0], texto:a[1], conversa:CENAS[a[2]].conversa});
-});
-timer = setTimeout(passo, 1500);
+function parar(){ clearTimeout(timer); clearTimeout(timerVolta); }
+function retomar(){ parar(); voltarTrabalhar(); timer = setTimeout(passo, 2500); }
+timer = setTimeout(passo, 3500);
 
 /* pausar / assumir */
 var btnPausar = document.getElementById('btnPausar'), btnAssumir = document.getElementById('btnAssumir');
@@ -176,7 +226,7 @@ var aviso = document.getElementById('aviso'), subTopo = document.getElementById(
 btnPausar.addEventListener('click', function(){
   pausado = !pausado;
   if (pausado) { parar(); btnPausar.textContent = '▶ Retomar o Vini'; subTopo.textContent = 'Vini pausado por você'; dot.style.background = '#f0a500';
-    ViniPainel.emit('status', {pose:'dormindo', status:'Pausado por você ⏸', fala:'Tô pausado, Luis. Me chama quando quiser que eu volte.'}); }
+    ViniPaínel.emit('status', {pose:'dormindo', status:'Pausado por você ⏸', fala:'Tô pausado, Luis. Me chama quando quiser que eu volte.'}); }
   else { btnPausar.textContent = '⏸ Pausar o Vini'; subTopo.textContent = 'Seu Vini está trabalhando'; dot.style.background = ''; retomar(); }
 });
 btnAssumir.addEventListener('click', function(){
@@ -184,7 +234,7 @@ btnAssumir.addEventListener('click', function(){
   if (assumido) { parar(); btnAssumir.textContent = '🤖 Devolver pro Vini'; aviso.style.display = 'block';
     aviso.textContent = 'Você assumiu as conversas, Luis. O Vini parou de responder e fica só observando.';
     subTopo.textContent = 'Você está no comando das conversas';
-    ViniPainel.emit('status', {pose:'acenando', status:'Você assumiu 🙋', fala:'Pode deixar comigo depois, Luis. Te passo tudo resumido.'}); }
+    ViniPaínel.emit('status', {pose:'acenando', status:'Você assumiu 🙋', fala:'Pode deixar comigo depois, Luis. Te passo tudo resumido.'}); }
   else { btnAssumir.textContent = '🙋 Assumir conversas'; aviso.style.display = 'none'; subTopo.textContent = 'Seu Vini está trabalhando'; if (!pausado) retomar(); }
 });
 if (reduz) video.pause();
