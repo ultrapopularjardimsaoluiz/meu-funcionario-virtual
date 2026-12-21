@@ -62,7 +62,15 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .status{display:inline-flex;align-items:center;gap:8px;background:var(--azul2);color:#fff;font-weight:700;font-size:.92rem;padding:8px 16px;border-radius:999px;min-height:38px;box-shadow:0 6px 16px rgba(10,47,110,.25)}
 .status .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:pulso 1.2s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:1}50%{opacity:.35}}
-.hero img.vini{width:min(260px,68vw);height:auto;display:block;margin:10px auto 0}
+.vini-wrap{position:relative;width:min(260px,68vw);margin:10px auto 0;animation:flutua 3.6s ease-in-out infinite}
+.hero img.vini{width:100%;height:auto;display:block;animation:aceno 5s ease-in-out infinite;transform-origin:50% 85%}
+.sombra{width:62%;height:18px;margin:2px auto 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,47,110,.35),rgba(10,47,110,0) 70%);animation:sombra 3.6s ease-in-out infinite}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes sombra{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.78);opacity:.5}}
+@keyframes aceno{0%,72%,100%{transform:rotate(0)}78%{transform:rotate(-3.5deg)}84%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}96%{transform:rotate(0)}}
+.balao{min-height:44px;min-width:min(300px,86vw)}
+.balao .cursor{display:inline-block;width:2px;height:1em;background:var(--azul);vertical-align:-2px;margin-left:2px;animation:pisca .8s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
 .hero img.vini.pula{animation:pulo .65s ease}
 @keyframes pulo{0%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-2deg)}65%{transform:translateY(0)}82%{transform:translateY(-8px)}100%{transform:translateY(0)}}
 .chat{min-height:352px;text-align:left}
@@ -74,10 +82,10 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
 .digitando i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7a9a6d;margin-right:4px;animation:dig 1s ease-in-out infinite}
 .digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s;margin-right:0}
 @keyframes dig{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
-@media(min-width:700px){.stage{grid-template-columns:1fr 1fr}.hero img.vini{width:min(320px,80vw)}}
+@media(min-width:700px){.stage{grid-template-columns:1fr 1fr}.vini-wrap{width:min(320px,80vw)}}
 @media(prefers-reduced-motion:reduce){
- .status .dot,.digitando i{animation:none}
- .hero img.vini.pula{animation:none}
+ .status .dot,.digitando i,.balao .cursor{animation:none}
+ .vini-wrap,.hero img.vini,.sombra{animation:none}
  .msg{transition:none;transform:none}
  html{scroll-behavior:auto}
 }
@@ -101,9 +109,10 @@ footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 4
   <p class="sub">Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
   <div class="stage">
    <div class="vini-box">
-    <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Verificando a agenda...</span></span></div>
-    <img class="vini" id="viniImg" src="vini.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="760" height="598" fetchpriority="high">
-    <div><span class="balao">Oi, eu sou o Vini 👋</span></div>
+    <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Atendendo cliente...</span></span></div>
+    <div class="vini-wrap"><img class="vini" id="viniImg" src="vini-transparente.webp" alt="Vini, robozinho azul de gravata e headset acenando" width="589" height="558" fetchpriority="high"></div>
+    <div class="sombra" aria-hidden="true"></div>
+    <div><span class="balao"><span id="balaoTxt">Oi, eu sou o Vini 👋</span><span class="cursor" aria-hidden="true"></span></span></div>
    </div>
    <div class="chat" aria-label="Conversa de exemplo">
     <div class="rot">Conversa de exemplo</div>
@@ -216,37 +225,62 @@ document.querySelectorAll('.montar').forEach(function(b){
   });
 });
 
-// ===== Animação do Vini: status + conversa sincronizados =====
+// ===== Animação do Vini: status, balão e conversa =====
 (function(){
-  var STATUS = ['Verificando a agenda...','Consultando os preços...','Confirmando o horário...','Digitando resposta...','Agendamento feito ✓','Avisando o dono...'];
+  var STATUS = ['Atendendo cliente...','Agendando horário...','Avisando o dono...'];
+  var FRASES = ['Oi, eu sou o Vini 👋','Atendo seu cliente às 3 da manhã','Respondo no WhatsApp por você','Quer me testar?'];
   var PASSO_MS = 2000;
   var statusTxt = document.getElementById('statusTxt');
+  var balaoTxt = document.getElementById('balaoTxt');
   var vini = document.getElementById('viniImg');
   var msgs = document.querySelectorAll('.chat .msg[data-step]');
   var dig1 = document.getElementById('dig1');
   var dig2 = document.getElementById('dig2');
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var visivel = true;
+  function pausado(){ return document.hidden || !visivel; }
   function mostrar(passo){
-    statusTxt.textContent = STATUS[passo];
     msgs.forEach(function(m){ m.classList.toggle('on', passo >= Number(m.dataset.step)); });
-    // pontinhos antes de cada resposta do Vini (passos 0-1 e passo 3)
     dig1.classList.toggle('on', passo === 0 || passo === 1);
     dig2.classList.toggle('on', passo === 3);
     if (passo === 4 && !reduz) {
       vini.classList.remove('pula'); void vini.offsetWidth; vini.classList.add('pula');
     }
   }
-  if (reduz) { mostrar(5); statusTxt.textContent = STATUS[4]; return; }
-  var passo = 0, visivel = true;
-  mostrar(0);
+  vini.addEventListener('animationend', function(){ vini.classList.remove('pula'); });
+  if (reduz) { mostrar(5); statusTxt.textContent = STATUS[0]; balaoTxt.textContent = FRASES[0]; return; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function(e){ visivel = e[0].isIntersecting; }).observe(vini);
   }
+  // conversa simulada em loop
+  var passo = 0;
+  mostrar(0);
   setInterval(function(){
-    if (document.hidden || !visivel) return;
-    passo = (passo + 1) % STATUS.length;
+    if (pausado()) return;
+    passo = (passo + 1) % 6;
     mostrar(passo);
   }, PASSO_MS);
+  // status alternando
+  var si = 0;
+  setInterval(function(){
+    if (pausado()) return;
+    si = (si + 1) % STATUS.length;
+    statusTxt.textContent = STATUS[si];
+  }, 2500);
+  // balão com efeito de digitação, troca a cada 3s
+  var fi = 0;
+  function digitar(){
+    if (pausado()) { setTimeout(digitar, 600); return; }
+    var frase = FRASES[fi], letras = Array.from(frase), i = 0;
+    balaoTxt.textContent = '';
+    (function tecla(){
+      if (pausado()) { setTimeout(tecla, 600); return; }
+      balaoTxt.textContent = letras.slice(0, ++i).join('');
+      if (i < letras.length) setTimeout(tecla, 38);
+      else setTimeout(function(){ fi = (fi + 1) % FRASES.length; digitar(); }, 3000);
+    })();
+  }
+  digitar();
 })();
 </script>
 </body>
