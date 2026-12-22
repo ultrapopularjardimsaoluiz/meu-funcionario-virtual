@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meu Funcionário Virtual — o funcionário que nunca falta</title>
-<meta name="description" content="Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.">
+<meta name="description" content="O Vini já vem pronto: mesmo nome, mesma cara. Você só cadastra as informações da sua loja e ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.">
 <link rel="icon" href="favicon.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Meu Funcionário Virtual">
@@ -161,7 +161,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 <div class="hero">
  <div class="wrap">
   <h1>O funcionário que nunca falta, nunca atrasa e atende às 3 da manhã.</h1>
-  <p class="sub">Monte seu atendente virtual em 5 minutos. Ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
+  <p class="sub">O Vini já vem pronto: mesmo nome, mesma cara. Você só cadastra as informações da sua loja e ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.</p>
   <div class="stage">
    <div class="vini-box">
     <div><span class="status" aria-live="off"><span class="dot"></span><span id="statusTxt">Online e pronto!</span></span></div>
@@ -180,7 +180,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
     <div class="msg sistema" data-step="5">📲 Dono avisado: novo agendamento amanhã às 10h30</div>
    </div>
   </div>
-  <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
+  <a class="btn btn-p montar" href="#">Quero o Vini na minha loja</a>
   <a class="btn btn-s" href="#como-funciona">Ver como funciona</a>
   <a class="btn btn-s" href="#testar"><img src="poses/vini-acenando.webp" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:-10px;margin-right:8px">Testar o Vini agora</a>
  </div>
@@ -189,10 +189,10 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 <section id="como-funciona">
  <div class="wrap">
   <h2>Como funciona</h2>
-  <p class="lead">Sem programar, sem complicação. Você monta pelo celular.</p>
+  <p class="lead">Sem programar, sem complicação. Você só cadastra sua loja pelo celular.</p>
   <video class="pose" src="poses/vini-notebook.mp4" poster="poses/vini-notebook.webp" autoplay muted loop playsinline preload="metadata" width="552" height="582" aria-label="Vini trabalhando no notebook"></video>
   <div class="passos">
-   <div class="passo"><span class="n">1</span><h3>Você monta</h3><p>Escolhe a área do seu negócio, o nome do atendente e o jeito dele falar com seus clientes.</p></div>
+   <div class="passo"><span class="n">1</span><h3>Você cadastra sua loja</h3><p>Você informa a área do seu negócio, seus serviços, preços e horários. O atendente é o Vini: mesmo nome, mesma cara, pronto pra atender.</p></div>
    <div class="passo"><span class="n">2</span><h3>Ele aprende seu negócio</h3><p>Você informa serviços, preços, horários e as perguntas que os clientes mais fazem. Ele passa a responder com as suas informações.</p></div>
    <div class="passo"><span class="n">3</span><h3>Ele atende 24h</h3><p>Responde no WhatsApp a qualquer hora, agenda e tira dúvidas. Quando o assunto precisa de você, ele te chama.</p></div>
   </div>
@@ -304,9 +304,9 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
  <div class="wrap">
   <div class="cta">
    <h2>Pronto pra ter um funcionário que nunca falta?</h2>
-   <p class="lead">Monte o seu em 5 minutos, direto do celular.</p>
+   <p class="lead">Cadastre sua loja direto do celular e o Vini começa a atender.</p>
    <video class="pose pose-sm" src="poses/vini-apontando.mp4" poster="poses/vini-apontando.webp" muted loop playsinline preload="metadata" width="552" height="620" aria-label="Vini apontando para o botão abaixo"></video>
-   <a class="btn btn-p montar" href="#">Montar meu funcionário</a>
+   <a class="btn btn-p montar" href="#">Quero o Vini na minha loja</a>
    <p class="lead" style="margin:14px auto 0">🛡️ Feito pra trabalhar dentro das regras do WhatsApp: canal oficial, sem risco pro número da sua loja.</p>
   </div>
  </div>
@@ -326,7 +326,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   b.addEventListener('click', function(e){
     e.preventDefault();
     if (MONTADOR_URL) { location.href = MONTADOR_URL; return; }
-    var msg = encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Quero montar meu funcionário virtual.');
+    var msg = encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Quero o Vini na minha loja.');
     location.href = 'https://wa.me/' + WHATSAPP + '?text=' + msg;
   });
 });
