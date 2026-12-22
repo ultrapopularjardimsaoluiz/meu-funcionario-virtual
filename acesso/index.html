@@ -31,6 +31,10 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 .switch .tr{position:absolute;inset:0;background:#c9d8ec;border-radius:999px;pointer-events:none;transition:.2s}
 .switch .tr:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .switch input:checked + .tr{background:var(--verde)}.switch input:checked + .tr:before{left:25px}
+.ritmo-btn{display:block;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border:2px solid #cfe4ff;border-radius:14px;background:#fff;font:inherit;cursor:pointer;color:var(--texto)}
+.ritmo-btn b{color:var(--azul2);display:block;font-size:.98rem}
+.ritmo-btn small{color:var(--suave);font-weight:600}
+.ritmo-btn.sel{border-color:var(--azul);background:var(--claro)}
 .salvo{color:#0b7a45;font-weight:800;font-size:.85rem;display:none;margin-top:8px}
 .oculto{display:none!important}
 .voltar{display:inline-block;margin-bottom:10px;color:var(--azul);font-weight:800;text-decoration:none}
@@ -102,17 +106,13 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 <div class="card">
 <p class="nota">🛠️ <b>Área do Luis (administrador).</b> O lojista e os vendedores <b>não veem</b> esta tela. Tudo aqui fica salvo neste aparelho.</p>
 </div>
-<h2>⚖️ Pesos da meta diária</h2>
+<h2>📈 Ritmo das vendas do mês</h2>
 <div class="card">
-<p class="nota">Quanto cada tipo de dia "pesa" a mais na divisão da meta do mês. 20 = +20%.</p>
-<div class="grid2">
-<label class="campo">Dias 1–5 (salário) %<input id="pesoSalario" type="number" inputmode="numeric"></label>
-<label class="campo">Dias 15–20 (vale) %<input id="pesoVale" type="number" inputmode="numeric"></label>
-<label class="campo">Dia 21 em diante %<input id="pesoFim" type="number" inputmode="numeric"></label>
-<label class="campo">Sábado %<input id="pesoSabado" type="number" inputmode="numeric"></label>
-<label class="campo">Domingo %<input id="pesoDomingo" type="number" inputmode="numeric"></label>
-</div>
-<p class="salvo" id="salvoPesos">✅ Pesos salvos</p>
+<p class="nota">A meta do mês quem define é o lojista — não precisa de histórico nenhum, começa do zero. O Vini só reparte essa meta pelos dias do mês: no começo, com o pagamento rodando, vende mais; na segunda quinzena, cai um pouco. É só escolher o ritmo:</p>
+<button type="button" class="ritmo-btn" data-ritmo="padrao"><b>Padrão</b><small>Começo forte, fim fraco</small></button>
+<button type="button" class="ritmo-btn" data-ritmo="igual"><b>Mês igual todo dia</b><small>A mesma meta em todos os dias</small></button>
+<button type="button" class="ritmo-btn" data-ritmo="forte"><b>Começo MUITO forte</b><small>Os primeiros dias puxam bem mais a meta</small></button>
+<p class="salvo" id="salvoRitmo">✅ Ritmo salvo</p>
 </div>
 <h2>🧩 Módulos do painel do lojista</h2>
 <div class="card">
@@ -153,8 +153,8 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 </main>
 <script>
 var CFG_KEY='viniAdminConfig';
-var cfg={pesos:{salario:20,vale:10,fim:-5,sabado:15,domingo:5},modulos:{estoque:true,metas:true,vendidos:true},whats:'',acessos:{ana:true,lojista:true,admin:true}};
-try{var s=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(s){if(s.pesos)cfg.pesos=s.pesos;if(s.modulos)cfg.modulos=s.modulos;if(typeof s.whats==='string')cfg.whats=s.whats;if(s.acessos)cfg.acessos=s.acessos;}}catch(e){}
+var cfg={ritmo:'padrao',pesos:{salario:20,vale:10,fim:-5,sabado:15,domingo:5},modulos:{estoque:true,metas:true,vendidos:true},whats:'',acessos:{ana:true,lojista:true,admin:true}};
+try{var s=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(s){if(s.ritmo)cfg.ritmo=s.ritmo;if(s.pesos)cfg.pesos=s.pesos;if(s.modulos)cfg.modulos=s.modulos;if(typeof s.whats==='string')cfg.whats=s.whats;if(s.acessos)cfg.acessos=s.acessos;}}catch(e){}
 function salvar(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg));}catch(e){}}
 function reais(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});}
 
@@ -176,13 +176,21 @@ function aplicarModulos(){
   document.getElementById('modVendidosLoj').classList.toggle('oculto',!cfg.modulos.vendidos);
 }
 
-/* admin: pesos */
-var mapaPesos={pesoSalario:'salario',pesoVale:'vale',pesoFim:'fim',pesoSabado:'sabado',pesoDomingo:'domingo'};
-Object.keys(mapaPesos).forEach(function(id){
-  var inp=document.getElementById(id);inp.value=cfg.pesos[mapaPesos[id]];
-  inp.addEventListener('input',function(){cfg.pesos[mapaPesos[id]]=Number(inp.value)||0;salvar();
-    var m=document.getElementById('salvoPesos');m.style.display='block';setTimeout(function(){m.style.display='none';},1800);});
+/* admin: ritmo do mês (por baixo, vira os pesos de sempre) */
+var RITMOS={padrao:{salario:20,vale:10,fim:-5,sabado:15,domingo:5},igual:{salario:0,vale:0,fim:0,sabado:0,domingo:0},forte:{salario:35,vale:10,fim:-10,sabado:20,domingo:5}};
+function ritmoAtual(){
+  if(cfg.ritmo&&RITMOS[cfg.ritmo])return cfg.ritmo;
+  for(var k in RITMOS){var r=RITMOS[k],ok=true;for(var c in r){if(Number(cfg.pesos[c])!==r[c]){ok=false;break;}}if(ok)return k;}
+  return 'padrao';
+}
+function marcarRitmo(){var at=ritmoAtual();document.querySelectorAll('.ritmo-btn').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-ritmo')===at);});}
+document.querySelectorAll('.ritmo-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-ritmo');cfg.ritmo=k;cfg.pesos=JSON.parse(JSON.stringify(RITMOS[k]));salvar();marcarRitmo();
+    var m=document.getElementById('salvoRitmo');m.style.display='block';setTimeout(function(){m.style.display='none';},1800);
+  });
 });
+marcarRitmo();
 /* admin: modulos */
 [['modEstoque','estoque'],['modMetas','metas'],['modVendidos','vendidos']].forEach(function(par){
   var inp=document.getElementById(par[0]);inp.checked=!!cfg.modulos[par[1]];
