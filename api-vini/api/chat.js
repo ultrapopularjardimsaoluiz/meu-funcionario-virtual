@@ -1,7 +1,7 @@
 // Vini IA — endpoint serverless (Vercel). Chave só em env var OPENROUTER_API_KEY.
 const hits = new Map(); // ip -> {dia, n}  (limite simples por instância)
 const LIMITE = 15;
-const ORIGENS = ['https://meufuncionariovirtual.com.br', 'https://www.meufuncionariovirtual.com.br'];
+const ORIGENS = ['https://meufuncionariovirtual.com.br', 'https://www.meufuncionariovirtual.com.br', 'https://inspiredfragrancias.com.br', 'https://www.inspiredfragrancias.com.br'];
 
 function cors(req, res) {
   const o = req.headers.origin || '';
@@ -23,11 +23,24 @@ module.exports = async (req, res) => {
   else if (h.n >= LIMITE) return res.status(429).json({ erro: 'limite', limite: LIMITE });
   else h.n++;
 
-  const { pergunta, nicho, loja, base, historico } = req.body || {};
+  const { pergunta, nicho, loja, base, historico, contextoLoja } = req.body || {};
   if (!pergunta || String(pergunta).length > 300) return res.status(400).json({ erro: 'pergunta' });
   if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ erro: 'sem-chave' });
 
-  const system = [
+  /* ===== Modo assistente do lojista (painel) =====
+     Replicável pra qualquer lojista: é o MESMO endpoint pra todos.
+     O que muda por loja é só o campo `contextoLoja` — um texto curto que o
+     painel daquela loja monta na hora (estoque, falta, meta, vendas).
+     Sem contextoLoja, segue o modo demo de atendimento ao cliente (abaixo). */
+  const ctx = contextoLoja ? String(contextoLoja).slice(0, 4000) : '';
+  const system = ctx ? [
+    'Você é o Vini, assistente do LOJISTA dono da loja ' + (loja || 'desta loja') + ' (demonstração). Quem fala com você é o dono, não um cliente.',
+    'Responda SOMENTE com os dados do CONTEXTO DA LOJA abaixo (estoque, falta, metas, vendas). Nunca invente produto, quantidade, preço ou meta que não esteja no contexto.',
+    'Se a resposta não estiver no contexto, diga com sinceridade que esse dado não está no painel agora — não invente nada.',
+    'Perguntas sobre pedir/repor produtos se referem à lista de falta do contexto (estoque abaixo do giro do dia).',
+    'Responda curto, direto e simpático, em português brasileiro, no máximo 4 frases. Pode usar listas curtas com "·" quando ajudar.',
+    'CONTEXTO DA LOJA:\n' + ctx
+  ].join('\n') : [
     'Você é o Vini, atendente virtual simpático de uma loja de exemplo (demonstração) do ramo: ' + (nicho || 'comércio') + '.',
     'Loja de exemplo: ' + (loja || 'Loja de exemplo') + '. Valores e horários são de exemplo.',
     'Use só as informações da base abaixo. Se não souber, diga que já chamou o dono pra responder pessoalmente — nunca invente preço, prazo ou estoque.',

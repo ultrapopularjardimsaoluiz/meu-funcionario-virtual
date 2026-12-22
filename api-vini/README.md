@@ -14,7 +14,12 @@ se a IA falhar ou bater o limite, volta sozinho pro banco local.
 
 ## Segurança e custo
 - Chave só na Vercel, nunca no site nem no código.
-- CORS só aceita meufuncionariovirtual.com.br.
+- CORS aceita meufuncionariovirtual.com.br e inspiredfragrancias.com.br (painel do lojista).
+- **Modo assistente do lojista (contextoLoja):** o painel de cada lojista pode mandar
+  o campo opcional `contextoLoja` (texto curto com estoque, falta, meta e vendas
+  daquela loja). Com ele, o Vini responde como assistente DO LOJISTA usando só
+  esses dados, sem inventar. É o mesmo endpoint pra todos os lojistas futuros —
+  o que muda é só o `contextoLoja` que cada painel monta.
 - Limite 15 mensagens/IP/dia, resposta curta (máx. 220 tokens).
 - Modelo padrão: gpt-4o-mini via OpenRouter — custo de poucos centavos por conversa curta de teste.
 - Trocar modelo: variável `VINI_MODELO` na Vercel, sem mexer no código.
