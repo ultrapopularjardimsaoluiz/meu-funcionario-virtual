@@ -131,7 +131,12 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 <h2>💰 Consumo por loja</h2>
 <div class="card">
 <p class="nota">📊 <b>Demonstração.</b> Crédito de Meta + IA é <b>centralizado na sua conta</b> — o lojista não coloca crédito. Aqui você acompanha o consumo de cada loja contra o plano dela.</p>
-<p class="nota">Saldo geral (Meta + IA): <b>R$ 86,40</b> · recarga automática sugerida abaixo de R$ 30</p>
+<div id="alertaRecarga" style="border-radius:14px;padding:12px;margin:10px 0"></div>
+<div id="formRecarga" style="display:none;margin:10px 0">
+<label class="campo">Valor da recarga (R$) — demonstração, não cobra nada<input id="valorRecarga" type="number" inputmode="decimal" min="1" placeholder="Ex.: 200"></label>
+<button id="btnSimularRecarga" style="background:#0b5ed7;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%">Simular recarga</button>
+<p class="nota">Na versão real, este botão leva pra recarga oficial (Meta/OpenRouter). Aqui é só demonstração.</p>
+</div>
 <div class="modulo"><b>Loja exemplo A · Plano Profissional R$ 149</b><span>consumo R$ 31/mês ✅</span></div>
 <div class="modulo"><b>Loja exemplo B · Plano Básico R$ 97</b><span>consumo R$ 22/mês ✅</span></div>
 <div class="modulo"><b>Loja exemplo C · Plano Básico R$ 97</b><span>consumo R$ 112/mês 🚨</span></div>
@@ -199,6 +204,37 @@ document.getElementById('anaMetaTxt').textContent=reais(ana.meta);
 document.getElementById('anaVendeuTxt').textContent='Já vendeu '+reais(ana.vendeu);
 document.getElementById('anaFaltaTxt').textContent='faltam '+reais(ana.meta-ana.vendeu)+' pra bater sua meta';
 document.getElementById('anaBarra').style.width=Math.min(100,Math.round(ana.vendeu/ana.meta*100))+'%';
+
+/* alerta de recarga — saldo central simulado (demonstração) */
+var SALDO_KEY='viniSaldoCentral';
+var saldoCentral=86.40; /* ponto de partida da simulação: já abaixo do alerta */
+try{var sv=Number(localStorage.getItem(SALDO_KEY));if(sv>0)saldoCentral=sv;}catch(e){}
+var CONSUMO_DIA=18; /* projeção simulada: consumo médio diário de todas as lojas */
+function renderAlertaRecarga(){
+  var dias=saldoCentral/CONSUMO_DIA;
+  var alerta = saldoCentral<150 || dias<7;
+  var box=document.getElementById('alertaRecarga'); if(!box) return;
+  box.style.background = alerta ? '#fdecec' : '#e8f7ee';
+  box.style.border = '2px solid '+(alerta ? '#e05252' : '#2e9e5b');
+  box.innerHTML =
+    '<b>'+(alerta?'🚨 ALERTA DE RECARGA':'✅ Saldo sob controle')+'</b>'+
+    '<p class="nota" style="margin:6px 0">Saldo central (Meta + IA): <b>'+reais2(saldoCentral)+'</b> · consumo projetado: '+reais2(CONSUMO_DIA)+'/dia · cobre <b>'+dias.toFixed(1).replace('.',',')+' dias</b></p>'+
+    (alerta
+      ? '<p class="nota" style="margin:6px 0">O alerta dispara com folga (saldo &lt; R$ 150 ou cobertura &lt; 7 dias) pra você ter <b>pelo menos 24h pra se organizar</b> antes de faltar crédito. Nunca operar no limite.</p><button id="btnRecarregar" style="background:#e05252;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%">🔋 Recarregar agora</button>'
+      : '<p class="nota" style="margin:6px 0">Margem boa: dá pra rodar tranquilo. O alerta volta se o saldo cair abaixo de R$ 150 ou a cobertura ficar menor que 7 dias.</p>');
+  var b=document.getElementById('btnRecarregar');
+  if(b) b.addEventListener('click',function(){document.getElementById('formRecarga').style.display='block';});
+}
+function reais2(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+document.getElementById('btnSimularRecarga').addEventListener('click',function(){
+  var v=Number(document.getElementById('valorRecarga').value)||0;
+  if(v<=0) return;
+  saldoCentral+=v;
+  try{localStorage.setItem(SALDO_KEY,String(saldoCentral));}catch(e){}
+  document.getElementById('formRecarga').style.display='none';
+  renderAlertaRecarga();
+});
+renderAlertaRecarga();
 
 /* abre no ultimo perfil usado */
 var inicial='vendedor';
