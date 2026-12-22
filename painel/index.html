@@ -11,7 +11,8 @@
 h1{font-size:1.35rem;color:var(--azul2)}.sub{color:var(--suave);font-size:.92rem;display:flex;align-items:center;gap:7px;margin-top:2px}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px #d8f5e6;animation:pulsa 1.6s infinite}
 @keyframes pulsa{50%{box-shadow:0 0 0 7px #d8f5e600}}
-.demo{background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.demo{background:#fff3cd;color:#7a5b00;border:2px solid #f5a623;border-radius:999px;padding:7px 14px;font-size:.92rem;font-weight:900;white-space:nowrap}
+.demo-grande{position:sticky;top:57px;z-index:39;background:#fff3cd;color:#7a5b00;border:2px solid #f5a623;border-radius:14px;padding:11px 14px;font-weight:800;font-size:.98rem;text-align:center;margin:10px 0 14px;line-height:1.45}
 .acoes{display:flex;gap:10px;margin:14px 0}.acoes button{flex:1;padding:12px;border-radius:14px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-weight:800;font-size:.95rem;cursor:pointer}
 .acoes button.primario{background:var(--azul);color:#fff}
 .palco{background:linear-gradient(180deg,var(--claro),#fff);border-radius:24px;padding:18px 14px 16px;text-align:center;box-shadow:0 10px 30px rgba(10,60,140,.10)}
@@ -80,6 +81,7 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .vend-form button{grid-column:1/-1;padding:12px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;cursor:pointer;font:inherit}
 </style></head><body><maín class="wrap">
 <div class="barra-topo"><a href="../">🏠 Página principal</a></div>
+<div class="demo-grande">🧪 MODO DEMONSTRAÇÃO — vendas, estoque e conversas aqui são de exemplo. Na sua loja, são os seus dados de verdade.</div>
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
 <div class="acoes"><button id="btnPausar">⏸ Pausar o Vini</button><button id="btnAssumir" class="primario">🙋 Assumir conversas</button></div>
 <a href="../acesso/" style="display:block;text-align:center;padding:11px;border-radius:14px;border:2px dashed var(--azul);color:var(--azul);font-weight:800;text-decoration:none;margin:0 0 14px">👥 Acessos por perfil — trocar de visão (vendedor · lojista/dono · admin)</a>

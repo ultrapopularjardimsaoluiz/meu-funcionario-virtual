@@ -56,6 +56,8 @@ td:first-child{font-weight:700;color:var(--azul2)}
 .plano ul{list-style:none;color:var(--suave);font-size:.97rem}
 .plano li{padding:4px 0 4px 24px;position:relative}
 .plano li::before{content:"✓";position:absolute;left:0;color:var(--azul);font-weight:800}
+.piloto{background:#fff8e6;border:2px solid #f5a623;color:#7a5200;border-radius:16px;padding:14px 16px;font-weight:700;margin:18px auto 4px;max-width:640px;line-height:1.5;font-size:.98rem}
+.plano .plano-btn{display:block;width:100%;max-width:none;margin:16px 0 0;padding:14px;font-size:1rem}
 .cta{background:var(--claro);text-align:center;border-radius:24px;padding:36px 20px}
 footer{text-align:center;color:var(--suave);font-size:.85rem;padding:28px 20px 40px}
 
@@ -187,6 +189,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
   <a class="btn btn-s" href="acesso/?perfil=lojista" style="border-color:#f5a623;color:#8a5a00;background:#fff8e6">👀 Ver como o lojista vê — demonstração</a>
   <a class="btn btn-s" href="#como-funciona">Ver como funciona</a>
   <a class="btn btn-s" href="#testar"><img src="poses/vini-acenando.webp" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:-10px;margin-right:8px">Testar o Vini agora</a>
+  <div class="piloto">🧪 <b>Fase piloto — instalação assistida:</b> estamos abrindo as primeiras lojas. A instalação é feita pessoalmente com o Luis: ele cadastra sua loja, configura tudo e conecta o WhatsApp da sua loja no canal oficial da Meta. Vagas limitadas.</div>
  </div>
 </div>
 
@@ -274,18 +277,22 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
    <div class="plano">
     <h3>Básico</h3><div class="preco">R$ 97<small>/mês</small></div>
     <ul><li>Atendimento no WhatsApp 24h</li><li>Respostas com as informações do seu negócio</li><li>Te chama quando precisar de você</li></ul>
+    <a class="btn btn-p plano-btn" href="https://wa.me/5511992623051?text=%F0%9F%A4%96%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Quero%20o%20plano%20B%C3%A1sico%20%28R%24%2097/m%C3%AAs%29%20%2B%20instala%C3%A7%C3%A3o%20de%20R%24%20297." target="_blank" rel="noopener">Quero esse plano</a>
    </div>
    <div class="plano destaque">
     <video class="pose pose-sm" src="poses/vini-calendario.mp4" poster="poses/vini-calendario.webp" muted loop playsinline preload="metadata" width="552" height="650" aria-label="Vini marcando um dia no calendário"></video>
     <h3>Profissional</h3><div class="preco">R$ 149<small>/mês</small></div>
     <ul><li>Tudo do Básico</li><li>Agendamento com confirmação e lembrete</li><li>Mais áreas e serviços cadastrados</li></ul>
+    <a class="btn btn-p plano-btn" href="https://wa.me/5511992623051?text=%F0%9F%A4%96%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Quero%20o%20plano%20Profissional%20%28R%24%20149/m%C3%AAs%29%20%2B%20instala%C3%A7%C3%A3o%20de%20R%24%20297." target="_blank" rel="noopener">Quero esse plano</a>
    </div>
    <div class="plano">
     <h3>Profissional + Agente Pessoal</h3><div class="preco">R$ 249<small>/mês</small></div>
     <ul><li>Tudo do Profissional</li><li>Um agente pessoal pro dono</li><li>Resumo do dia e ajuda nas suas tarefas</li></ul>
+    <a class="btn btn-p plano-btn" href="https://wa.me/5511992623051?text=%F0%9F%A4%96%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Quero%20o%20plano%20Profissional%20%2B%20Agente%20Pessoal%20%28R%24%20249/m%C3%AAs%29%20%2B%20instala%C3%A7%C3%A3o%20de%20R%24%20297." target="_blank" rel="noopener">Quero esse plano</a>
    </div>
   </div>
   <p class="lead" style="margin-top:16px">Resumindo: você começa pagando só a instalação de R$ 297. A mensalidade do plano escolhido só é cobrada a partir do 2º mês.</p>
+  <p class="lead" style="font-size:.94rem">🧪 <b>Piloto assistido:</b> o WhatsApp da sua loja é conectado durante a instalação, no canal oficial da Meta — a gente só considera pronto quando o Vini estiver respondendo de verdade no seu número.</p>
   <p class="lead" style="font-size:.85rem;opacity:.75">Uso justo: lojas com volume muito acima do comum podem ter o plano ajustado, sempre em conversa com a gente.</p>
  </div>
 </section>
@@ -296,7 +303,8 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
   <div class="faq">
    <details open><summary>Meu número corre risco de bloqueio?</summary><p>Não do jeito que a gente trabalha. O Vini usa o <strong>canal oficial da Meta</strong>, com o número da sua loja registrado e verificado. Nada de robô pirata conectado por QR Code escondido — é esse tipo que a Meta bloqueia. Você acompanha as conversas e entra quando quiser.</p></details>
    <details><summary>E se ele responder errado pro meu cliente?</summary><p>Ele só responde com as informações que <strong>você aprovou</strong>: seus preços, horários e serviços. Na dúvida, ele não inventa — chama você pra responder pessoalmente.</p></details>
-   <details><summary>Quem configura? Eu não sei mexer nisso.</summary><p>A gente configura tudo pra você na instalação. Você só passa as informações da sua loja — preço, horário, endereço — e o Vini começa a atender.</p></details>
+   <details><summary>Quem configura? Eu não sei mexer nisso.</summary><p>A instalação é <strong>assistida</strong>: o Luis configura tudo com você. Você só passa as informações da sua loja — preço, horário, endereço.</p></details>
+   <details><summary>Quanto tempo até o Vini começar a atender?</summary><p>A instalação é feita pessoalmente com o Luis: ele cadastra sua loja, configura tudo e <strong>conecta o WhatsApp da sua loja no canal oficial da Meta</strong>. O prazo final depende da aprovação da Meta — por isso a gente só considera pronto quando o Vini estiver respondendo de verdade no seu número, e você acompanha cada passo. Estamos na fase piloto, com as primeiras lojas entrando.</p></details>
    <details><summary>Preciso deixar o celular ou computador ligado?</summary><p>Não. O Vini trabalha na nuvem, 24 horas, mesmo com a loja fechada e seu celular desligado.</p></details>
    <details><summary>Quando começo a pagar a mensalidade?</summary><p>No começo é só a <strong>instalação única de R$ 297</strong>, com tudo configurado pela gente. O <strong>1º mês é sem mensalidade</strong> — a mensalidade do seu plano só começa a partir do 2º mês.</p></details>
    <details><summary>Tem fidelidade?</summary><p>Não. A partir do 2º mês você paga a mensalidade mês a mês e cancela quando quiser.</p></details>
@@ -309,7 +317,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
  <div class="wrap">
   <div class="cta">
    <h2>Pronto pra ter um funcionário que nunca falta?</h2>
-   <p class="lead">Cadastre sua loja direto do celular e o Vini começa a atender.</p>
+   <p class="lead">Entre pras primeiras lojas do piloto: a instalação é assistida, feita junto com o Luis, direto do celular.</p>
    <video class="pose pose-sm" src="poses/vini-apontando.mp4" poster="poses/vini-apontando.webp" muted loop playsinline preload="metadata" width="552" height="620" aria-label="Vini apontando para o botão abaixo"></video>
    <a class="btn btn-p montar" href="#">Quero o Vini na minha loja</a>
    <p style="margin:12px auto 0"><a href="acesso/?perfil=lojista" style="color:var(--azul);font-weight:700;font-size:.95rem">👀 Ver a tela do lojista (demonstração)</a></p>
