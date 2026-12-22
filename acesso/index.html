@@ -67,6 +67,7 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 
 <!-- ===== LOJISTA ===== -->
 <section id="visaoLojista" class="oculto">
+<div class="card" id="lembreteMensalidade" style="border:2px solid var(--dourado);background:#fffaf0"></div>
 <div class="card">
 <p class="nota">Olá, dono(a) da <b>Inspired Fragrâncias</b> 🏪 Aqui você vê a loja toda. O painel completo do Vini trabalhando fica no botão abaixo.</p>
 <a class="btn" href="../painel/">🤖 Abrir o painel completo do Vini</a>
@@ -141,6 +142,12 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 <div class="modulo"><b>Loja exemplo B · Plano Básico R$ 97</b><span>consumo R$ 22/mês ✅</span></div>
 <div class="modulo"><b>Loja exemplo C · Plano Básico R$ 97</b><span>consumo R$ 112/mês 🚨</span></div>
 <p class="nota">🚨 <b>Alerta (exemplo):</b> a Loja C consumiu mais que o plano — volume muito acima do comum. Regra: <b>revisar o plano daquela loja em conversa com o lojista</b>, sem corte seco e sem cobrança surpresa.</p>
+</div>
+<h2>💳 Lojas e pagamentos</h2>
+<div class="card">
+<p class="nota">📊 <b>Demonstração.</b> Mensalidade cobrada via <b>Mercado Pago (Pix)</b>, igual à SINA: lojista paga com nome + e-mail + CPF e a confirmação é automática. Antes do vencimento, o lembrete cai <b>no painel do próprio lojista</b>. Venceu, tem tolerância curta; atrasou além dela, você <b>pausa</b> a loja aqui. <b>Excluir de vez é decisão só sua</b>, caso a caso.</p>
+<div id="listaLojasPag"></div>
+<p class="nota">Pausar para o Vini daquela loja na hora (demonstração). Pagou, é só reativar.</p>
 </div>
 </section>
 </main>
@@ -235,6 +242,80 @@ document.getElementById('btnSimularRecarga').addEventListener('click',function()
   renderAlertaRecarga();
 });
 renderAlertaRecarga();
+
+/* ===== lojas e pagamentos (demonstração) =====
+   Mensalidade via Mercado Pago (Pix), mesmo fluxo da SINA.
+   Nenhuma cobrança real é gerada aqui. */
+var PAG_KEY='viniLojasPag';
+var LOJAS_PAG=[
+ {id:'inspired',nome:'Inspired Fragrâncias (loja de teste)',plano:'Profissional',valor:149,vencDia:28,situacao:'emdia'},
+ {id:'lojaA',nome:'Loja exemplo A — Pet shop',plano:'Profissional',valor:149,vencDia:5,situacao:'emdia'},
+ {id:'lojaB',nome:'Loja exemplo B — Salão',plano:'Básico',valor:97,vencDia:25,situacao:'emdia'},
+ {id:'lojaC',nome:'Loja exemplo C — Drogaria',plano:'Básico',valor:97,vencDia:16,situacao:'atrasada'}
+];
+var lojasSt={};
+LOJAS_PAG.forEach(function(l){lojasSt[l.id]={pausada:false};});
+try{var lp=JSON.parse(localStorage.getItem(PAG_KEY)||'null');if(lp)Object.keys(lp).forEach(function(k){if(lojasSt[k])lojasSt[k]=lp[k];});}catch(e){}
+function salvarLojas(){try{localStorage.setItem(PAG_KEY,JSON.stringify(lojasSt));}catch(e){}}
+function vencTexto(l){
+  var hoje=new Date(),v=new Date(hoje.getFullYear(),hoje.getMonth(),l.vencDia);
+  if(hoje.getDate()>l.vencDia)v=new Date(hoje.getFullYear(),hoje.getMonth()+1,l.vencDia);
+  return v.toLocaleDateString('pt-BR');
+}
+function renderLojasPag(){
+  var el=document.getElementById('listaLojasPag'); if(!el)return;
+  el.innerHTML=LOJAS_PAG.map(function(l){
+    var st=lojasSt[l.id]||{pausada:false};
+    var selo,cor;
+    if(st.pausada){selo='PAUSADA';cor='zerado';}
+    else if(l.situacao==='atrasada'){selo='ATRASADA';cor='zerado';}
+    else{selo='EM DIA';cor='ok';}
+    return '<div class="linha"><div><b>'+l.nome+'</b><small>Plano '+l.plano+' · '+reais(l.valor)+'/mês · vence '+vencTexto(l)+'</small></div>'+
+    '<span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="selo '+cor+'">'+selo+'</span>'+
+    (st.pausada
+      ? '<button class="btnPausarLoja" data-loja="'+l.id+'" style="background:#18b26b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">▶ Reativar</button>'
+      : '<button class="btnPausarLoja" data-loja="'+l.id+'" style="background:#e05252;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">⏸ Pausar por falta de pagamento</button>')+
+    '</span></div>';
+  }).join('');
+  el.querySelectorAll('.btnPausarLoja').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=b.getAttribute('data-loja'),l=LOJAS_PAG.filter(function(x){return x.id===id;})[0];
+      if(lojasSt[id].pausada){lojasSt[id].pausada=false;}
+      else{
+        if(!confirm('Pausar o Vini da loja "'+l.nome+'" por falta de pagamento? (demonstração — dá pra reativar depois)'))return;
+        lojasSt[id].pausada=true;
+      }
+      salvarLojas();renderLojasPag();renderLembrete();
+    });
+  });
+}
+/* lembrete que cai no painel do lojista */
+var PIX_DEMO='DEMONSTRACAO-PIX-MERCADO-PAGO-SEM-VALOR-REAL';
+function renderLembrete(){
+  var box=document.getElementById('lembreteMensalidade'); if(!box)return;
+  var l=LOJAS_PAG[0],st=lojasSt[l.id]||{pausada:false};
+  if(st.pausada){
+    box.style.border='2px solid #e05252';box.style.background='#fdecec';
+    box.innerHTML='<p class="nota" style="margin:0"><b>⏸ Atendimento pausado.</b> Sua mensalidade está em aberto e o Vini pausou os atendimentos da sua loja. Regulariza pelo Pix que a gente reativa na hora.</p>'+
+    '<p class="nota"><b>'+reais(l.valor)+'</b> · Plano '+l.plano+' · vencimento '+vencTexto(l)+' · pagamento via <b>Mercado Pago (Pix)</b></p>'+
+    '<button id="btnPixLoj" style="background:#009ee3;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%;cursor:pointer">💠 Pagar via Mercado Pago Pix (demonstração)</button>'+
+    '<p class="salvo" id="pixCopiado">✅ Código Pix copiado (demonstração — nenhuma cobrança real foi gerada)</p>'+
+    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Minha mensalidade venceu e quero regularizar pra reativar o Vini.')+'">💬 Falar com o Luis</a>';
+  }else{
+    box.style.border='2px solid var(--dourado)';box.style.background='#fffaf0';
+    box.innerHTML='<p class="nota" style="margin:0">💳 <b>Lembrete da sua mensalidade:</b> vence <b>'+vencTexto(l)+'</b>.</p>'+
+    '<p class="nota">Pague <b>'+reais(l.valor)+'</b> (Plano '+l.plano+') via <b>Mercado Pago Pix</b> — mesmo fluxo rápido: nome, e-mail e CPF, confirmação automática.</p>'+
+    '<button id="btnPixLoj" style="background:#009ee3;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%;cursor:pointer">💠 Pagar via Mercado Pago Pix (demonstração)</button>'+
+    '<p class="salvo" id="pixCopiado">✅ Código Pix copiado (demonstração — nenhuma cobrança real foi gerada)</p>'+
+    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Quero falar sobre minha mensalidade do Vini.')+'">💬 Falar com o Luis</a>';
+  }
+  var bp=document.getElementById('btnPixLoj');
+  if(bp)bp.addEventListener('click',function(){
+    function ok(){var m=document.getElementById('pixCopiado');if(m){m.style.display='block';setTimeout(function(){m.style.display='none';},3000);}}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PIX_DEMO).then(ok).catch(ok);else ok();
+  });
+}
+renderLojasPag();renderLembrete();
 
 /* abre no ultimo perfil usado */
 var inicial='vendedor';
