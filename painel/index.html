@@ -40,6 +40,32 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 .msg.vini{background:#d9f8c4;margin-left:auto;border-bottom-right-radius:4px}
 .aviso{display:none;background:#0a2f6e;color:#fff;border-radius:16px;padding:13px 15px;margin:12px 0;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(10,60,140,.07);margin:10px 0}
+.nota{color:var(--suave);font-size:.86rem;line-height:1.45;margin:6px 0 12px}
+.prod{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e6eef8}
+.prod:last-child{border-bottom:0}
+.prod b{color:var(--azul2);display:block;font-size:.96rem}
+.prod small{color:var(--suave);font-weight:600}
+.selo{font-size:.72rem;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap;height:fit-content}
+.selo.ok{background:#d8f5e6;color:#0b7a45}.selo.baixo{background:#fff3cd;color:#8a6400}.selo.zerado{background:#ffe0e0;color:#b00020}
+.urgente{color:#b00020;font-weight:900}
+.botoes{display:flex;gap:10px;margin-top:12px}
+.botoes button,.botoes a{flex:1;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-weight:800;font-size:.92rem;cursor:pointer;text-decoration:none;font-family:inherit}
+.botoes .primario{background:#18b26b;border-color:#18b26b;color:#fff}
+.barra-linha{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:12px 0}
+.barra-linha b{color:var(--azul2);font-size:.92rem}.barra-linha span{color:var(--suave);font-weight:800;font-size:.88rem}
+.trilho{grid-column:1/-1;background:#e6eef8;border-radius:999px;height:14px;overflow:hidden}
+.preench{height:100%;background:linear-gradient(90deg,var(--azul),#18b26b);border-radius:999px;transition:width .6s ease;min-width:4px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.campo{display:block;font-size:.82rem;font-weight:800;color:var(--suave)}
+label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4ff;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff}
+.ticket{font-size:1.7rem;font-weight:900;color:var(--azul2)}
+.vend{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e6eef8}
+.vend .info{flex:1}.vend b{color:var(--azul2);display:block}.vend small{color:var(--suave);font-weight:700}
+.vend .remover{border:0;background:#ffe0e0;color:#b00020;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer}
+.vend-form{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:8px;margin-top:12px}
+.vend-form button{grid-column:1/-1;padding:12px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;cursor:pointer;font:inherit}
 </style></head><body><maín class="wrap">
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
 <div class="acoes"><button id="btnPausar">⏸ Pausar o Vini</button><button id="btnAssumir" class="primario">🙋 Assumir conversas</button></div>
@@ -57,6 +83,46 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 </section>
 <h2>O que o Vini fez</h2>
 <div id="atividades"></div>
+
+<h2>📦 Estoque da loja</h2>
+<section class="card">
+<p class="nota">Exemplo de farmácia em <b>modo demonstração</b>. Na loja real, o Vini conecta via <b>XML do sistema da loja</b> e lê produto, preço e estoque sozinho — acabou, ele para de oferecer.</p>
+<div id="estoqueLista"></div>
+</section>
+
+<h2>🚨 Lista de falta do fim do dia</h2>
+<section class="card">
+<p class="nota">O que zerou ou está acabando. <span class="urgente">Pedir hoje</span> = estoque baixo com giro alto.</p>
+<div id="faltaLista"></div>
+<div class="botoes"><button id="btnCopiarFalta">📋 Copiar lista</button><a id="btnWhatsFalta" class="primario" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
+<p class="nota" id="copiadoAviso" style="display:none;color:#0b7a45;font-weight:800">Lista copiada ✅</p>
+</section>
+
+<h2>🏆 Mais vendidos hoje</h2>
+<section class="card"><div id="maisVendidos"></div></section>
+
+<h2>🎯 Ferramentas de venda</h2>
+<section class="card">
+<p class="nota">Ticket médio de hoje (valor vendido ÷ vendas):</p>
+<p class="ticket" id="ticketMedio">R$ 0</p>
+<div class="meta-grid" style="margin-top:14px">
+<label class="campo">Meta diária (R$)<input id="metaDiaria" type="number" inputmode="decimal" min="0"></label>
+<label class="campo">Meta mensal (R$)<input id="metaMensal" type="number" inputmode="decimal" min="0"></label>
+</div>
+<div id="metasProgresso"></div>
+<p class="nota">É só o lojista jogar os números uma vez: fica salvo neste celular e o painel faz a conta sozinho.</p>
+</section>
+
+<section class="card">
+<h3 style="color:var(--azul2)">Meta por vendedor</h3>
+<div id="vendedoresLista"></div>
+<form class="vend-form" id="vendForm">
+<input id="vendNome" placeholder="Nome" required>
+<input id="vendMeta" type="number" inputmode="decimal" min="0" placeholder="Meta R$" required>
+<input id="vendVendeu" type="number" inputmode="decimal" min="0" placeholder="Vendeu R$" required>
+<button type="submit">+ Adicionar vendedor</button>
+</form>
+</section>
 <p style="color:var(--suave);font-size:.85rem;margin-top:16px;text-align:center">Demonstração com clientes simulados. Quando o WhatsApp real conectar, esta mesma tela mostra o trabalho de verdade.</p>
 </maín>
 <button class="pill-nova" id="pillNova">Nova atividade do Vini ↑</button>
@@ -237,5 +303,135 @@ btnAssumir.addEventListener('click', function(){
     ViniPaínel.emit('status', {pose:'acenando', status:'Você assumiu 🙋', fala:'Pode deixar comigo depois, Luis. Te passo tudo resumido.'}); }
   else { btnAssumir.textContent = '🙋 Assumir conversas'; aviso.style.display = 'none'; subTopo.textContent = 'Seu Vini está trabalhando'; if (!pausado) retomar(); }
 });
+
+/* ===== ESTOQUE / VENDAS (demonstração, preparado pra XML real) =====
+   Hoje os produtos abaixo são exemplo de farmácia.
+   Na loja real, um leitor de XML do sistema da loja (Bling, Tiny ou o
+   sistema que ela usa) alimenta o MESMO formato:
+     {nome, preco, estoque, giroDia, vendidosHoje}
+   e emite ViniPainel.emit('estoque', produtos) a cada leitura.
+   A tela não muda: só troca a fonte, igual à simulação do WhatsApp. */
+var PRODUTOS = [
+ {nome:'Dipirona 500mg c/20', preco:12.90, estoque:42, giroDia:18, vendidosHoje:14},
+ {nome:'Vitamina C efervescente', preco:24.90, estoque:6, giroDia:9, vendidosHoje:8},
+ {nome:'Fralda geriátrica M c/8', preco:39.90, estoque:0, giroDia:7, vendidosHoje:7},
+ {nome:'Protetor solar FPS 60', preco:59.90, estoque:3, giroDia:8, vendidosHoje:6},
+ {nome:'Álcool 70% 500ml', preco:8.90, estoque:58, giroDia:12, vendidosHoje:11},
+ {nome:'Soro fisiológico 500ml', preco:9.90, estoque:2, giroDia:5, vendidosHoje:4},
+ {nome:'Shampoo anticaspa', preco:32.90, estoque:0, giroDia:3, vendidosHoje:3},
+ {nome:'Repelente spray', preco:27.90, estoque:4, giroDia:10, vendidosHoje:9},
+ {nome:'Curativo adesivo c/35', preco:14.90, estoque:27, giroDia:6, vendidosHoje:5},
+ {nome:'Termômetro digital', preco:29.90, estoque:15, giroDia:2, vendidosHoje:1}
+];
+function reais(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function statusProd(p){ return p.estoque<=0 ? 'zerado' : (p.estoque<=6 ? 'baixo' : 'ok'); }
+function urgente(p){ return p.estoque < p.giroDia; } /* não dura 1 dia de giro */
+function renderEstoque(){
+  document.getElementById('estoqueLista').innerHTML = PRODUTOS.map(function(p){
+    var s = statusProd(p);
+    return '<div class="prod"><div><b>'+p.nome+'</b><small>'+reais(p.preco)+' · estoque '+p.estoque+' · giro '+p.giroDia+'/dia</small></div>'+
+      '<span class="selo '+s+'">'+(s==='ok'?'OK':s==='baixo'?'BAIXO':'ZERADO')+'</span></div>';
+  }).join('');
+  var falta = PRODUTOS.filter(function(p){ return statusProd(p)!=='ok'; })
+    .sort(function(a,b){ return (urgente(b)-urgente(a)) || (b.giroDia-a.giroDia); });
+  document.getElementById('faltaLista').innerHTML = falta.length ? falta.map(function(p){
+    return '<div class="prod"><div><b>'+p.nome+'</b><small>estoque '+p.estoque+' · giro '+p.giroDia+'/dia</small></div>'+
+      (urgente(p) ? '<span class="selo zerado">PEDIR HOJE</span>' : '<span class="selo baixo">REPÔR</span>')+'</div>';
+  }).join('') : '<p class="nota">Nada em falta 🎉</p>';
+  var texto = 'Lista de falta — pedir hoje:\n' + falta.map(function(p){
+    return '• ' + p.nome + ' (estoque ' + p.estoque + ', giro ' + p.giroDia + '/dia)' + (urgente(p) ? ' — URGENTE' : '');
+  }).join('\n');
+  document.getElementById('btnWhatsFalta').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+  document.getElementById('btnCopiarFalta').onclick = function(){
+    function feito(){ var a=document.getElementById('copiadoAviso'); a.style.display='block'; setTimeout(function(){a.style.display='none';},2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(feito).catch(function(){ fallback(); });
+    else fallback();
+    function fallback(){ var t=document.createElement('textarea'); t.value=texto; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); feito(); }
+  };
+  var top = PRODUTOS.slice().sort(function(a,b){ return b.vendidosHoje-a.vendidosHoje; }).slice(0,5);
+  var max = top.length ? top[0].vendidosHoje : 1;
+  document.getElementById('maisVendidos').innerHTML = top.map(function(p){
+    return '<div class="barra-linha"><b>'+p.nome+'</b><span>'+p.vendidosHoje+' un · '+reais(p.vendidosHoje*p.preco)+'</span>'+
+      '<div class="trilho"><div class="preench" style="width:'+Math.max(4,Math.round(p.vendidosHoje/max*100))+'%"></div></div></div>';
+  }).join('');
+}
+ViniPainel.on('estoque', function(produtos){ if (Array.isArray(produtos) && produtos.length) { PRODUTOS = produtos; renderEstoque(); } });
+
+/* metas e ticket: lojista joga os números, fica salvo no navegador */
+var metas = { diaria: 800, mensal: 20000 };
+try { var mSalvas = JSON.parse(localStorage.getItem('viniMetas')||'null'); if (mSalvas) metas = mSalvas; } catch(e){}
+var vendasMesBase = 12480; /* demonstração: acumulado do mês antes de hoje */
+var numerosAtuais = { vendas: 4, valor: 540 };
+function barraMeta(rotulo, feito, meta){
+  var pct = meta>0 ? Math.min(100, Math.round(feito/meta*100)) : 0;
+  var falta = Math.max(0, meta-feito);
+  return '<div class="barra-linha"><b>'+rotulo+': '+reais(feito)+' de '+reais(meta)+'</b><span>'+pct+'%</span>'+
+    '<div class="trilho"><div class="preench" style="width:'+pct+'%"></div></div>'+
+    '<small style="color:var(--suave);font-weight:700">'+(falta>0 ? 'Faltam '+reais(falta) : 'Meta batida 🎉')+'</small></div>';
+}
+function renderVendas(){
+  document.getElementById('ticketMedio').textContent = numerosAtuais.vendas>0 ? reais(numerosAtuais.valor/numerosAtuais.vendas) : 'R$ 0';
+  document.getElementById('metaDiaria').value = metas.diaria;
+  document.getElementById('metaMensal').value = metas.mensal;
+  document.getElementById('metasProgresso').innerHTML =
+    barraMeta('Meta de hoje', numerosAtuais.valor, metas.diaria) +
+    barraMeta('Meta do mês', vendasMesBase + numerosAtuais.valor, metas.mensal);
+}
+['metaDiaria','metaMensal'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', function(){
+    metas.diaria = Number(document.getElementById('metaDiaria').value)||0;
+    metas.mensal = Number(document.getElementById('metaMensal').value)||0;
+    try { localStorage.setItem('viniMetas', JSON.stringify(metas)); } catch(e){}
+    renderVendas();
+  });
+});
+var vendedores = [
+ {nome:'Ana', meta:6000, vendeu:4350},
+ {nome:'Carlos', meta:6000, vendeu:3980},
+ {nome:'Juliana', meta:5000, vendeu:5120}
+];
+try { var vSalvos = JSON.parse(localStorage.getItem('viniVendedores')||'null'); if (Array.isArray(vSalvos)) vendedores = vSalvos; } catch(e){}
+function salvarVendedores(){ try { localStorage.setItem('viniVendedores', JSON.stringify(vendedores)); } catch(e){} }
+function renderVendedores(){
+  var box = document.getElementById('vendedoresLista');
+  box.innerHTML = vendedores.length ? '' : '<p class="nota">Nenhum vendedor ainda. Adiciona abaixo 👇</p>';
+  vendedores.forEach(function(v, i){
+    var pct = v.meta>0 ? Math.min(100, Math.round(v.vendeu/v.meta*100)) : 0;
+    var div = document.createElement('div'); div.className = 'vend';
+    div.innerHTML = '<div class="info"><b></b><small></small>'+
+      '<div class="trilho" style="margin-top:7px"><div class="preench" style="width:'+pct+'%"></div></div></div>'+
+      '<button class="remover" title="Remover">✕</button>';
+    div.querySelector('b').textContent = v.nome;
+    div.querySelector('small').textContent = reais(v.vendeu) + ' de ' + reais(v.meta) + ' · ' + pct + '%' + (v.vendeu>=v.meta && v.meta>0 ? ' 🎉' : ' · faltam ' + reais(v.meta-v.vendeu));
+    div.querySelector('.remover').addEventListener('click', function(){ vendedores.splice(i,1); salvarVendedores(); renderVendedores(); });
+    box.appendChild(div);
+  });
+}
+document.getElementById('vendForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  vendedores.push({ nome: document.getElementById('vendNome').value.trim(),
+    meta: Number(document.getElementById('vendMeta').value)||0,
+    vendeu: Number(document.getElementById('vendVendeu').value)||0 });
+  salvarVendedores(); renderVendedores(); this.reset();
+});
+/* simulação vende: estoque baixa, mais vendidos e ticket/meta sobem juntos */
+var vendasAnteriores = numerosAtuais.vendas;
+ViniPainel.on('numeros', function(n){
+  if (n.vendas != null && n.valor != null) {
+    if (n.vendas > vendasAnteriores) {
+      var comEstoque = PRODUTOS.filter(function(p){ return p.estoque>0; });
+      if (comEstoque.length) {
+        var p = comEstoque[Math.floor(Math.random()*comEstoque.length)];
+        p.estoque--; p.vendidosHoje++;
+      }
+      renderEstoque();
+    }
+    vendasAnteriores = n.vendas;
+    numerosAtuais = { vendas: n.vendas, valor: n.valor };
+    renderVendas();
+  }
+});
+renderEstoque(); renderVendas(); renderVendedores();
+
 if (reduz) video.pause();
 </script></body></html>

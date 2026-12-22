@@ -35,3 +35,6 @@ antes de apontar DNS.
 
 ## Painel do dono (/painel)
 Tela mobile do lojista vendo o Vini trabalhar: status/pose animada, números do dia e extrato de atividades clicável (abre a conversa). Hoje roda em modo demonstração com clientes simulados da Inspired. A tela só escuta eventos via `ViniPainel.emit('status'|'atividade'|'numeros', dados)`; para ligar o WhatsApp real, o webhook emite os mesmos eventos no lugar da simulação, sem refazer a tela.
+
+### Estoque e vendas no painel (demonstração)
+Abaixo das atividades, o `/painel` mostra: estoque de exemplo de farmácia (ok/baixo/zerado), lista de falta do fim do dia com urgência "pedir hoje" (estoque menor que o giro diário) e botões copiar/WhatsApp, gráfico de mais vendidos, ticket médio, metas diária/mensal editáveis e meta por vendedor (salvas no navegador do lojista). Para ligar o estoque real, um leitor do XML do sistema da loja alimenta o mesmo formato `{nome, preco, estoque, giroDia, vendidosHoje}` e emite `ViniPainel.emit('estoque', produtos)`; a tela não muda.
