@@ -64,7 +64,17 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .vend{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e6eef8}
 .vend .info{flex:1}.vend b{color:var(--azul2);display:block}.vend small{color:var(--suave);font-weight:700}
 .vend .remover{border:0;background:#ffe0e0;color:#b00020;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer}
-.vend-form{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:8px;margin-top:12px}
+.vend-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vend-form #vendNome{grid-column:1/-1}
+.vend-form input{min-width:0;box-sizing:border-box}
+.meta-hoje{font-size:1.9rem;font-weight:900;color:var(--azul2);margin:10px 0 4px}
+.meta-falta{font-size:1.05rem;font-weight:900;color:var(--azul2);margin:8px 0 2px}
+.card.batida{background:#e7f9ee;border:2px solid #18b26b}
+.card.batida .meta-hoje,.card.batida .meta-falta{color:#0b7a45}
+.btn-detalhes{background:none;border:0;color:var(--azul);font-weight:800;cursor:pointer;font:inherit;padding:8px 0}
+.dia-linha{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e6eef8;font-weight:700;color:var(--azul2)}
+.check-domingo{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--azul2);margin:12px 0}
+.check-domingo input{width:22px;height:22px}
 .vend-form button{grid-column:1/-1;padding:12px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;cursor:pointer;font:inherit}
 </style></head><body><maín class="wrap">
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
@@ -102,16 +112,24 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 <section class="card"><div id="maisVendidos"></div></section>
 
 <h2>🎯 Ferramentas de venda</h2>
-<section class="card">
+<section class="card" id="cardMeta">
 <p class="nota">Ticket médio de hoje (valor vendido ÷ vendas):</p>
-<p class="ticket" id="ticketMedio">R$ 0</p>
-<div class="meta-grid" style="margin-top:14px">
-<label class="campo">Meta mensal (R$)<input id="metaMensal" type="number" inputmode="decimal" min="0"></label>
-<label class="campo">Meta de hoje (calculada)<input id="metaDiaria" type="number" inputmode="decimal" min="0"></label>
-</div>
+<p class="ticket" id="ticketMedio">—</p>
+<label class="campo" style="margin-top:14px">Meta do mês (R$)<input id="metaMensal" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 200.000"></label>
+<p class="meta-hoje" id="metaHojeTexto">Meta de hoje: —</p>
 <div id="metasProgresso"></div>
-<p class="nota" id="metaExplicacao"></p>
-<p class="nota">Como o Vini calcula: dias 1–5 (salário) +20% · dias 6–14 normal · dias 15–20 (vale) +10% · dia 21 em diante −5% · sábado +15% · domingo +5%. A soma do mês fecha exatamente na meta mensal. Se quiser, ajuste a meta de hoje na mão que ele respeita.</p>
+<p class="meta-falta" id="metaFalta"></p>
+<p class="nota" id="metaMesResumo"></p>
+<button class="btn-detalhes" id="btnDetalhesMeta" aria-expanded="false">Como o Vini calculou? ▾</button>
+<div id="detalhesMeta" style="display:none">
+<p class="nota">Começo de mês (salário) e sábado valem mais, vale do dia 15 ajuda um pouco e fim de mês vale menos. O Vini reparte sua meta do mês entre os dias com esses pesos.</p>
+<div id="proximosDias"></div>
+<p class="nota"><b>A soma de todos os dias fecha exatamente na sua meta do mês.</b></p>
+<p class="nota" id="ritmoMes"></p>
+<label class="check-domingo"><input type="checkbox" id="abreDomingo" checked> Minha loja abre domingo?</label>
+<label class="campo">Quero ajustar a meta de hoje na mão (R$)<input id="ajusteHoje" type="text" inputmode="numeric" autocomplete="off" placeholder="Deixa vazio pra usar o cálculo"></label>
+<p class="nota">Se ajustar, o Vini respeita só hoje e redistribui a diferença nos dias que faltam.</p>
+</div>
 </section>
 
 <section class="card">
@@ -349,7 +367,8 @@ function renderEstoque(){
     else fallback();
     function fallback(){ var t=document.createElement('textarea'); t.value=texto; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); feito(); }
   };
-  var top = PRODUTOS.slice().sort(function(a,b){ return b.vendidosHoje-a.vendidosHoje; }).slice(0,5);
+  var top = PRODUTOS.filter(function(p){ return p.vendidosHoje>0; }).sort(function(a,b){ return b.vendidosHoje-a.vendidosHoje; }).slice(0,5);
+  if (!top.length) { document.getElementById('maisVendidos').innerHTML = '<p class="nota">Ainda sem vendas hoje. O Vini está atendendo.</p>'; return; }
   var max = top.length ? top[0].vendidosHoje : 1;
   document.getElementById('maisVendidos').innerHTML = top.map(function(p){
     return '<div class="barra-linha"><b>'+p.nome+'</b><span>'+p.vendidosHoje+' un · '+reais(p.vendidosHoje*p.preco)+'</span>'+
@@ -358,64 +377,123 @@ function renderEstoque(){
 }
 ViniPainel.on('estoque', function(produtos){ if (Array.isArray(produtos) && produtos.length) { PRODUTOS = produtos; renderEstoque(); } });
 
-/* metas e ticket: lojista joga os números, fica salvo no navegador */
-var metas = { diaria: 800, mensal: 20000 };
-try { var mSalvas = JSON.parse(localStorage.getItem('viniMetas')||'null'); if (mSalvas) metas = mSalvas; } catch(e){}
+/* metas e ticket: lojista digita só a meta do mês, Vini calcula a de hoje */
+var metas = { mensal: 20000, abreDomingo: true, ajusteHoje: null };
+try { var mSalvas = JSON.parse(localStorage.getItem('viniMetas')||'null');
+  if (mSalvas) { if (mSalvas.mensal>0) metas.mensal=mSalvas.mensal;
+    if (typeof mSalvas.abreDomingo==='boolean') metas.abreDomingo=mSalvas.abreDomingo;
+    if (mSalvas.ajusteHoje) metas.ajusteHoje=mSalvas.ajusteHoje; } } catch(e){}
 var vendasMesBase = 12480; /* demonstração: acumulado do mês antes de hoje */
 var numerosAtuais = { vendas: 4, valor: 540 };
-function barraMeta(rotulo, feito, meta){
-  var pct = meta>0 ? Math.min(100, Math.round(feito/meta*100)) : 0;
-  var falta = Math.max(0, meta-feito);
-  return '<div class="barra-linha"><b>'+rotulo+': '+reais(feito)+' de '+reais(meta)+'</b><span>'+pct+'%</span>'+
-    '<div class="trilho"><div class="preench" style="width:'+pct+'%"></div></div>'+
-    '<small style="color:var(--suave);font-weight:700">'+(falta>0 ? 'Faltam '+reais(falta) : 'Meta batida 🎉')+'</small></div>';
-}
+var metaBatidaCelebrada = false;
+function salvarMetas(){ try { localStorage.setItem('viniMetas', JSON.stringify(metas)); } catch(e){} }
+function mascaraDinheiro(v){ return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+function parseDinheiro(s){ var d=String(s||'').replace(/\D/g,''); return d ? Number(d) : 0; }
 function pesoDia(data){
-  var d = data.getDate(), sem = data.getDay(), p = 1, motivos = [];
-  if (d <= 5) { p *= 1.20; motivos.push('semana do salário'); }
-  else if (d >= 15 && d <= 20) { p *= 1.10; motivos.push('vale'); }
-  else if (d >= 21) { p *= 0.95; motivos.push('fim de mês'); }
-  if (sem === 6) { p *= 1.15; motivos.push('sábado'); }
-  if (sem === 0) { p *= 1.05; motivos.push('domingo'); }
-  return { peso: p, motivos: motivos };
+  var d = data.getDate(), sem = data.getDay(), p = 1;
+  if (sem === 0 && !metas.abreDomingo) return 0;
+  if (d <= 5) p *= 1.20;
+  else if (d >= 15 && d <= 20) p *= 1.10;
+  else if (d >= 21) p *= 0.95;
+  if (sem === 6) p *= 1.15;
+  if (sem === 0) p *= 1.05;
+  return p;
 }
-function metaDoDia(data, mensal){
-  var ano = data.getFullYear(), mes = data.getMonth();
-  var dias = new Date(ano, mes + 1, 0).getDate(), soma = 0;
-  for (var i = 1; i <= dias; i++) soma += pesoDia(new Date(ano, mes, i)).peso;
-  return mensal * pesoDia(data).peso / soma;
+/* reparte a meta mensal (em centavos) pelos dias do mês de `ref`;
+   soma exata no centavo. Ajuste manual de hoje entra e o resto redistribui. */
+function metasDoMes(mensal, ref){
+  var ano=ref.getFullYear(), mes=ref.getMonth();
+  var dias=new Date(ano,mes+1,0).getDate(), pesos=[], soma=0, i;
+  for(i=1;i<=dias;i++){ var w=pesoDia(new Date(ano,mes,i)); pesos.push(w); soma+=w; }
+  var totalCent=Math.round(mensal*100), valores=new Array(dias).fill(0);
+  var hoje=new Date(); var ehMesAtual = ano===hoje.getFullYear() && mes===hoje.getMonth();
+  var ajusteCent = (ehMesAtual && metas.ajusteHoje && metas.ajusteHoje.data===hoje.toDateString())
+    ? Math.min(totalCent, Math.round(metas.ajusteHoje.valor*100)) : null;
+  var restoCent = ajusteCent!=null ? totalCent-ajusteCent : totalCent;
+  var somaResto = soma - (ajusteCent!=null ? pesos[hoje.getDate()-1] : 0);
+  var fracoes=[];
+  for(i=0;i<dias;i++){
+    if(ajusteCent!=null && i===hoje.getDate()-1){ valores[i]=ajusteCent; continue; }
+    if(!pesos[i] || somaResto<=0){ valores[i]=0; continue; }
+    var exato=restoCent*pesos[i]/somaResto;
+    valores[i]=Math.floor(exato); fracoes.push([exato-valores[i],i]);
+  }
+  var distribuido=valores.reduce(function(a,b){return a+b;},0);
+  fracoes.sort(function(a,b){return b[0]-a[0];});
+  for(i=0; distribuido<totalCent && fracoes.length; i=(i+1)%fracoes.length){ valores[fracoes[i][1]]++; distribuido++; }
+  return valores.map(function(c){ return c/100; });
+}
+function metaDe(data){
+  if(!metas.mensal) return 0;
+  return metasDoMes(metas.mensal, data)[data.getDate()-1];
 }
 function renderVendas(){
-  var hoje = new Date();
-  var calculada = Math.round(metaDoDia(hoje, metas.mensal));
-  var metaHoje = metas.diariaManual > 0 ? metas.diariaManual : calculada;
-  document.getElementById('ticketMedio').textContent = numerosAtuais.vendas>0 ? reais(numerosAtuais.valor/numerosAtuais.vendas) : 'R$ 0';
-  if (document.activeElement.id !== 'metaDiaria') document.getElementById('metaDiaria').value = metaHoje;
-  if (document.activeElement.id !== 'metaMensal') document.getElementById('metaMensal').value = metas.mensal;
-  var feitoMes = vendasMesBase + numerosAtuais.valor;
-  var diasMes = new Date(hoje.getFullYear(), hoje.getMonth()+1, 0).getDate();
-  var diasRestantes = Math.max(1, diasMes - hoje.getDate() + 1);
-  var previsao = feitoMes / hoje.getDate() * diasMes;
-  var ritmo = Math.max(0, (metas.mensal - feitoMes) / diasRestantes);
-  var motivos = pesoDia(hoje).motivos;
-  document.getElementById('metaExplicacao').textContent =
-    'Meta de hoje: ' + reais(metaHoje) + (motivos.length ? ' (' + motivos.join(' + ') + ')' : ' (dia normal)') +
-    (metas.diariaManual > 0 ? ' — ajustada por você' : ' — calculada da meta mensal') +
-    '. Previsão do mês neste ritmo: ' + reais(previsao) +
-    '. Pra bater a meta, precisa vender ' + reais(ritmo) + ' por dia nos próximos ' + diasRestantes + ' dias.';
-  document.getElementById('metasProgresso').innerHTML =
-    barraMeta('Meta de hoje', numerosAtuais.valor, metaHoje) +
-    barraMeta('Meta do mês', feitoMes, metas.mensal);
+  var hoje=new Date();
+  var metaHoje=metaDe(hoje);
+  var feito=numerosAtuais.valor, feitoMes=vendasMesBase+feito;
+  var diasMes=new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
+  var faltamDias=diasMes-hoje.getDate();
+  document.getElementById('ticketMedio').textContent = numerosAtuais.vendas>0 ? reais(feito/numerosAtuais.vendas) : '—';
+  var inp=document.getElementById('metaMensal');
+  if(document.activeElement!==inp) inp.value = metas.mensal ? mascaraDinheiro(metas.mensal) : '';
+  document.getElementById('abreDomingo').checked = metas.abreDomingo;
+  var batida = metaHoje>0 && feito>=metaHoje;
+  document.getElementById('cardMeta').classList.toggle('batida', batida);
+  document.getElementById('metaHojeTexto').textContent =
+    !metas.mensal ? 'Meta de hoje: —' :
+    metaHoje===0 ? 'Hoje a loja está fechada (domingo)' :
+    batida ? '🎉 Meta de hoje batida!' : 'Meta de hoje: ' + reais(metaHoje);
+  var pct = metaHoje>0 ? Math.min(100,Math.round(feito/metaHoje*100)) : 0;
+  document.getElementById('metasProgresso').innerHTML = metas.mensal ?
+    '<div class="barra-linha"><b>Já vendeu '+reais(feito)+' de '+reais(metaHoje)+'</b><span>'+pct+'%</span>'+
+    '<div class="trilho"><div class="preench" style="width:'+pct+'%"></div></div></div>' : '';
+  document.getElementById('metaFalta').textContent =
+    !metas.mensal ? 'Digita a meta do mês que o Vini calcula a de hoje.' :
+    batida ? 'Passou '+reais(feito-metaHoje)+' da meta. O Vini comemora com você! 🎉' :
+    metaHoje>0 ? 'Faltam '+reais(metaHoje-feito)+' pra bater a meta de hoje' : '';
+  document.getElementById('metaMesResumo').textContent = metas.mensal ?
+    'Meta do mês: '+mascaraDinheiro(metas.mensal)+' · faltam '+faltamDias+(faltamDias===1?' dia':' dias') : '';
+  if(batida && !metaBatidaCelebrada){ metaBatidaCelebrada=true;
+    ViniPainel.emit('status',{pose:'comemorando',status:'Meta de hoje batida! 🎉',fala:'Batemos a meta de hoje! 🎉'}); }
+  if(!batida) metaBatidaCelebrada=false;
+  /* detalhes */
+  var nomes=['dom','seg','ter','qua','qui','sex','sáb'], linhas='';
+  for(var k=0;k<7;k++){ var dt=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+k);
+    linhas+='<div class="dia-linha"><span>'+(k===0?'Hoje':nomes[dt.getDay()]+' '+dt.getDate()+'/'+(dt.getMonth()+1))+'</span><span>'+reais(metaDe(dt))+'</span></div>'; }
+  document.getElementById('proximosDias').innerHTML=linhas;
+  var valoresMes=metasDoMes(metas.mensal,hoje);
+  var esperado=valoresMes.slice(0,hoje.getDate()-1).reduce(function(a,b){return a+b;},0);
+  var diasAbertosRestantes=0;
+  for(var j=hoje.getDate();j<=diasMes;j++) if(pesoDia(new Date(hoje.getFullYear(),hoje.getMonth(),j))>0) diasAbertosRestantes++;
+  var porDia=diasAbertosRestantes?Math.max(0,(metas.mensal-feitoMes)/diasAbertosRestantes):0;
+  var ritmoTxt='';
+  if(metas.mensal && esperado>0){
+    var diff=Math.round((feitoMes-esperado)/esperado*100);
+    ritmoTxt = diff>=0
+      ? 'Você está '+diff+'% à frente do ritmo do mês. Pra fechar a meta, precisa vender '+reais(porDia)+' por dia até o fim do mês.'
+      : 'Você está '+Math.abs(diff)+'% atrás do ritmo do mês. Pra recuperar, precisa vender '+reais(porDia)+' por dia até o fim do mês.';
+  }
+  document.getElementById('ritmoMes').textContent=ritmoTxt;
 }
 document.getElementById('metaMensal').addEventListener('input', function(){
-  metas.mensal = Number(this.value)||0; metas.diariaManual = 0;
-  try { localStorage.setItem('viniMetas', JSON.stringify(metas)); } catch(e){}
-  renderVendas();
+  metas.mensal=parseDinheiro(this.value);
+  this.value = metas.mensal ? mascaraDinheiro(metas.mensal) : '';
+  salvarMetas(); renderVendas();
 });
-document.getElementById('metaDiaria').addEventListener('input', function(){
-  metas.diariaManual = Number(this.value)||0;
-  try { localStorage.setItem('viniMetas', JSON.stringify(metas)); } catch(e){}
-  renderVendas();
+document.getElementById('btnDetalhesMeta').addEventListener('click', function(){
+  var d=document.getElementById('detalhesMeta'), aberto=d.style.display!=='none';
+  d.style.display=aberto?'none':'block';
+  this.textContent=aberto?'Como o Vini calculou? ▾':'Como o Vini calculou? ▴';
+  this.setAttribute('aria-expanded', String(!aberto));
+});
+document.getElementById('abreDomingo').addEventListener('change', function(){
+  metas.abreDomingo=this.checked; salvarMetas(); renderVendas();
+});
+document.getElementById('ajusteHoje').addEventListener('input', function(){
+  var v=parseDinheiro(this.value);
+  this.value=v?mascaraDinheiro(v):'';
+  metas.ajusteHoje=v?{data:new Date().toDateString(),valor:v}:null;
+  salvarMetas(); renderVendas();
 });
 var vendedores = [
  {nome:'Ana', meta:6000, vendeu:4350},
