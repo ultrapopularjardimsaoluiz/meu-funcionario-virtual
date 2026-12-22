@@ -123,7 +123,7 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 <button class="btn-detalhes" id="btnDetalhesMeta" aria-expanded="false">Como o Vini calculou? ▾</button>
 <div id="detalhesMeta" style="display:none">
 <p class="nota">Começo de mês (salário) e sábado valem mais, vale do dia 15 ajuda um pouco e fim de mês vale menos. O Vini reparte sua meta do mês entre os dias com esses pesos.</p>
-<div id="proximosDias"></div>
+<div id="proximosDias"></div><h4 style="margin:14px 0 6px;color:var(--azul2)">Calendário do mês — meta por dia</h4><div id="calendarioMes" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.72rem"></div>
 <p class="nota"><b>A soma de todos os dias fecha exatamente na sua meta do mês.</b></p>
 <p class="nota" id="ritmoMes"></p>
 <label class="check-domingo"><input type="checkbox" id="abreDomingo" checked> Minha loja abre domingo?</label>
@@ -375,7 +375,7 @@ function renderEstoque(){
       '<div class="trilho"><div class="preench" style="width:'+Math.max(4,Math.round(p.vendidosHoje/max*100))+'%"></div></div></div>';
   }).join('');
 }
-ViniPainel.on('estoque', function(produtos){ if (Array.isArray(produtos) && produtos.length) { PRODUTOS = produtos; renderEstoque(); } });
+ViniPaínel.on('estoque', function(produtos){ if (Array.isArray(produtos) && produtos.length) { PRODUTOS = produtos; renderEstoque(); } });
 
 /* metas e ticket: lojista digita só a meta do mês, Vini calcula a de hoje */
 var metas = { mensal: 20000, abreDomingo: true, ajusteHoje: null };
@@ -454,13 +454,23 @@ function renderVendas(){
   document.getElementById('metaMesResumo').textContent = metas.mensal ?
     'Meta do mês: '+mascaraDinheiro(metas.mensal)+' · faltam '+faltamDias+(faltamDias===1?' dia':' dias') : '';
   if(batida && !metaBatidaCelebrada){ metaBatidaCelebrada=true;
-    ViniPainel.emit('status',{pose:'comemorando',status:'Meta de hoje batida! 🎉',fala:'Batemos a meta de hoje! 🎉'}); }
+    ViniPaínel.emit('status',{pose:'comemorando',status:'Meta de hoje batida! 🎉',fala:'Batemos a meta de hoje! 🎉'}); }
   if(!batida) metaBatidaCelebrada=false;
   /* detalhes */
   var nomes=['dom','seg','ter','qua','qui','sex','sáb'], linhas='';
   for(var k=0;k<7;k++){ var dt=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+k);
     linhas+='<div class="dia-linha"><span>'+(k===0?'Hoje':nomes[dt.getDay()]+' '+dt.getDate()+'/'+(dt.getMonth()+1))+'</span><span>'+reais(metaDe(dt))+'</span></div>'; }
   document.getElementById('proximosDias').innerHTML=linhas;
+  var cal='', diasSem=['D','S','T','Q','Q','S','S'];
+  diasSem.forEach(function(x){ cal+='<div style="text-align:center;font-weight:800;color:var(--azul2)">'+x+'</div>'; });
+  var primeiro=new Date(hoje.getFullYear(),hoje.getMonth(),1).getDay();
+  for(var vazio=0;vazio<primeiro;vazio++) cal+='<div></div>';
+  var valsCal=metasDoMes(metas.mensal,hoje);
+  valsCal.forEach(function(vv,dd){
+    var ehHoje=dd+1===hoje.getDate();
+    cal+='<div style="text-align:center;padding:5px 1px;border-radius:8px;'+(ehHoje?'background:#0b5ed7;color:#fff;font-weight:800':'background:#eef4ff')+'"><div>'+(dd+1)+'</div><div style="font-size:.62rem">'+(vv?('R$ '+Math.round(vv).toLocaleString('pt-BR')):'—')+'</div></div>';
+  });
+  document.getElementById('calendarioMes').innerHTML=cal;
   var valoresMes=metasDoMes(metas.mensal,hoje);
   var esperado=valoresMes.slice(0,hoje.getDate()-1).reduce(function(a,b){return a+b;},0);
   var diasAbertosRestantes=0;
@@ -526,7 +536,7 @@ document.getElementById('vendForm').addEventListener('submit', function(e){
 });
 /* simulação vende: estoque baixa, mais vendidos e ticket/meta sobem juntos */
 var vendasAnteriores = numerosAtuais.vendas;
-ViniPainel.on('numeros', function(n){
+ViniPaínel.on('numeros', function(n){
   if (n.vendas != null && n.valor != null) {
     if (n.vendas > vendasAnteriores) {
       var comEstoque = PRODUTOS.filter(function(p){ return p.estoque>0; });
