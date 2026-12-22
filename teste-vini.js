@@ -378,6 +378,19 @@
   });
 
   var chipsEl = document.getElementById('testeChips');
+  var ramoBtn = document.getElementById('testeRamoBtn');
+  var ramoAtualEl = document.getElementById('testeRamoAtual');
+  function fecharRamos(){
+    if (chipsEl) chipsEl.hidden = true;
+    if (ramoBtn) { ramoBtn.setAttribute('aria-expanded', 'false'); ramoBtn.classList.remove('aberto'); }
+  }
+  function alternarRamos(){
+    if (!chipsEl) return;
+    var abrir = chipsEl.hidden;
+    chipsEl.hidden = !abrir;
+    if (ramoBtn) { ramoBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false'); ramoBtn.classList.toggle('aberto', abrir); }
+  }
+  if (ramoBtn) ramoBtn.addEventListener('click', alternarRamos);
   var chatEl = document.getElementById('testeChat');
   var lojaEl = document.getElementById('testeLoja');
   var formEl = document.getElementById('testeForm');
@@ -488,6 +501,7 @@
     chipsEl.querySelectorAll('button').forEach(function(b){
       b.classList.toggle('on', b.dataset.nicho === id);
     });
+    if (ramoAtualEl) ramoAtualEl.textContent = n.ico + ' ' + n.nome;
     var msg = encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Testei o Vini no nicho ' + n.nome + ' e quero ele na minha loja.');
     ctaEl.href = 'https://wa.me/5511992623051?text=' + msg;
   }
@@ -495,7 +509,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'nicho'; b.dataset.nicho = id;
     b.textContent = NICHOS[id].ico + ' ' + NICHOS[id].nome;
-    b.addEventListener('click', function(){ ativar(id); });
+    b.addEventListener('click', function(){ ativar(id); fecharRamos(); });
     chipsEl.appendChild(b);
   });
   formEl.addEventListener('submit', function(e){

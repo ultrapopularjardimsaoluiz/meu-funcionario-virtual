@@ -122,6 +122,15 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .nichos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
 .nicho{border:2px solid #cfe4ff;background:#fff;color:var(--azul2);font-weight:700;font-size:.95rem;padding:10px 14px;border-radius:999px;cursor:pointer;font-family:inherit}
 .nicho.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.ramo-seletor{max-width:560px;margin:0 auto 16px}
+.ramo-atual{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#fff;border:2px solid var(--azul);border-radius:14px;padding:13px 16px;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(10,60,140,.12)}
+.ramo-atual .ramo-nome{font-weight:800;font-size:1.02rem;color:var(--azul2);text-align:left}
+.ramo-atual .ramo-nome small{display:block;font-weight:600;font-size:.78rem;color:#5a7299}
+.ramo-atual .ramo-trocar{flex:none;font-weight:800;font-size:.9rem;color:var(--azul);background:#eaf3ff;border-radius:999px;padding:8px 13px;white-space:nowrap}
+.ramo-seta{display:inline-block;transition:transform .25s}
+.ramo-atual.aberto .ramo-seta{transform:rotate(180deg)}
+.ramo-seletor .nichos{margin:12px 0 0}
+.ramo-seletor .nichos[hidden]{display:none}
 .teste-chat .msg{opacity:1;transform:none}
 .teste-chat .dig-txt{font-size:.82rem;font-weight:600;color:#527a46;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .teste-chat{max-height:420px;overflow-y:auto}
@@ -234,7 +243,13 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
  <div class="wrap">
   <h2>Testar o Vini</h2>
   <p class="lead">Escolhe o seu ramo e faz as perguntas que seus clientes fazem todo dia. É uma demonstração com loja e valores de exemplo — na sua loja, ele responde com os seus preços e horários.</p>
-  <div class="nichos" id="testeChips"></div>
+  <div class="ramo-seletor">
+   <button type="button" class="ramo-atual" id="testeRamoBtn" aria-expanded="false" aria-controls="testeChips">
+    <span class="ramo-nome"><span id="testeRamoAtual">🐾 Pet shop</span><small>Ramo da loja de exemplo</small></span>
+    <span class="ramo-trocar">Trocar ramo <span class="ramo-seta" aria-hidden="true">▾</span></span>
+   </button>
+   <div class="nichos" id="testeChips" hidden></div>
+  </div>
   <div class="chat">
    <div class="rot" id="testeLoja">Demonstração</div>
    <div class="teste-chat" id="testeChat" aria-live="polite"></div>
@@ -477,7 +492,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=14" defer></script>
+<script src="teste-vini.js?v=15" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Testar o Vini">
 <video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
 <span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra diminuir</span></a>
