@@ -138,6 +138,10 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .vini-flutuante span{background:#fff;color:#0a2a5e;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(10,60,140,.25);white-space:nowrap}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.vini-flutuante video{animation:none}}
+.quemfaz{max-width:640px;margin:0 auto;background:#f6faff;border:1px solid #dcebfd;border-radius:18px;padding:24px 20px;text-align:center}
+.quemfaz .avatar{width:76px;height:76px;border-radius:50%;background:var(--azul);color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.quemfaz h3{color:var(--azul2);font-size:1.2rem;margin-bottom:8px}
+.quemfaz p{color:var(--suave);font-size:.99rem;margin-bottom:10px}
 .faq details{background:#fff;border:1px solid #dbe7f7;border-radius:14px;padding:14px 16px;margin:10px 0;text-align:left}
 .faq summary{font-weight:800;color:#0a2a5e;cursor:pointer}
 .faq p{margin:10px 0 2px;color:#335}
@@ -303,6 +307,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
   <h2>Perguntas de quem tem loja</h2>
   <div class="faq">
    <details open><summary>Meu número corre risco de bloqueio?</summary><p>Não do jeito que a gente trabalha. O Vini usa o <strong>canal oficial da Meta</strong>, com o número da sua loja registrado e verificado. Nada de robô pirata conectado por QR Code escondido — é esse tipo que a Meta bloqueia. Você acompanha as conversas e entra quando quiser.</p></details>
+   <details><summary>Vou perder meu número ou meu histórico do WhatsApp?</summary><p><strong>Não — e nada é trocado sem você saber.</strong> A conexão é feita no canal oficial da Meta durante a instalação assistida, junto com você. Em alguns casos, usar o mesmo número no aplicativo WhatsApp Business e na API ao mesmo tempo pede um cuidado extra (a chamada coexistência): se for o caso da sua loja, a gente explica as opções <strong>antes</strong> de qualquer mudança e você decide junto — inclusive a opção de usar um número dedicado pro atendimento. Seu número continua seu, e nenhuma troca acontece escondido.</p></details>
    <details><summary>E se ele responder errado pro meu cliente?</summary><p>Ele só responde com as informações que <strong>você aprovou</strong>: seus preços, horários e serviços. Na dúvida, ele não inventa — chama você pra responder pessoalmente.</p></details>
    <details><summary>Quem configura? Eu não sei mexer nisso.</summary><p>A instalação é <strong>assistida</strong>: o Luis configura tudo com você. Você só passa as informações da sua loja — preço, horário, endereço.</p></details>
    <details><summary>Quanto tempo até o Vini começar a atender?</summary><p>A instalação é feita pessoalmente com o Luis: ele cadastra sua loja, configura tudo e <strong>conecta o WhatsApp da sua loja no canal oficial da Meta</strong>. O prazo final depende da aprovação da Meta — por isso a gente só considera pronto quando o Vini estiver respondendo de verdade no seu número, e você acompanha cada passo. Estamos na fase piloto, com as primeiras lojas entrando.</p></details>
@@ -310,6 +315,20 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
    <details><summary>Quando começo a pagar a mensalidade?</summary><p>No começo é só a <strong>instalação única de R$ 297</strong>, com tudo configurado pela gente. O <strong>1º mês é sem mensalidade</strong> — a mensalidade do seu plano só começa a partir do 2º mês.</p></details>
    <details><summary>Tem fidelidade?</summary><p>Não. A partir do 2º mês você paga a mensalidade mês a mês e cancela quando quiser.</p></details>
    <details><summary>E se minha loja atender muita gente?</summary><p>Ótimo, é sinal de que tá vendendo! Vale a regra do <strong>uso justo</strong>: lojas com volume muito acima do comum podem ter o plano ajustado — sempre em conversa com a gente, sem surpresa.</p></details>
+  </div>
+ </div>
+</section>
+
+<section style="padding-top:0">
+ <div class="wrap">
+  <h2>Quem faz</h2>
+  <p class="lead">Não é uma agência distante: é uma pessoa de verdade, que você chama no WhatsApp.</p>
+  <div class="quemfaz">
+   <div class="avatar" aria-hidden="true">L</div>
+   <h3>Luis — criador do Vini</h3>
+   <p>Sou farmacêutico e lojista. Criei o Vini primeiro pra minha própria loja, a <strong>Inspired Fragrâncias</strong>, porque eu perdia cliente fora do horário e não dava conta de responder tudo sozinho.</p>
+   <p>Deu certo na minha loja — agora instalo o Vini em outras lojas pequenas, pessoalmente, uma por uma. Quem te atende no suporte sou eu mesmo, sem robô de suporte e sem call center.</p>
+   <a class="btn btn-p" href="https://wa.me/5511992623051?text=%F0%9F%A4%96%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Quero%20falar%20com%20o%20Luis%20sobre%20o%20Vini%20na%20minha%20loja." target="_blank" rel="noopener" style="margin-top:6px">Falar com o Luis no WhatsApp</a>
   </div>
  </div>
 </section>
@@ -329,7 +348,7 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 
 <footer>
  Meu Funcionário Virtual · Atendimento · Suporte · Vendas<br>
- O Vini é um atendente virtual com inteligência artificial.<br><a href="https://wa.me/5511992623051?text=%F0%9F%92%BB%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Vi%20o%20selo%20%27Feito%20com%20CriaF%C3%A1cil.ai%27%20e%20quero%20saber%20como%20ter%20um%20site%20assim%20pra%20minha%20loja." target="_blank" rel="noopener" style="color:var(--azul);font-weight:700">Feito com CriaFácil.ai</a>
+ O Vini é um atendente virtual com inteligência artificial.<br><a href="termos/" style="color:var(--azul);font-weight:700">Termos do piloto</a><br><a href="https://wa.me/5511992623051?text=%F0%9F%92%BB%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Vi%20o%20selo%20%27Feito%20com%20CriaF%C3%A1cil.ai%27%20e%20quero%20saber%20como%20ter%20um%20site%20assim%20pra%20minha%20loja." target="_blank" rel="noopener" style="color:var(--azul);font-weight:700">Feito com CriaFácil.ai</a>
 </footer>
 
 <script>
