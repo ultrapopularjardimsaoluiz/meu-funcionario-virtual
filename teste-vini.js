@@ -415,20 +415,23 @@
   var ultimoTema = null;
   function responder(pergunta){
     bolha(pergunta, 'cliente');
-    var dig = bolha('', 'vini digitando');
-    dig.innerHTML = '<i></i><i></i><i></i>';
-    chatEl.scrollTop = chatEl.scrollHeight;
     var p = norm(pergunta);
+    // pergunta de consulta (preço/estoque/horário...) = "pesquisando"; conversa comum = "digitando"
+    var consulta = /preco|valor|quanto|tem |estoque|vende|cardapio|horario|funciona|entrega|onde|endereco|pagamento|pix|tamanho|sabor|promocao|desconto|agenda|reserva/.test(p);
+    var dig = bolha('', 'vini digitando');
+    dig.innerHTML = '<i></i><i></i><i></i><span class="dig-txt">' + (consulta ? 'Vini está pesquisando… 🔎' : 'Vini está digitando…') + '</span>';
+    chatEl.scrollTop = chatEl.scrollHeight;
+    var t0 = Date.now(); // tempo mínimo visível do indicador: ~900ms
+    if (window.viniEstado) window.viniEstado('pensando', consulta ? 'Vini · Pesquisando...' : 'Vini · Digitando...');
     if (VINI_API_URL) {
       var n = NICHOS[atual];
       fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ dig.remove(); if (d && d.resposta) { bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } })
-      .catch(function(){ responderBanco(pergunta,p,dig); });
+      .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { dig.remove(); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
+      .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ responderBanco(pergunta,p,dig); }, espera); });
       return;
     }
-    if (window.viniEstado) window.viniEstado('pensando','Vini · Pesquisando...');
     responderBanco(pergunta,p,dig);
   }
   function responderBanco(pergunta,p,dig){
