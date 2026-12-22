@@ -396,8 +396,9 @@ function renderLembrete(){
 }
 renderLojasPag();renderLembrete();
 
-/* abre no ultimo perfil usado */
+/* abre no ultimo perfil usado; o link ?perfil= tem prioridade (demonstracao) */
 var inicial='vendedor';
 try{var p0=localStorage.getItem('viniPerfil');if(p0&&PERFIS[p0])inicial=p0;}catch(e){}
+try{var pq=new URLSearchParams(location.search).get('perfil');if(pq&&PERFIS[pq])inicial=pq;}catch(e){}
 entrar(inicial);
 </script></body></html>
