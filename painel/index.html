@@ -5,6 +5,8 @@
 :root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186;--verde:#18b26b}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#f4f8ff}
 .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.barra-topo{position:sticky;top:0;z-index:40;background:rgba(244,248,255,.97);padding:8px 0;margin:-8px 0 6px}
+.barra-topo a{display:block;text-align:center;padding:11px;border-radius:12px;background:var(--azul2);color:#fff;font-weight:800;font-size:.92rem;text-decoration:none}
 .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 h1{font-size:1.35rem;color:var(--azul2)}.sub{color:var(--suave);font-size:.92rem;display:flex;align-items:center;gap:7px;margin-top:2px}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px #d8f5e6;animation:pulsa 1.6s infinite}
@@ -77,6 +79,7 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .check-domingo input{width:22px;height:22px}
 .vend-form button{grid-column:1/-1;padding:12px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;cursor:pointer;font:inherit}
 </style></head><body><maín class="wrap">
+<div class="barra-topo"><a href="../">🏠 Página principal</a></div>
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
 <div class="acoes"><button id="btnPausar">⏸ Pausar o Vini</button><button id="btnAssumir" class="primario">🙋 Assumir conversas</button></div>
 <a href="../acesso/" style="display:block;text-align:center;padding:11px;border-radius:14px;border:2px dashed var(--azul);color:var(--azul);font-weight:800;text-decoration:none;margin:0 0 14px">👥 Acessos por perfil — trocar de visão (vendedor · lojista/dono · admin)</a>
