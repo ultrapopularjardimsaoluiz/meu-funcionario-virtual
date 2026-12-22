@@ -8,7 +8,8 @@
 h1{font-size:1.3rem;color:var(--azul2)}h2{color:var(--azul2);font-size:1.08rem;margin:18px 0 10px}h3{color:var(--azul2);font-size:1rem;margin:14px 0 8px}
 .sub{color:var(--suave);font-size:.92rem;margin-top:2px}
 .demo{background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:14px;padding:10px 13px;font-size:.85rem;font-weight:700;margin:14px 0;line-height:1.45}
-.perfis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
+.perfis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0;position:sticky;top:0;z-index:40;background:rgba(244,248,255,.97);padding:8px 0}
+.link-dono{display:block;text-align:center;padding:13px;border-radius:14px;background:var(--verde);color:#fff;font-weight:800;text-decoration:none;margin:0 0 8px}
 .perfis button{padding:13px 6px;border-radius:16px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit;line-height:1.3}
 .perfis button small{display:block;font-weight:600;color:var(--suave);font-size:.72rem;margin-top:2px}
 .perfis button.ativo{background:var(--azul);color:#fff}.perfis button.ativo small{color:#dceaff}
@@ -47,9 +48,10 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 
 <div class="perfis" role="tablist">
 <button id="tabVendedor" onclick="entrar('vendedor')">🛍️ Vendedor<small>Ana · só o dela</small></button>
-<button id="tabLojista" onclick="entrar('lojista')">🏪 Lojista<small>loja toda</small></button>
+<button id="tabLojista" onclick="entrar('lojista')">🏪 Lojista (dono)<small>loja toda</small></button>
 <button id="tabAdmin" onclick="entrar('admin')">🛠️ Admin<small>Luis · configura</small></button>
 </div>
+<a class="link-dono" href="../painel/">🏪 Painel do dono — acompanhar a loja →</a>
 
 <!-- ===== VENDEDOR ===== -->
 <section id="visaoVendedor" class="oculto">
