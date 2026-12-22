@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acessos por perfil — Inspired Fragrâncias · Vini</title><meta name="theme-color" content="#0b5ed7"><link rel="icon" href="../favicon.png">
+<style>
+:root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186;--verde:#18b26b;--dourado:#b98a1c}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#f4f8ff}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 44px}
+h1{font-size:1.3rem;color:var(--azul2)}h2{color:var(--azul2);font-size:1.08rem;margin:18px 0 10px}h3{color:var(--azul2);font-size:1rem;margin:14px 0 8px}
+.sub{color:var(--suave);font-size:.92rem;margin-top:2px}
+.demo{background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:14px;padding:10px 13px;font-size:.85rem;font-weight:700;margin:14px 0;line-height:1.45}
+.perfis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
+.perfis button{padding:13px 6px;border-radius:16px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit;line-height:1.3}
+.perfis button small{display:block;font-weight:600;color:var(--suave);font-size:.72rem;margin-top:2px}
+.perfis button.ativo{background:var(--azul);color:#fff}.perfis button.ativo small{color:#dceaff}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(10,60,140,.07);margin:10px 0}
+.nota{color:var(--suave);font-size:.86rem;line-height:1.45;margin:6px 0 10px}
+.grande{font-size:1.9rem;font-weight:900;color:var(--azul2)}
+.trilho{background:#e6eef8;border-radius:999px;height:14px;overflow:hidden;margin:8px 0}
+.preench{height:100%;background:linear-gradient(90deg,var(--azul),#18b26b);border-radius:999px;min-width:4px}
+.linha{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e6eef8}
+.linha:last-child{border-bottom:0}.linha b{color:var(--azul2);display:block;font-size:.96rem}.linha small{color:var(--suave);font-weight:600}
+.selo{font-size:.72rem;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap;height:fit-content}
+.selo.ok{background:#d8f5e6;color:#0b7a45}.selo.baixo{background:#fff3cd;color:#8a6400}.selo.zerado{background:#ffe0e0;color:#b00020}
+.btn{display:block;text-align:center;padding:13px;border-radius:14px;background:var(--azul);color:#fff;font-weight:800;text-decoration:none;margin-top:12px}
+label.campo{display:block;font-size:.82rem;font-weight:800;color:var(--suave);margin-top:12px}
+label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4ff;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modulo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e6eef8}
+.modulo:last-child{border-bottom:0}.modulo b{color:var(--azul2)}
+.switch{position:relative;width:52px;height:30px;flex:none}.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch .tr{position:absolute;inset:0;background:#c9d8ec;border-radius:999px;pointer-events:none;transition:.2s}
+.switch .tr:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch input:checked + .tr{background:var(--verde)}.switch input:checked + .tr:before{left:25px}
+.salvo{color:#0b7a45;font-weight:800;font-size:.85rem;display:none;margin-top:8px}
+.oculto{display:none!important}
+.voltar{display:inline-block;margin-bottom:10px;color:var(--azul);font-weight:800;text-decoration:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main class="wrap">
+<a class="voltar" href="../painel/">← Voltar ao painel</a>
+<h1>👥 Acessos — Inspired Fragrâncias</h1>
+<p class="sub">Um painel só, três visões: cada pessoa entra e vê só o que é dela.</p>
+<div class="demo">🧪 <b>Modo demonstração:</b> toque num perfil pra entrar e ver a visão dele. Sem senha real por enquanto — o login com senha entra depois, na loja de verdade.</div>
+
+<div class="perfis" role="tablist">
+<button id="tabVendedor" onclick="entrar('vendedor')">🛍️ Vendedor<small>Ana · só o dela</small></button>
+<button id="tabLojista" onclick="entrar('lojista')">🏪 Lojista<small>loja toda</small></button>
+<button id="tabAdmin" onclick="entrar('admin')">🛠️ Admin<small>Luis · configura</small></button>
+</div>
+
+<!-- ===== VENDEDOR ===== -->
+<section id="visaoVendedor" class="oculto">
+<div class="card">
+<p class="nota">Olá, <b>Ana</b> 👋 · Vendedora — Inspired Fragrâncias</p>
+<p class="nota">Sua meta do mês</p>
+<p class="grande" id="anaMetaTxt">R$ 6.000</p>
+<div class="trilho"><div class="preench" id="anaBarra" style="width:72%"></div></div>
+<p class="nota"><b id="anaVendeuTxt">Já vendeu R$ 4.350</b> · <span id="anaFaltaTxt">faltam R$ 1.650 pra bater sua meta</span></p>
+</div>
+<h2>Seus atendimentos de hoje</h2>
+<div class="card">
+<div class="linha"><div><b>Cliente pediu perfume masculino pra presente</b><small>Você atendeu · WhatsApp</small></div><span class="selo ok">VENDA</span></div>
+<div class="linha"><div><b>Cliente perguntou preço do kit presente</b><small>Você atendeu · WhatsApp</small></div><span class="selo baixo">RETORNO</span></div>
+<div class="linha"><div><b>Retirada agendada pra amanhã, 10h</b><small>Você confirmou no balcão</small></div><span class="selo ok">AGENDADO</span></div>
+</div>
+<p class="nota">A vendedora vê <b>só os números dela</b>: nada de estoque da loja, metas dos colegas ou configurações.</p>
+</section>
+
+<!-- ===== LOJISTA ===== -->
+<section id="visaoLojista" class="oculto">
+<div class="card">
+<p class="nota">Olá, dono(a) da <b>Inspired Fragrâncias</b> 🏪 Aqui você vê a loja toda. O painel completo do Vini trabalhando fica no botão abaixo.</p>
+<a class="btn" href="../painel/">🤖 Abrir o painel completo do Vini</a>
+</div>
+<div id="modEstoqueLoj">
+<h2>📦 Estoque — perfumes (exemplo)</h2>
+<div class="card">
+<div class="linha"><div><b>Perfume 50 ml — linha clássica</b><small>R$ 120 · estoque 18</small></div><span class="selo ok">OK</span></div>
+<div class="linha"><div><b>Perfume 50 ml — linha premium</b><small>R$ 150 · estoque 5</small></div><span class="selo baixo">BAIXO</span></div>
+<div class="linha"><div><b>Kit presente (caixa decorada)</b><small>R$ 120 · estoque 7</small></div><span class="selo ok">OK</span></div>
+<div class="linha"><div><b>Body splash</b><small>estoque 0</small></div><span class="selo zerado">ZERADO</span></div>
+<p class="nota">Na loja real, isso vem do XML/API do sistema da loja.</p>
+</div>
+</div>
+<div id="modMetasLoj">
+<h2>🎯 Metas da loja e da equipe</h2>
+<div class="card">
+<div class="linha"><div><b>Ana</b><small>Meta R$ 6.000</small></div><span>R$ 4.350</span></div>
+<div class="linha"><div><b>Carlos</b><small>Meta R$ 6.000</small></div><span>R$ 3.980</span></div>
+<div class="linha"><div><b>Juliana</b><small>Meta R$ 5.000</small></div><span>R$ 2.900</span></div>
+<p class="nota">Meta do mês, ticket médio e cálculo da meta diária ficam no <a href="../painel/" style="color:var(--azul);font-weight:800">painel completo</a>.</p>
+</div>
+</div>
+<div id="modVendidosLoj">
+<h2>🏆 Mais vendidos</h2>
+<div class="card"><p class="nota">O ranking de produtos mais vendidos do dia aparece no <a href="../painel/" style="color:var(--azul);font-weight:800">painel completo do Vini</a>.</p></div>
+</div>
+</section>
+
+<!-- ===== ADMIN ===== -->
+<section id="visaoAdmin" class="oculto">
+<div class="card">
+<p class="nota">🛠️ <b>Área do Luis (administrador).</b> O lojista e os vendedores <b>não veem</b> esta tela. Tudo aqui fica salvo neste aparelho.</p>
+</div>
+<h2>⚖️ Pesos da meta diária</h2>
+<div class="card">
+<p class="nota">Quanto cada tipo de dia "pesa" a mais na divisão da meta do mês. 20 = +20%.</p>
+<div class="grid2">
+<label class="campo">Dias 1–5 (salário) %<input id="pesoSalario" type="number" inputmode="numeric"></label>
+<label class="campo">Dias 15–20 (vale) %<input id="pesoVale" type="number" inputmode="numeric"></label>
+<label class="campo">Dia 21 em diante %<input id="pesoFim" type="number" inputmode="numeric"></label>
+<label class="campo">Sábado %<input id="pesoSabado" type="number" inputmode="numeric"></label>
+<label class="campo">Domingo %<input id="pesoDomingo" type="number" inputmode="numeric"></label>
+</div>
+<p class="salvo" id="salvoPesos">✅ Pesos salvos</p>
+</div>
+<h2>🧩 Módulos do painel do lojista</h2>
+<div class="card">
+<div class="modulo"><b>📦 Estoque</b><span class="switch"><input type="checkbox" id="modEstoque"><span class="tr"></span></span></div>
+<div class="modulo"><b>🎯 Metas</b><span class="switch"><input type="checkbox" id="modMetas"><span class="tr"></span></span></div>
+<div class="modulo"><b>🏆 Mais vendidos</b><span class="switch"><input type="checkbox" id="modVendidos"><span class="tr"></span></span></div>
+<p class="nota">Desligou aqui, some da visão do lojista na hora.</p>
+</div>
+<h2>🔑 Acessos</h2>
+<div class="card" id="listaAcessos"></div>
+<h2>💬 WhatsApp da loja</h2>
+<div class="card">
+<label class="campo" style="margin-top:0">Número oficial da loja (com DDD)<input id="whatsLoja" type="tel" inputmode="numeric" placeholder="Aguardando o número da loja" autocomplete="off"></label>
+<p class="nota">É o número que o Vini vai atender. Fica salvo aqui até a ligação oficial.</p>
+<p class="salvo" id="salvoWhats">✅ Número salvo</p>
+</div>
+</section>
+</main>
+<script>
+var CFG_KEY='viniAdminConfig';
+var cfg={pesos:{salario:20,vale:10,fim:-5,sabado:15,domingo:5},modulos:{estoque:true,metas:true,vendidos:true},whats:'',acessos:{ana:true,lojista:true,admin:true}};
+try{var s=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(s){if(s.pesos)cfg.pesos=s.pesos;if(s.modulos)cfg.modulos=s.modulos;if(typeof s.whats==='string')cfg.whats=s.whats;if(s.acessos)cfg.acessos=s.acessos;}}catch(e){}
+function salvar(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg));}catch(e){}}
+function reais(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});}
+
+/* perfis */
+var PERFIS={vendedor:'visaoVendedor',lojista:'visaoLojista',admin:'visaoAdmin'};
+var TABS={vendedor:'tabVendedor',lojista:'tabLojista',admin:'tabAdmin'};
+function entrar(p){
+  Object.keys(PERFIS).forEach(function(k){
+    document.getElementById(PERFIS[k]).classList.toggle('oculto',k!==p);
+    document.getElementById(TABS[k]).classList.toggle('ativo',k===p);
+  });
+  try{localStorage.setItem('viniPerfil',p);}catch(e){}
+  if(p==='lojista')aplicarModulos();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function aplicarModulos(){
+  document.getElementById('modEstoqueLoj').classList.toggle('oculto',!cfg.modulos.estoque);
+  document.getElementById('modMetasLoj').classList.toggle('oculto',!cfg.modulos.metas);
+  document.getElementById('modVendidosLoj').classList.toggle('oculto',!cfg.modulos.vendidos);
+}
+
+/* admin: pesos */
+var mapaPesos={pesoSalario:'salario',pesoVale:'vale',pesoFim:'fim',pesoSabado:'sabado',pesoDomingo:'domingo'};
+Object.keys(mapaPesos).forEach(function(id){
+  var inp=document.getElementById(id);inp.value=cfg.pesos[mapaPesos[id]];
+  inp.addEventListener('input',function(){cfg.pesos[mapaPesos[id]]=Number(inp.value)||0;salvar();
+    var m=document.getElementById('salvoPesos');m.style.display='block';setTimeout(function(){m.style.display='none';},1800);});
+});
+/* admin: modulos */
+[['modEstoque','estoque'],['modMetas','metas'],['modVendidos','vendidos']].forEach(function(par){
+  var inp=document.getElementById(par[0]);inp.checked=!!cfg.modulos[par[1]];
+  inp.addEventListener('change',function(){cfg.modulos[par[1]]=inp.checked;salvar();});
+});
+/* admin: acessos */
+var ACESSOS=[['ana','Ana','Vendedora'],['lojista','Dono(a) da loja','Lojista'],['admin','Luis','Administrador']];
+function renderAcessos(){
+  document.getElementById('listaAcessos').innerHTML=ACESSOS.map(function(a){
+    return '<div class="modulo"><div><b>'+a[1]+'</b><br><small style="color:var(--suave);font-weight:600">'+a[2]+'</small></div>'+
+    '<span class="switch"><input type="checkbox" data-acesso="'+a[0]+'" '+(cfg.acessos[a[0]]?'checked':'')+'><span class="tr"></span></span></div>';
+  }).join('');
+  document.querySelectorAll('[data-acesso]').forEach(function(inp){
+    inp.addEventListener('change',function(){cfg.acessos[inp.getAttribute('data-acesso')]=inp.checked;salvar();});
+  });
+}
+renderAcessos();
+/* admin: whatsapp */
+var wInp=document.getElementById('whatsLoja');wInp.value=cfg.whats||'';
+wInp.addEventListener('input',function(){cfg.whats=wInp.value;salvar();
+  var m=document.getElementById('salvoWhats');m.style.display='block';setTimeout(function(){m.style.display='none';},1800);});
+
+/* vendedor: numeros da Ana (demonstracao) */
+var ana={meta:6000,vendeu:4350};
+document.getElementById('anaMetaTxt').textContent=reais(ana.meta);
+document.getElementById('anaVendeuTxt').textContent='Já vendeu '+reais(ana.vendeu);
+document.getElementById('anaFaltaTxt').textContent='faltam '+reais(ana.meta-ana.vendeu)+' pra bater sua meta';
+document.getElementById('anaBarra').style.width=Math.min(100,Math.round(ana.vendeu/ana.meta*100))+'%';
+
+/* abre no ultimo perfil usado */
+var inicial='vendedor';
+try{var p0=localStorage.getItem('viniPerfil');if(p0&&PERFIS[p0])inicial=p0;}catch(e){}
+entrar(inicial);
+</script></body></html>
