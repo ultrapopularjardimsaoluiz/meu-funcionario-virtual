@@ -502,5 +502,56 @@
     inputEl.value = '';
     responder(v);
   });
+  // Microfone: transcreve a voz (Web Speech API do navegador, pt-BR, grátis)
+  var micBtn = document.getElementById('testeMic');
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn) {
+    if (!SR) {
+      micBtn.style.display = 'none';
+    } else {
+      var rec = null, ouvindo = false;
+      var placeholderOrig = inputEl.getAttribute('placeholder') || '';
+      function pararMic(){
+        ouvindo = false;
+        micBtn.classList.remove('ouvindo');
+        inputEl.setAttribute('placeholder', placeholderOrig);
+      }
+      micBtn.addEventListener('click', function(){
+        if (ouvindo) { if (rec) { try { rec.stop(); } catch(e){} } return; }
+        rec = new SR();
+        rec.lang = 'pt-BR';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        ouvindo = true;
+        micBtn.classList.add('ouvindo');
+        inputEl.setAttribute('placeholder', 'Ouvindo... fala sua pergunta 🎙️');
+        inputEl.focus();
+        rec.onresult = function(ev){
+          var parcial = '', final = '';
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) final += ev.results[i][0].transcript;
+            else parcial += ev.results[i][0].transcript;
+          }
+          if (final) {
+            var txt = final.trim();
+            pararMic();
+            inputEl.value = '';
+            if (txt) responder(txt);
+          } else if (parcial) {
+            inputEl.value = parcial;
+          }
+        };
+        rec.onerror = function(ev){
+          pararMic();
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            inputEl.setAttribute('placeholder', 'Permite o microfone pra falar 🎙️');
+            setTimeout(function(){ inputEl.setAttribute('placeholder', placeholderOrig); }, 3000);
+          }
+        };
+        rec.onend = function(){ pararMic(); };
+        try { rec.start(); } catch(e){ pararMic(); }
+      });
+    }
+  }
   ativar('pet');
 })();
