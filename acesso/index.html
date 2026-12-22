@@ -145,7 +145,7 @@ label.campo input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4f
 </div>
 <h2>💳 Lojas e pagamentos</h2>
 <div class="card">
-<p class="nota">📊 <b>Demonstração.</b> Mensalidade cobrada via <b>Mercado Pago (Pix)</b>, igual à SINA: lojista paga com nome + e-mail + CPF e a confirmação é automática. Antes do vencimento, o lembrete cai <b>no painel do próprio lojista</b>. Venceu, tem tolerância curta; atrasou além dela, você <b>pausa</b> a loja aqui. <b>Excluir de vez é decisão só sua</b>, caso a caso.</p>
+<p class="nota">📊 <b>Demonstração.</b> Mensalidade cobrada via <b>Mercado Pago (Pix)</b>, igual à SINA: lojista paga com nome + e-mail + CPF (ou <b>CNPJ, se for empresa</b>) e a confirmação é automática. Antes do vencimento, o lembrete cai <b>no painel do próprio lojista</b>. Venceu, tem tolerância curta; atrasou além dela, você <b>pausa</b> a loja aqui. <b>Excluir de vez é decisão só sua</b>, caso a caso.</p>
 <div id="listaLojasPag"></div>
 <p class="nota">Pausar para o Vini daquela loja na hora (demonstração). Pagou, é só reativar.</p>
 </div>
@@ -285,7 +285,25 @@ function renderLojasPag(){
         if(!confirm('Pausar o Vini da loja "'+l.nome+'" por falta de pagamento? (demonstração — dá pra reativar depois)'))return;
         lojasSt[id].pausada=true;
       }
-      salvarLojas();renderLojasPag();renderLembrete();
+      salvarLojas();function ligarCadastro(){
+  var t=document.getElementById('tipoPagador'); if(!t)return;
+  var dados={tipo:'pf',nome:'',email:'',doc:''};
+  try{var d0=JSON.parse(localStorage.getItem('viniCadastroCobranca')||'null');if(d0)dados=d0;}catch(e){}
+  t.value=dados.tipo||'pf';
+  document.getElementById('cadNome').value=dados.nome||'';
+  document.getElementById('cadEmail').value=dados.email||'';
+  document.getElementById('cadDoc').value=dados.doc||'';
+  function rotulo(){document.getElementById('rotuloDoc').textContent = t.value==='pj' ? 'CNPJ da empresa' : 'CPF';}
+  function salvarCad(){
+    dados={tipo:t.value,nome:document.getElementById('cadNome').value,email:document.getElementById('cadEmail').value,doc:document.getElementById('cadDoc').value};
+    try{localStorage.setItem('viniCadastroCobranca',JSON.stringify(dados));}catch(e){}
+    var m=document.getElementById('cadSalvo');if(m){m.style.display='block';setTimeout(function(){m.style.display='none';},1800);}
+  }
+  rotulo();
+  t.addEventListener('change',function(){rotulo();salvarCad();});
+  ['cadNome','cadEmail','cadDoc'].forEach(function(id){document.getElementById(id).addEventListener('change',salvarCad);});
+}
+renderLojasPag();renderLembrete();
     });
   });
 }
@@ -300,15 +318,30 @@ function renderLembrete(){
     '<p class="nota"><b>'+reais(l.valor)+'</b> · Plano '+l.plano+' · vencimento '+vencTexto(l)+' · pagamento via <b>Mercado Pago (Pix)</b></p>'+
     '<button id="btnPixLoj" style="background:#009ee3;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%;cursor:pointer">💠 Pagar via Mercado Pago Pix (demonstração)</button>'+
     '<p class="salvo" id="pixCopiado">✅ Código Pix copiado (demonstração — nenhuma cobrança real foi gerada)</p>'+
-    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Minha mensalidade venceu e quero regularizar pra reativar o Vini.')+'">💬 Falar com o Luis</a>';
+    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Minha mensalidade venceu e quero regularizar pra reativar o Vini.')+'">💬 Falar com o Luis</a>'+
+    '<div style="margin-top:10px;border-top:1px dashed #d8c690;padding-top:10px">'+
+    '<p class="nota" style="margin:0 0 6px"><b>Dados da cobrança (demonstração)</b> — é assim que o lojista paga no Mercado Pago:</p>'+
+    '<label class="campo" style="margin-top:4px">Quem paga?<select id="tipoPagador" style="width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4ff;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff"><option value="pf">Pessoa física (CPF)</option><option value="pj">Empresa (CNPJ)</option></select></label>'+
+    '<label class="campo">Nome / razão social<input id="cadNome" type="text" autocomplete="off" placeholder="Nome de quem paga"></label>'+
+    '<label class="campo">E-mail<input id="cadEmail" type="email" autocomplete="off" placeholder="email@exemplo.com"></label>'+
+    '<label class="campo"><span id="rotuloDoc">CPF</span><input id="cadDoc" type="text" inputmode="numeric" autocomplete="off" placeholder="Só demonstração — não digite documento real aqui"></label>'+
+    '<p class="salvo" id="cadSalvo">✅ Dados salvos neste aparelho (demonstração)</p></div>';
   }else{
     box.style.border='2px solid var(--dourado)';box.style.background='#fffaf0';
     box.innerHTML='<p class="nota" style="margin:0">💳 <b>Lembrete da sua mensalidade:</b> vence <b>'+vencTexto(l)+'</b>.</p>'+
-    '<p class="nota">Pague <b>'+reais(l.valor)+'</b> (Plano '+l.plano+') via <b>Mercado Pago Pix</b> — mesmo fluxo rápido: nome, e-mail e CPF, confirmação automática.</p>'+
+    '<p class="nota">Pague <b>'+reais(l.valor)+'</b> (Plano '+l.plano+') via <b>Mercado Pago Pix</b> — mesmo fluxo rápido: nome, e-mail e CPF (ou CNPJ da empresa), confirmação automática.</p>'+
     '<button id="btnPixLoj" style="background:#009ee3;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%;cursor:pointer">💠 Pagar via Mercado Pago Pix (demonstração)</button>'+
     '<p class="salvo" id="pixCopiado">✅ Código Pix copiado (demonstração — nenhuma cobrança real foi gerada)</p>'+
-    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Quero falar sobre minha mensalidade do Vini.')+'">💬 Falar com o Luis</a>';
+    '<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/5511992623051?text='+encodeURIComponent('Oi Luis, é da loja '+l.nome+'. Quero falar sobre minha mensalidade do Vini.')+'">💬 Falar com o Luis</a>'+
+    '<div style="margin-top:10px;border-top:1px dashed #d8c690;padding-top:10px">'+
+    '<p class="nota" style="margin:0 0 6px"><b>Dados da cobrança (demonstração)</b> — é assim que o lojista paga no Mercado Pago:</p>'+
+    '<label class="campo" style="margin-top:4px">Quem paga?<select id="tipoPagador" style="width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4ff;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff"><option value="pf">Pessoa física (CPF)</option><option value="pj">Empresa (CNPJ)</option></select></label>'+
+    '<label class="campo">Nome / razão social<input id="cadNome" type="text" autocomplete="off" placeholder="Nome de quem paga"></label>'+
+    '<label class="campo">E-mail<input id="cadEmail" type="email" autocomplete="off" placeholder="email@exemplo.com"></label>'+
+    '<label class="campo"><span id="rotuloDoc">CPF</span><input id="cadDoc" type="text" inputmode="numeric" autocomplete="off" placeholder="Só demonstração — não digite documento real aqui"></label>'+
+    '<p class="salvo" id="cadSalvo">✅ Dados salvos neste aparelho (demonstração)</p></div>';
   }
+  ligarCadastro();
   var bp=document.getElementById('btnPixLoj');
   if(bp)bp.addEventListener('click',function(){
     function ok(){var m=document.getElementById('pixCopiado');if(m){m.style.display='block';setTimeout(function(){m.style.display='none';},3000);}}
