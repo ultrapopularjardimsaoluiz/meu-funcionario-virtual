@@ -570,7 +570,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=18" defer></script>
+<script src="teste-vini.js?v=19" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
 <img id="viniFlutuanteImg" src="poses/vini-acenando.webp" alt="Vini, o funcionário virtual, de corpo inteiro, em pé no topo da página">
 <span class="vini-balao" id="viniStatus">Oi, eu sou o Vini! Me testa aí 👇</span></a>
@@ -733,10 +733,30 @@ document.querySelectorAll('.montar').forEach(function(b){
    .replace(/\s+/g,' ')
    .trim();
  }
+ // Voz do Vini (pedido do Luis 23/12 14:49): mais natural e de HOMEM.
+ // So usa as vozes do proprio aparelho (sem servico externo/custo). Ordem:
+ // 1) pt-BR masculina conhecida (Daniel, Felipe, Ricardo, Antonio, Humberto
+ //    — Google/Microsoft/Apple); 2) masculina em qualquer pt; 3) pt-BR sem
+ //    nome feminino conhecido; 4) melhor pt-BR; 5) qualquer pt.
+ // Evitar femininas conhecidas: Luciana, Francisca, Maria, Fernanda etc.
+ var VOZ_MASC=/daniel|felipe|ricardo|antonio|antônio|humberto|masculin|\bmale\b/i;
+ var VOZ_FEM=/luciana|francisca|maria|fernanda|vit[oó]ria|camila|let[ií]cia|helena|feminin|\bfemale\b/i;
  function vozPtBr(){
-  try{ var vs=window.speechSynthesis.getVoices(); for(var i=0;i<vs.length;i++){ if(/^pt[-_]/i.test(vs[i].lang)) return vs[i]; } }catch(e){}
+  try{
+   var vs=window.speechSynthesis.getVoices(), pts=[], i, n;
+   for(i=0;i<vs.length;i++){ if(/^pt[-_]/i.test(vs[i].lang)) pts.push(vs[i]); }
+   if(!pts.length) return null;
+   for(i=0;i<pts.length;i++){ n=pts[i].name||''; if(/[-_]BR$/i.test(pts[i].lang)&&VOZ_MASC.test(n)) return pts[i]; }
+   for(i=0;i<pts.length;i++){ n=pts[i].name||''; if(VOZ_MASC.test(n)) return pts[i]; }
+   for(i=0;i<pts.length;i++){ n=pts[i].name||''; if(/[-_]BR$/i.test(pts[i].lang)&&!VOZ_FEM.test(n)) return pts[i]; }
+   for(i=0;i<pts.length;i++){ if(/[-_]BR$/i.test(pts[i].lang)) return pts[i]; }
+   return pts[0];
+  }catch(e){}
   return null;
  }
+ // As vozes do aparelho podem carregar depois da pagina: aquece a lista e
+ // se registra pra quando elas chegarem (sem custo, so leitura da lista).
+ if(audioSuporte){ try{ window.speechSynthesis.getVoices(); if('onvoiceschanged' in window.speechSynthesis){ window.speechSynthesis.addEventListener('voiceschanged',function(){ window.speechSynthesis.getVoices(); }); } }catch(e){} }
  function falarResposta(texto){
   if(!audioLigado||!audioSuporte) return;
   var limpo=limparPraFalar(texto);
@@ -745,6 +765,7 @@ document.querySelectorAll('.montar').forEach(function(b){
    window.speechSynthesis.cancel();
    var u=new SpeechSynthesisUtterance(limpo);
    u.lang='pt-BR'; var v=vozPtBr(); if(v)u.voice=v;
+   u.rate=1.0; u.pitch=0.9; // tom natural de atendente, sem acelerar
    window.speechSynthesis.speak(u);
   }catch(e){}
  }
