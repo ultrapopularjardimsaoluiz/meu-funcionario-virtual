@@ -154,11 +154,15 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .teste-form button.mic{background:linear-gradient(180deg,#ffffff,#eaf3ff);border-color:#cfe4ff;font-size:1.25rem;padding:14px 14px;line-height:1;text-shadow:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 8px 16px rgba(11,94,215,.15)}
 .teste-form button.mic.ouvindo{background:#e33d2e;animation:micPulso 1s ease-in-out infinite}
 @keyframes micPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.vini-flutuante{position:fixed;left:50%;right:auto;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
-.vini-flutuante{touch-action:none;cursor:pointer}.vini-flutuante video{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 24px rgba(10,60,140,.35);animation:flutua 3s ease-in-out infinite}
-.vini-flutuante span{background:#fff;color:#0a2a5e;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(10,60,140,.25);white-space:nowrap}
+/* ===== Vini PERSONAGEM PRINCIPAL FIXO NO TOPO (pedido do Luis 23/12): corpo todo, fundo transparente, em pe sobre a pagina, sempre visivel na rolagem ===== */
+.vini-flutuante{position:fixed;left:50%;right:auto;top:4px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:row;align-items:flex-start;gap:6px;text-decoration:none}
+.vini-flutuante{touch-action:none;cursor:pointer}.vini-flutuante img{height:96px;width:auto;display:block;filter:drop-shadow(0 10px 14px rgba(10,60,140,.35));animation:flutua 3s ease-in-out infinite;transition:height .25s}
+.vini-flutuante .vini-balao{position:relative;background:#fff;color:#0a2a5e;font-size:.85rem;font-weight:700;line-height:1.3;padding:9px 12px;border:2px solid #cfe4ff;border-radius:16px;box-shadow:0 6px 18px rgba(10,60,140,.22);max-width:180px;margin-top:12px}
+.vini-flutuante .vini-balao::before{content:"";position:absolute;left:-10px;top:24px;border:5px solid transparent;border-right-color:#cfe4ff;border-left:0}
+body{padding-top:124px}
+#testar,#planos,#faq,#como-funciona{scroll-margin-top:160px}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.vini-flutuante video{animation:none}}
+@media (prefers-reduced-motion:reduce){.vini-flutuante video,.vini-flutuante img{animation:none}}
 .quemfaz{max-width:640px;margin:0 auto;background:#f6faff;border:1px solid #dcebfd;border-radius:18px;padding:24px 20px;text-align:center}
 .quemfaz .avatar{width:76px;height:76px;border-radius:50%;background:var(--azul);color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .quemfaz h3{color:var(--azul2);font-size:1.2rem;margin-bottom:8px}
@@ -166,16 +170,14 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .faq details{background:#fff;border:1px solid #dbe7f7;border-radius:14px;padding:14px 16px;margin:10px 0;text-align:left}
 .faq summary{font-weight:800;color:#0a2a5e;cursor:pointer}
 .faq p{margin:10px 0 2px;color:#335}
-.vini-flutuante video{transition:width .25s,height .25s;pointer-events:none}.vini-flutuante span{pointer-events:none}
-.vini-flutuante.pequeno video{width:56px;height:56px}
-.vini-flutuante.medio video{width:84px;height:84px}
-.vini-flutuante.grande video{width:120px;height:120px}
-.vini-flutuante.pequeno span{display:none}
-.vini-flutuante{flex-direction:column;align-items:center;transition:transform .3s ease}
-.vini-flutuante.sobe{transform:translateX(-50%) translateY(-84px)}
-.vini-flutuante.sobe2{transform:translateX(-50%) translateY(-168px)}
-.vini-flutuante #viniStatus{max-width:80vw;overflow:hidden;text-overflow:ellipsis}
-.vini-flutuante.pequeno span{display:block;font-size:10px;padding:2px 8px}
+.vini-flutuante img{pointer-events:none}.vini-flutuante .vini-balao{pointer-events:none}
+.vini-flutuante.pequeno img{height:62px}
+.vini-flutuante.medio img{height:96px}
+.vini-flutuante.grande img{height:128px}
+@media(min-width:700px){.vini-flutuante.pequeno img{height:74px}.vini-flutuante.medio img{height:116px}.vini-flutuante.grande img{height:150px}}
+.vini-flutuante{flex-direction:row;align-items:flex-start;transition:transform .3s ease}
+.vini-flutuante #viniStatus{max-width:min(180px,52vw)}
+.vini-flutuante.pequeno .vini-balao{font-size:.74rem;padding:6px 9px;max-width:140px;margin-top:6px}
 .vini-flutuante .vini-dica{position:absolute;left:50%;right:auto;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(6px);background:#0a2a5e;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(10,60,140,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 .vini-flutuante .vini-dica.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes viniPulsa{0%,100%{scale:1}30%{scale:1.12}60%{scale:.96}}
@@ -183,8 +185,8 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 @media (prefers-reduced-motion:reduce){.vini-flutuante.pulsa{animation:none}}
 /* ===== Vini atração principal: mini-chat, selo largo, flutuante fica visível com o chat aberto ===== */
 .vini-flutuante.sumiu{display:none}
-.vini-flutuante.com-chat{left:50%!important;top:auto!important;right:auto!important;bottom:calc(min(72vh,540px) + 30px);z-index:90;transform:translateX(-50%)}
-.vini-flutuante #viniStatus.largo{max-width:80vw}
+.vini-flutuante.com-chat{z-index:90}
+.vini-flutuante #viniStatus.largo{max-width:min(230px,60vw)}
 .vchat{position:fixed;right:12px;bottom:12px;z-index:80;width:min(92vw,360px);height:min(72vh,540px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
 .vchat.aberto{display:flex}
 .vchat-topo{background:linear-gradient(180deg,#1a74e8,#084fae);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
@@ -553,8 +555,8 @@ document.querySelectorAll('.montar').forEach(function(b){
 </script>
 <script src="teste-vini.js?v=17" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
-<video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
-<span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra conversar 💬</span></a>
+<img id="viniFlutuanteImg" src="poses/vini-acenando.webp" alt="Vini, o funcionário virtual, de corpo inteiro, em pé no topo da página">
+<span class="vini-balao" id="viniStatus">Oi, eu sou o Vini! Me testa aí 👇</span></a>
 <div class="vchat" id="viniChat" role="dialog" aria-label="Conversar com o Vini">
  <div class="vchat-topo">
   <img src="poses/vini-acenando.webp" alt="">
@@ -583,7 +585,7 @@ document.querySelectorAll('.montar').forEach(function(b){
 <script>
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
- var video=document.getElementById('viniFlutuanteVideo'), status=document.getElementById('viniStatus'), dica=document.getElementById('viniDica');
+ var video=document.getElementById('viniFlutuanteImg'), status=document.getElementById('viniStatus'), dica=null;
  var pref=localStorage.getItem('viniTamanhoPref')||'medio'; // medio (padrao) | pequeno | grande
  var secao='normal', digitando=false, demoAte=0, ciclo=0;
  var fraseAte=0, fraseIdx=0, toqueTimer=null, chatAberto=false;
@@ -594,23 +596,20 @@ document.querySelectorAll('.montar').forEach(function(b){
  function aplicar(){
   var tam=autoPequeno()?'pequeno':pref;
   el.classList.remove('pequeno','medio','grande'); el.classList.add(tam);
-  if(el.style.left){ // mantem dentro da tela ao mudar de tamanho
-   var x=Math.min(Math.max(0,parseFloat(el.style.left)),innerWidth-el.offsetWidth);
-   var y=Math.min(Math.max(0,parseFloat(el.style.top)),innerHeight-el.offsetHeight);
-   el.style.left=x+'px'; el.style.top=y+'px';
-  }
+  // reserva no topo do conteudo exatamente a altura do Vini: ele nunca tampa titulo/texto/botao
+  document.body.style.paddingTop=(el.offsetHeight+12)+'px';
  }
- function pose(p){ if(video&&video.dataset.pose!==p){video.dataset.pose=p;video.src='poses/vini-'+p+'.mp4';video.poster='poses/vini-'+p+'.webp';video.play().catch(function(){});} }
+ function pose(p){ if(video&&video.dataset.pose!==p){video.dataset.pose=p;video.src='poses/vini-'+p+'.webp';} }
  function definirStatus(){
   if(chatAberto) return; // com o chat aberto, quem manda na pose/selo é a conversa
   if(Date.now()<demoAte) return; // expressao da demonstracao tem prioridade
   if(Date.now()<fraseAte) return; // frase de efeito do toque duplo tem prioridade
   status.classList.remove('largo');
-  if(digitando||secao==='testar'){ status.textContent='Vini · Testar agora'; pose('acenando'); }
+  if(digitando||secao==='testar'){ status.textContent='Oi, eu sou o Vini! Me testa aí 👇'; pose('acenando'); }
   else if(secao==='planos'){ status.textContent='Vendo os planos…'; pose('pensando'); }
   else if(secao==='faq'||secao==='fim'){ status.textContent='Seus clientes não dormem… eu também não 😴'; status.classList.add('largo'); pose('dormindo'); }
   else {
-   var opcoes=[['Vini · Testar agora','acenando'],['Atendendo cliente...','celular'],['Agendando horário...','calendario']];
+   var opcoes=[['Oi, eu sou o Vini! Me testa aí 👇','acenando'],['Atendendo cliente...','celular'],['Agendando horário...','calendario']];
    var o=opcoes[ciclo%opcoes.length]; status.textContent=o[0]; pose(o[1]);
   }
  }
@@ -635,9 +634,9 @@ document.querySelectorAll('.montar').forEach(function(b){
   if(atual==='normal' && (scrollY+innerHeight>=document.documentElement.scrollHeight-160)) atual='fim';
   if(atual!==secao){ secao=atual; aplicar(); definirStatus(); }
  }
- // nunca cobrir botao/preco visivel: sobe em degraus ate liberar
+ // o Vini agora mora no topo com espaco reservado no conteudo: nada pra desviar
  function evitarCobertura(){
-  if(arrastou) return;
+  return;
   el.classList.remove('sobe','sobe2');
   var itens=document.querySelectorAll('.btn,.preco,.teste-form button,#testeCta');
   function colide(){ var r=el.getBoundingClientRect(); for(var i=0;i<itens.length;i++){ var b=itens[i].getBoundingClientRect(); if(b.bottom>0&&b.top<innerHeight&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)return true; } return false; }
@@ -646,6 +645,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  var tick=false;
  function aoRolar(){ if(chatAberto||tick)return; tick=true; requestAnimationFrame(function(){ tick=false; detectarSecao(); evitarCobertura(); }); }
  addEventListener('scroll',aoRolar,{passive:true}); addEventListener('resize',aoRolar);
+ addEventListener('resize',function(){ if(!chatAberto)aplicar(); });
 
  var input=document.getElementById('testeInput');
  if(input){
@@ -779,10 +779,11 @@ document.querySelectorAll('.montar').forEach(function(b){
   var vv=window.visualViewport, H=window.innerHeight;
   var visH=vv?vv.height:H, visBottom=vv?(vv.offsetTop+vv.height):H;
   var kb=Math.max(0,H-visBottom); // altura ocupada pelo teclado
+  var topoH=el.offsetHeight+16; // Vini fixo no topo: a caixa do chat nunca sobe pra debaixo dele
   var altChat=kb>60?Math.max(230,visH-150):Math.min(Math.round(H*0.72),540);
+  altChat=Math.min(altChat,Math.max(200,visH-topoH-10));
   chat.style.height=altChat+'px';
-  chat.style.bottom=(kb+12)+'px'; // caixa logo acima do teclado
-  el.style.bottom=(kb+12+altChat+10)+'px'; // Vini centralizado logo acima da caixa, sempre visivel
+  chat.style.bottom=(kb+12)+'px'; // caixa logo acima do teclado; o Vini continua no topo, visivel e trabalhando
  }
  if(window.visualViewport){
   window.visualViewport.addEventListener('resize',ajustarComChat);
@@ -794,8 +795,9 @@ document.querySelectorAll('.montar').forEach(function(b){
 
  function abrirChat(){
   if(chatAberto)return; chatAberto=true;
-  // o Vini NÃO some: fica centralizado flutuando acima da caixa do chat, visível
+  // o Vini NÃO some: continua fixo no topo, de corpo todo, trabalhando visível durante a conversa
   el.classList.remove('sobe','sobe2','pequeno','grande'); el.classList.add('medio','com-chat');
+  document.body.style.paddingTop=(el.offsetHeight+12)+'px';
   pose('acenando'); status.classList.remove('largo'); status.textContent='Vini · conversando com você 💬';
   chat.classList.add('aberto');
   ajustarComChat();
