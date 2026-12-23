@@ -79,11 +79,42 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .check-domingo{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--azul2);margin:12px 0}
 .check-domingo input{width:22px;height:22px}
 .vend-form button{grid-column:1/-1;padding:12px;border-radius:14px;border:0;background:var(--azul);color:#fff;font-weight:800;cursor:pointer;font:inherit}
+
+/* ===== botões glossy 3D (mesmo padrão da home ?v=29) ===== */
+.g3d{border-radius:999px!important;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;text-shadow:0 1px 2px rgba(0,30,80,.35)}
+.g3d-p{background:linear-gradient(180deg,#4da3ff 0%,#1a74e8 45%,#0b5ed7 60%,#084fae 100%);color:#fff!important;border:1px solid #084fae!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,40,110,.35),0 6px 0 #063a7d,0 14px 26px rgba(11,94,215,.30)}
+.g3d-p:hover{filter:brightness(1.06)}
+.g3d-p:active{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,40,110,.3),0 1px 0 #063a7d,0 6px 14px rgba(11,94,215,.28)}
+.g3d-v{background:linear-gradient(180deg,#3ed68d 0%,#1cb96e 45%,#18b26b 60%,#0e8a50 100%);color:#fff!important;border:1px solid #0e8a50!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,80,45,.35),0 6px 0 #076038,0 14px 26px rgba(24,178,107,.30)}
+.g3d-v:hover{filter:brightness(1.05)}
+.g3d-v:active{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 1px 0 #076038,0 6px 14px rgba(24,178,107,.28)}
+.g3d-c{background:linear-gradient(180deg,#ffffff 0%,#eaf3ff 100%);color:var(--azul)!important;border:2px solid var(--azul)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 10px 20px rgba(11,94,215,.16);text-shadow:none}
+.g3d-c:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 1px 0 #b9d4f5,0 5px 12px rgba(11,94,215,.14)}
+
+/* ===== quadro de pedidos (modelo das grandes plataformas de delivery) ===== */
+.ped-festa{display:none;background:linear-gradient(180deg,#3ed68d,#18b26b);color:#fff;font-weight:900;text-align:center;border-radius:16px;padding:12px;margin:0 2px 10px;box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 8px 20px rgba(24,178,107,.35);font-size:1rem}
+.ped-board{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch}
+.ped-col{flex:0 0 238px;scroll-snap-align:start;background:#f2f7ff;border:2px solid #dcebfb;border-radius:18px;padding:10px}
+.ped-col h3{font-size:.95rem;color:var(--azul2);display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.ped-col h3 .qtd{background:var(--azul);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:900;box-shadow:0 3px 8px rgba(11,94,215,.3)}
+.ped-card{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 6px 16px rgba(10,60,140,.10);border:2px solid #e6eef8}
+.ped-card:last-child{margin-bottom:2px}
+.ped-card.chegou{animation:pedChega .7s ease;border-color:var(--verde)}
+@keyframes pedChega{0%{transform:scale(.9);background:#e7f9ee}100%{transform:scale(1);background:#fff}}
+.ped-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ped-num{font-weight:900;color:var(--azul2);font-size:1rem}
+.ped-tempo{font-size:.72rem;font-weight:800;color:#8a6400;background:#fff3cd;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ped-cli{font-weight:800;margin-top:5px;color:var(--texto)}
+.ped-itens{color:var(--suave);font-size:.88rem;line-height:1.45;margin:4px 0 6px}
+.ped-val{font-weight:900;color:var(--azul2);font-size:1.08rem}
+.ped-btn{width:100%;margin-top:10px;padding:13px 10px;font-size:.95rem}
+.ped-ok{text-align:center;font-weight:900;color:#0b7a45;background:#d8f5e6;border-radius:999px;padding:9px;margin-top:10px;font-size:.9rem}
+.ped-vazio{color:var(--suave);font-size:.85rem;font-weight:600;text-align:center;padding:12px 4px}
 </style></head><body><maín class="wrap">
-<div class="barra-topo"><a href="../">🏠 Página principal</a></div>
+<div class="barra-topo"><a class="g3d g3d-p" href="../">🏠 Página principal</a></div>
 <div class="demo-grande">🧪 MODO DEMONSTRAÇÃO — vendas, estoque e conversas aqui são de exemplo. Na sua loja, são os seus dados de verdade.</div>
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
-<div class="acoes"><button id="btnPausar">⏸ Pausar o Vini</button><button id="btnAssumir" class="primario">🙋 Assumir conversas</button></div>
+<div class="acoes"><button id="btnPausar" class="g3d g3d-c">⏸ Pausar o Vini</button><button id="btnAssumir" class="g3d g3d-p">🙋 Assumir conversas</button></div>
 <a href="../acesso/" style="display:block;text-align:center;padding:11px;border-radius:14px;border:2px dashed var(--azul);color:var(--azul);font-weight:800;text-decoration:none;margin:0 0 14px">👥 Acessos por perfil — trocar de visão (vendedor · lojista/dono · admin)</a>
 <div class="aviso" id="aviso"></div>
 <section class="palco">
@@ -100,6 +131,14 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 <h2>O que o Vini fez</h2>
 <div id="atividades"></div>
 
+<h2>📦 Pedidos</h2>
+<section class="card" style="padding:14px 10px">
+<p class="nota" style="padding:0 6px">Pedido que o Vini fecha no WhatsApp cai aqui na hora. Quem separa acompanha pelo status: <b>🆕 Novo → 📦 Separando → ✅ Concluído</b>. Toca no botão do pedido pra avançar.</p>
+<div class="ped-festa" id="pedFesta"></div>
+<div class="ped-board" id="pedBoard"></div>
+<p class="nota" style="padding:0 6px">Demonstração com pedidos de exemplo. Na loja real, cada venda fechada pelo Vini vira um card aqui, com cliente, itens e valor.</p>
+</section>
+
 <h2>📦 Estoque da loja</h2>
 <section class="card">
 <p class="nota">Exemplo de farmácia em <b>modo demonstração</b>. Na loja real, o Vini conecta via <b>XML do sistema da loja</b> e lê produto, preço e estoque sozinho — acabou, ele para de oferecer.</p>
@@ -110,7 +149,7 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 <section class="card">
 <p class="nota">O que zerou ou está acabando. <span class="urgente">Pedir hoje</span> = estoque baixo com giro alto.</p>
 <div id="faltaLista"></div>
-<div class="botoes"><button id="btnCopiarFalta">📋 Copiar lista</button><a id="btnWhatsFalta" class="primario" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
+<div class="botoes"><button id="btnCopiarFalta" class="g3d g3d-c">📋 Copiar lista</button><a id="btnWhatsFalta" class="g3d g3d-v" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
 <p class="nota" id="copiadoAviso" style="display:none;color:#0b7a45;font-weight:800">Lista copiada ✅</p>
 </section>
 
@@ -145,13 +184,13 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 <input id="vendNome" placeholder="Nome" required>
 <input id="vendMeta" type="number" inputmode="decimal" min="0" placeholder="Meta R$" required>
 <input id="vendVendeu" type="number" inputmode="decimal" min="0" placeholder="Vendeu R$" required>
-<button type="submit">+ Adicionar vendedor</button>
+<button type="submit" class="g3d g3d-p">+ Adicionar vendedor</button>
 </form>
 </section>
 <p style="color:var(--suave);font-size:.85rem;margin-top:16px;text-align:center">Demonstração com clientes simulados. Quando o WhatsApp real conectar, esta mesma tela mostra o trabalho de verdade.</p>
 </maín>
 <p style="text-align:center;font-size:.78rem;margin:10px 0 70px"><a href="https://wa.me/5511992623051?text=%F0%9F%92%BB%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Vi%20o%20selo%20%27Feito%20com%20CriaF%C3%A1cil.ai%27%20e%20quero%20saber%20como%20ter%20um%20site%20assim%20pra%20minha%20loja." target="_blank" rel="noopener" style="color:var(--suave)">Feito com CriaFácil.ai</a></p>
-<button class="pill-nova" id="pillNova">Nova atividade do Vini ↑</button>
+<button class="pill-nova g3d g3d-p" id="pillNova">Nova atividade do Vini ↑</button>
 <div class="modal" id="modal"><div class="folha"><button class="fechar" id="fechar">✕</button><h3 id="convTitulo"></h3><div id="convMsgs"></div></div></div>
 <script>
 /*
@@ -231,6 +270,77 @@ function abrirConversa(c){
 document.getElementById('fechar').addEventListener('click', function(){ document.getElementById('modal').classList.remove('aberto'); });
 document.getElementById('modal').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('aberto'); });
 
+/* ===== QUADRO DE PEDIDOS =====
+   Modelo das grandes plataformas de delivery: o pedido fechado vira um
+   card e anda pelas colunas Novo -> Separando -> Concluído com um toque.
+   Hoje os pedidos vêm da simulação; na loja real, o webhook do WhatsApp
+   chama novoPedido() com os dados da venda fechada pelo Vini. */
+var PED_SEQ = 1042;
+var PEDIDOS = [
+ {id:1038, cliente:'Marina', itens:'Protetor solar FPS 60 ×1', valor:59.90, status:'concluido', desde:Date.now()-52*60000},
+ {id:1040, cliente:'Paulo', itens:'Dipirona 500mg c/20 ×2 · Álcool 70% 500ml ×1', valor:34.70, status:'separando', desde:Date.now()-14*60000},
+ {id:1041, cliente:'Cida', itens:'Vitamina C efervescente ×1 · Curativo adesivo c/35 ×1', valor:39.80, status:'novo', desde:Date.now()-4*60000}
+];
+var PED_COLS = [
+ {st:'novo', titulo:'🆕 Novo', btn:'📦 Começar separação', cls:'g3d-p'},
+ {st:'separando', titulo:'📦 Separando', btn:'✅ Marcar concluído', cls:'g3d-v'},
+ {st:'concluido', titulo:'✅ Concluído', btn:null, cls:''}
+];
+function pedHora(ts){ var d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function pedTempoTxt(ts){
+  var m=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  if (m<1) return 'agora mesmo';
+  if (m<60) return 'há '+m+' min';
+  return 'há '+Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+}
+function renderPedidos(destaqueId){
+  var board=document.getElementById('pedBoard'); if(!board) return;
+  board.innerHTML = PED_COLS.map(function(col){
+    var itens = PEDIDOS.filter(function(p){ return p.status===col.st; });
+    var cards = itens.length ? itens.map(function(p){
+      var acao = col.btn
+        ? '<button type="button" class="ped-btn g3d '+col.cls+'" data-ped="'+p.id+'">'+col.btn+'</button>'
+        : '<div class="ped-ok">✅ Concluído</div>';
+      return '<div class="ped-card'+(p.id===destaqueId?' chegou':'')+'">'+
+        '<div class="ped-top"><span class="ped-num">#'+p.id+'</span>'+
+        '<span class="ped-tempo" data-desde="'+p.desde+'">⏱ '+pedTempoTxt(p.desde)+'</span></div>'+
+        '<div class="ped-cli">'+p.cliente+' · '+pedHora(p.desde)+'</div>'+
+        '<div class="ped-itens">'+p.itens+'</div>'+
+        '<div class="ped-val">'+reais(p.valor)+'</div>'+acao+'</div>';
+    }).join('') : '<div class="ped-vazio">Nenhum pedido aqui</div>';
+    return '<div class="ped-col"><h3>'+col.titulo+'<span class="qtd">'+itens.length+'</span></h3>'+cards+'</div>';
+  }).join('');
+}
+document.getElementById('pedBoard').addEventListener('click', function(e){
+  var b = e.target.closest('[data-ped]'); if(!b) return;
+  var p = PEDIDOS.filter(function(x){ return x.id===Number(b.getAttribute('data-ped')); })[0];
+  if(!p) return;
+  if (p.status==='novo') p.status='separando';
+  else if (p.status==='separando') p.status='concluido';
+  renderPedidos();
+});
+setInterval(function(){
+  document.querySelectorAll('.ped-tempo').forEach(function(el){
+    el.textContent = '⏱ ' + pedTempoTxt(Number(el.getAttribute('data-desde')));
+  });
+}, 30000);
+var pedFestaTimer = null;
+function novoPedido(c){
+  var p = { id: PED_SEQ++, cliente: c.conversa.cliente,
+    itens: 'Pedido fechado pelo Vini no WhatsApp', valor: c.valor || 0,
+    status: 'novo', desde: Date.now() };
+  PEDIDOS.unshift(p);
+  renderPedidos(p.id);
+  var f = document.getElementById('pedFesta');
+  if (f) {
+    f.textContent = '🎉 Pedido fechado! #'+p.id+' — '+p.cliente+' · '+reais(p.valor);
+    f.style.display = 'block';
+    clearTimeout(pedFestaTimer);
+    pedFestaTimer = setTimeout(function(){ f.style.display='none'; }, 7000);
+  }
+}
+renderPedidos();
+
 /* ===== FONTE DE EVENTOS: SIMULAÇÃO (trocar pelo WhatsApp real depois) ===== */
 var numeros = { atendidos: 12, agendados: 3, vendas: 4, valor: 540 };
 function agora(){ var d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
@@ -299,7 +409,7 @@ function passo(){
   ViniPaínel.emit('status', {pose:c.pose, status:c.status, fala:c.fala});
   numeros.atendidos++;
   if (c.tipo === 'agendado') numeros.agendados++;
-  if (c.tipo === 'venda') { numeros.vendas++; numeros.valor += c.valor; }
+  if (c.tipo === 'venda') { numeros.vendas++; numeros.valor += c.valor; novoPedido(c); }
   ViniPaínel.emit('numeros', numeros);
   ViniPaínel.emit('atividade', {hora: agora(), texto: c.texto, conversa: c.conversa});
   /* comemora/agenda rapidinho e volta a trabalhar no computador */
