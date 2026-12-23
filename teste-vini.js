@@ -439,22 +439,39 @@
     return null;
   }
   var ultimoTema = null;
+  // encerra o estado "Vini trabalhando": com celebTxt, o personagem comemora visível no chat antes de sair
+  function encerrarEstado(wrap, celebTxt){
+    if (wrap && wrap.classList && wrap.classList.contains('estado-vini') && celebTxt) {
+      var im = wrap.querySelector('img'), bb = wrap.querySelector('.digitando');
+      if (im) im.src = 'poses/vini-comemorando.webp';
+      if (bb) bb.innerHTML = '<span class="dig-txt">' + celebTxt + '</span>';
+      wrap.classList.add('celebra');
+      chatEl.scrollTop = chatEl.scrollHeight;
+      setTimeout(function(){ wrap.remove(); }, 1300);
+    } else if (wrap) { wrap.remove(); }
+  }
   function responder(pergunta){
     bolha(pergunta, 'cliente');
     var p = norm(pergunta);
     // pergunta de consulta (preço/estoque/horário...) = "pesquisando"; conversa comum = "digitando"
     var consulta = /preco|valor|quanto|tem |estoque|vende|cardapio|horario|funciona|entrega|onde|endereco|pagamento|pix|tamanho|sabor|promocao|desconto|agenda|reserva/.test(p);
-    var dig = bolha('', 'vini digitando');
-    dig.innerHTML = '<i></i><i></i><i></i><span class="dig-txt">' + (consulta ? 'Vini está pesquisando… 🔎' : 'Vini está digitando…') + '</span>';
+    var digBolha = bolha('', 'vini digitando');
+    digBolha.innerHTML = '<i></i><i></i><i></i><span class="dig-txt">' + (consulta ? 'Vini está pesquisando… 🔎' : 'Vini está digitando…') + '</span>';
+    // Vini VISÍVEL trabalhando dentro do chat: personagem ao lado da bolha de estado
+    var dig = document.createElement('div');
+    dig.className = 'estado-vini';
+    var av = document.createElement('img');
+    av.alt = 'Vini'; av.src = consulta ? 'poses/vini-pensando.webp' : 'poses/vini-falando.webp';
+    dig.appendChild(av); dig.appendChild(digBolha); chatEl.appendChild(dig);
     chatEl.scrollTop = chatEl.scrollHeight;
     var t0 = Date.now(); // tempo mínimo visível do indicador: ~900ms
     if (window.viniEstado) window.viniEstado('pensando', consulta ? 'Vini · Pesquisando...' : 'Vini · Digitando...');
     if (VINI_API_URL) {
       var n = NICHOS[atual];
       fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
+        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).filter(function(m){return !m.classList.contains('digitando');}).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { dig.remove(); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
+      .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { encerrarEstado(dig, /pedido|pedir|comprar|agendar|marcar|reservar/.test(p) ? 'Venda fechada! 🎉' : null); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
       .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ responderBanco(pergunta,p,dig); }, espera); });
       return;
     }
@@ -471,7 +488,7 @@
     // contexto: pergunta curta de continuação ("e pra entregar?", "e o preço?")
     var curta = p.split(/\s+/).length <= 5;
     setTimeout(function(){
-      dig.remove();
+      encerrarEstado(dig, /pedido|pedir|comprar|agendar|marcar|reservar/.test(p) ? 'Venda fechada! 🎉' : null);
       if (window.viniEstado) {
         if (/pedido|pedir|comprar|agendar|marcar|reservar/.test(p)) window.viniEstado('comemorando','Venda fechada! ✓');
         else if (/entrega|entregam|delivery/.test(p)) window.viniEstado('celular','Atendendo cliente...');

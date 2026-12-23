@@ -181,8 +181,9 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 @keyframes viniPulsa{0%,100%{scale:1}30%{scale:1.12}60%{scale:.96}}
 .vini-flutuante.pulsa{animation:viniPulsa .9s ease-in-out 2}
 @media (prefers-reduced-motion:reduce){.vini-flutuante.pulsa{animation:none}}
-/* ===== Vini atração principal: mini-chat, selo largo, some com chat aberto ===== */
+/* ===== Vini atração principal: mini-chat, selo largo, flutuante fica visível com o chat aberto ===== */
 .vini-flutuante.sumiu{display:none}
+.vini-flutuante.com-chat{left:auto!important;top:auto!important;right:12px;bottom:calc(min(72vh,540px) + 18px);z-index:85;transform:none}
 .vini-flutuante #viniStatus.largo{max-width:80vw}
 .vchat{position:fixed;right:12px;bottom:12px;z-index:80;width:min(92vw,360px);height:min(72vh,540px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
 .vchat.aberto{display:flex}
@@ -196,6 +197,16 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .vchat-msgs .msg{opacity:1;transform:none;box-shadow:0 2px 8px rgba(10,60,140,.08);white-space:pre-wrap}
 .vchat-msgs .digitando{display:block;width:auto}
 .vchat-msgs .dig-txt{font-size:.82rem;font-weight:600;color:#527a46;margin-left:6px;vertical-align:middle}
+/* ===== Vini presente dentro do chat: personagem visível trabalhando ao lado do estado ===== */
+.vchat-msgs .estado{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
+.vchat-msgs .estado img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(10,60,140,.28);flex:none;animation:flutua 2.4s ease-in-out infinite}
+.vchat-msgs .estado .msg{margin-bottom:0}
+.vchat-msgs .estado.celebra img{animation:viniPulsa .9s ease-in-out 2}
+.teste-chat .estado-vini{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
+.teste-chat .estado-vini img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(10,60,140,.28);flex:none;animation:flutua 2.4s ease-in-out infinite}
+.teste-chat .estado-vini .msg{margin-bottom:0}
+.teste-chat .estado-vini.celebra img{animation:viniPulsa .9s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.vchat-msgs .estado img,.teste-chat .estado-vini img{animation:none}}
 .vchat-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fff;border-top:1px solid #e3edf9}
 .vchat-chips button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:700;font-size:.8rem;padding:7px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
 .vchat-chips button:active{background:#eaf3ff}
@@ -536,7 +547,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=16" defer></script>
+<script src="teste-vini.js?v=17" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
 <video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
 <span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra conversar 💬</span></a>
@@ -581,6 +592,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  }
  function pose(p){ if(video&&video.dataset.pose!==p){video.dataset.pose=p;video.src='poses/vini-'+p+'.mp4';video.poster='poses/vini-'+p+'.webp';video.play().catch(function(){});} }
  function definirStatus(){
+  if(chatAberto) return; // com o chat aberto, quem manda na pose/selo é a conversa
   if(Date.now()<demoAte) return; // expressao da demonstracao tem prioridade
   if(Date.now()<fraseAte) return; // frase de efeito do toque duplo tem prioridade
   status.classList.remove('largo');
@@ -600,6 +612,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   status.textContent=FRASES_EFEITO[fraseIdx%FRASES_EFEITO.length]; fraseIdx++;
   el.classList.add('pulsa'); setTimeout(function(){ el.classList.remove('pulsa'); },1900);
   setTimeout(definirStatus,3050);
+  setTimeout(function(){ if(chatAberto){ pose('acenando'); status.textContent='Vini · conversando com você 💬'; } },3050);
  }
  // expressoes vindas da demonstracao (teste-vini.js)
  window.viniEstado=function(p,s){ demoAte=Date.now()+4500; pose(p); if(s)status.textContent=s; };
@@ -708,30 +721,60 @@ document.querySelectorAll('.montar').forEach(function(b){
   for(var i=0;i<BANCO_SITE.length;i++){ if(BANCO_SITE[i][0].test(p)) return BANCO_SITE[i][1]; }
   return 'Essa eu prefiro que o Luis te responda pessoalmente, pra não te passar nada errado 😊 Toca em "Falar com o Luis" aqui embaixo — ou pergunta de planos, instalação e como funciona, que essas eu domino.';
  }
+ var topoImg=chat.querySelector('.vchat-topo img');
  function responderChat(pergunta){
   chatBolha(pergunta,'cliente');
   var p=normSite(pergunta);
   var consulta=/preco|quanto|funciona|instala|prazo|plano|numero|estoque|painel|pagamento|piloto/.test(p);
+  // Vini VISÍVEL trabalhando dentro do chat: personagem ao lado da bolha de estado
+  var est=document.createElement('div'); est.className='estado';
+  var av=document.createElement('img'); av.alt='Vini'; av.src=consulta?'poses/vini-pensando.webp':'poses/vini-falando.webp';
   var dig=chatBolha('','vini digitando');
   dig.innerHTML='<i></i><i></i><i></i><span class="dig-txt">'+(consulta?'Vini está pesquisando… 🔎':'Vini está digitando…')+'</span>';
+  est.appendChild(av); est.appendChild(dig); chatMsgs.appendChild(est);
   chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  if(topoImg)topoImg.src=consulta?'poses/vini-pensando.webp':'poses/vini-falando.webp';
+  // e o Vini FLUTUANTE (fora da caixa, acima do chat) trabalha junto: pose + selo de estado
+  pose(consulta?'pensando':'notebook');
+  status.classList.remove('largo'); status.textContent=consulta?'Vini está pesquisando… 🔎':'Vini está digitando…';
   var t0=Date.now();
-  var hist=Array.prototype.slice.call(chatMsgs.querySelectorAll('.msg')).slice(-9,-1).map(function(m){return {role:m.classList.contains('cliente')?'user':'assistant',content:m.textContent};});
+  var hist=Array.prototype.slice.call(chatMsgs.querySelectorAll('.msg')).filter(function(m){return !m.classList.contains('digitando');}).slice(-9,-1).map(function(m){return {role:m.classList.contains('cliente')?'user':'assistant',content:m.textContent};});
+  function fimChat(texto){
+   var fecha=/quero|contratar|instalar|comecar|fechar|teste|testar/.test(p)||/Falar com o Luis/.test(texto);
+   chatBolha(texto,'vini');
+   if(fecha){ // fechou um CTA: o Vini comemora visível no chat E no flutuante
+    av.src='poses/vini-comemorando.webp'; est.classList.add('celebra');
+    dig.innerHTML='<span class="dig-txt">Anotado! 🎉</span>';
+    if(topoImg)topoImg.src='poses/vini-comemorando.webp';
+    pose('comemorando'); status.textContent='Anotado! 🎉'; el.classList.add('pulsa');
+    chatMsgs.scrollTop=chatMsgs.scrollHeight;
+    setTimeout(function(){ est.remove(); el.classList.remove('pulsa'); if(topoImg)topoImg.src='poses/vini-acenando.webp'; if(chatAberto){ pose('acenando'); status.textContent='Vini · conversando com você 💬'; } },1400);
+   } else {
+    est.remove(); if(topoImg)topoImg.src='poses/vini-acenando.webp';
+    if(chatAberto){ pose('acenando'); status.textContent='Vini · conversando com você 💬'; }
+   }
+  }
   fetch('https://meu-funcionario-virtual-api-vini.vercel.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({pergunta:pergunta,nicho:'atendimento virtual com IA no WhatsApp para lojas',loja:'Meu Funcionário Virtual',modoSite:true,historico:hist,base:BASE_SITE})})
   .then(function(r){return r.json();})
-  .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ dig.remove(); if(d&&d.resposta)chatBolha(d.resposta,'vini'); else chatBolha(bancoSite(p),'vini'); },espera); })
-  .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ dig.remove(); chatBolha(bancoSite(p),'vini'); },espera); });
+  .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(d&&d.resposta?d.resposta:bancoSite(p)); },espera); })
+  .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(bancoSite(p)); },espera); });
  }
+ var posSalva=null;
  function abrirChat(){
   if(chatAberto)return; chatAberto=true;
-  el.classList.add('sumiu'); el.classList.remove('sobe','sobe2');
+  // o Vini NÃO some: ele sai do caminho salvo e flutua acima da caixa do chat, visível
+  posSalva={left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom};
+  el.style.left=''; el.style.top=''; el.style.right=''; el.style.bottom='';
+  el.classList.remove('sobe','sobe2','pequeno','grande'); el.classList.add('medio','com-chat');
+  pose('acenando'); status.classList.remove('largo'); status.textContent='Vini · conversando com você 💬';
   chat.classList.add('aberto');
   if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou toca num atalho aqui embaixo 👇','vini'); }
  }
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
-  chat.classList.remove('aberto'); el.classList.remove('sumiu');
+  chat.classList.remove('aberto'); el.classList.remove('com-chat');
+  if(posSalva){ el.style.left=posSalva.left; el.style.top=posSalva.top; el.style.right=posSalva.right; el.style.bottom=posSalva.bottom; posSalva=null; }
   aplicar(); definirStatus(); evitarCobertura();
  }
  document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
