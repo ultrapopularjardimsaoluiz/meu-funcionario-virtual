@@ -414,12 +414,57 @@
   var VINI_API_URL = 'https://meu-funcionario-virtual-api-vini.vercel.app'; // preencher com URL da Vercel quando ligar a IA
   var atual = 'pet';
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  // Leitura em voz alta (acessibilidade — pedido do Luis 23/12 14:37): mesmo
+  // botao e mesma preferencia salva do mini-chat da home (chave
+  // 'viniAudioRespostas'). Voz do navegador (speechSynthesis, pt-BR, gratis).
+  // Desligado por padrao; sem suporte, o botao some; tocar enquanto fala para.
+  var audioBtn = document.getElementById('testeAudio');
+  var audioSuporte = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var audioLigado = audioSuporte && localStorage.getItem('viniAudioRespostas') === '1';
+  function limparPraFalar(t){
+    return String(t || '')
+      .replace(/https?:\/\/\S+/g, 'link')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2190}-\u{21FF}]/gu, '')
+      .replace(/[*_#`~>|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function falarResposta(texto){
+    if (!audioLigado || !audioSuporte) return;
+    var limpo = limparPraFalar(texto);
+    if (!limpo) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(limpo);
+      u.lang = 'pt-BR';
+      var vs = window.speechSynthesis.getVoices();
+      for (var i = 0; i < vs.length; i++) { if (/^pt[-_]/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function pintarAudioBtn(){
+    if (!audioBtn) return;
+    audioBtn.textContent = audioLigado ? '🔊' : '🔇';
+    audioBtn.classList.toggle('ligado', audioLigado);
+    audioBtn.setAttribute('aria-pressed', audioLigado ? 'true' : 'false');
+  }
+  if (audioBtn) {
+    if (!audioSuporte) { audioBtn.style.display = 'none'; }
+    else {
+      pintarAudioBtn();
+      audioBtn.addEventListener('click', function(){
+        if (audioLigado) { audioLigado = false; localStorage.setItem('viniAudioRespostas', '0'); try { window.speechSynthesis.cancel(); } catch (e) {} pintarAudioBtn(); }
+        else { audioLigado = true; localStorage.setItem('viniAudioRespostas', '1'); pintarAudioBtn(); falarResposta('Leitura em voz alta ativada.'); }
+      });
+    }
+  }
   function bolha(texto, quem){
     var d = document.createElement('div');
     d.className = 'msg ' + quem;
     d.textContent = texto;
     chatEl.appendChild(d);
     chatEl.scrollTop = chatEl.scrollHeight;
+    if (quem === 'vini' && texto) falarResposta(texto); // audio ligado: le a resposta do Vini (a bolha "digitando" tem quem='vini digitando', nao entra)
     return d;
   }
 

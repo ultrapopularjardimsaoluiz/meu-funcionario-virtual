@@ -196,6 +196,11 @@ body{padding-top:124px}
 .vchat-topo .t b{display:block;font-size:.98rem;line-height:1.15}
 .vchat-topo .t span{font-size:.76rem;opacity:.92}
 .vchat-fechar{background:rgba(255,255,255,.18);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;flex:none;font-family:inherit}
+.vchat-audio{background:rgba(255,255,255,.18);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;flex:none;font-family:inherit;opacity:.7}
+.vchat-audio.ligado{opacity:1;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.chat{position:relative}
+.teste-audio{position:absolute;top:10px;right:12px;background:#fff;color:var(--azul2);border:1.5px solid #cfe4ff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;font-family:inherit;opacity:.75;z-index:2}
+.teste-audio.ligado{opacity:1;border-color:var(--azul);box-shadow:0 0 0 2px rgba(11,94,215,.25)}
 .vchat-msgs{flex:1;min-height:0;overflow-y:auto;padding:16px 12px 20px;background:#eef4fb;overscroll-behavior:contain}
 .vchat-msgs .msg{opacity:1;transform:none;box-shadow:0 2px 8px rgba(10,60,140,.08);white-space:pre-wrap}
 .vchat-msgs .digitando{display:block;width:auto}
@@ -229,6 +234,7 @@ body{padding-top:124px}
 .vchat.teclado .vchat-topo .t b{font-size:.92rem}
 .vchat.teclado .vchat-topo .t span{display:none}
 .vchat.teclado .vchat-fechar{width:28px;height:28px;font-size:14px}
+.vchat.teclado .vchat-audio{width:28px;height:28px;font-size:13px}
 .vchat.teclado .vchat-perguntas{display:none}
 .vchat.teclado .vchat-msgs{padding:10px 10px 12px}
 .vchat.teclado .vchat-form{padding:8px 10px}
@@ -316,6 +322,7 @@ body{padding-top:124px}
   </div>
   <div class="chat">
    <div class="rot" id="testeLoja">Demonstração</div>
+   <button type="button" class="teste-audio" id="testeAudio" aria-label="Ouvir as respostas do Vini em voz alta" aria-pressed="false" title="Ouvir as respostas do Vini em voz alta">🔇</button>
    <div class="teste-chat" id="testeChat" aria-live="polite"></div>
   </div>
   <div class="perguntas-seletor">
@@ -563,7 +570,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=17" defer></script>
+<script src="teste-vini.js?v=18" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
 <img id="viniFlutuanteImg" src="poses/vini-acenando.webp" alt="Vini, o funcionário virtual, de corpo inteiro, em pé no topo da página">
 <span class="vini-balao" id="viniStatus">Oi, eu sou o Vini! Me testa aí 👇</span></a>
@@ -571,6 +578,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  <div class="vchat-topo">
   <img src="poses/vini-acenando.webp" alt="">
   <div class="t"><b>Vini</b><span>Atendente do Meu Funcionário Virtual · responde na hora</span></div>
+  <button type="button" class="vchat-audio" id="viniChatAudio" aria-label="Ouvir as respostas do Vini em voz alta" aria-pressed="false" title="Ouvir as respostas do Vini em voz alta">🔇</button>
   <button class="vchat-fechar" id="viniChatFechar" aria-label="Fechar conversa">✕</button>
  </div>
  <div class="vchat-msgs" id="viniChatMsgs"></div>
@@ -697,7 +705,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  /* ===== Mini-chat do Vini (atendimento do site MFV) ===== */
  var chat=document.getElementById('viniChat'), chatMsgs=document.getElementById('viniChatMsgs'),
      chatForm=document.getElementById('viniChatForm'), chatInput=document.getElementById('viniChatInput'),
-     chatMic=document.getElementById('viniChatMic'), chatSaudou=false;
+     chatMic=document.getElementById('viniChatMic'), chatAudioBtn=document.getElementById('viniChatAudio'), chatSaudou=false;
  var WA_LUIS='https://wa.me/5511992623051?text='+encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Conversei com o Vini aqui no site e quero saber mais sobre ter ele na minha loja.');
  var BASE_SITE=[
   'PRODUTO: o Vini é um atendente virtual com inteligência artificial que atende os clientes da loja no WhatsApp oficial (Meta), 24 horas por dia. Ele responde só com os dados cadastrados da loja (serviços, preços, horários), tira dúvidas, agenda, fecha pedidos e chama o dono quando não sabe responder — nunca inventa preço nem promessa.',
@@ -710,6 +718,53 @@ document.querySelectorAll('.montar').forEach(function(b){
   'GARANTIA: se a Meta não aprovar a conexão, o valor da instalação (R$ 297) é devolvido 100%. Os dados da loja são da loja.',
   'PAINEL: o lojista acompanha pelo celular os pedidos (Novo, Separando, Concluído), as vendas do dia, a meta do mês, o estoque e o que está faltando pra pedir.'
  ].join('\n');
+ // Leitura em voz alta (acessibilidade — pedido do Luis 23/12 14:37): pra quem
+ // tem dificuldade de LER, o Vini LE as respostas dele usando a voz do proprio
+ // navegador (speechSynthesis, pt-BR, gratis — mesmo recurso da SINA).
+ // Desligado por padrao; o estado fica salvo no navegador. Sem suporte, o
+ // botao some. Tocar no botao enquanto fala para a leitura na hora.
+ var audioSuporte=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+ var audioLigado=audioSuporte&&localStorage.getItem('viniAudioRespostas')==='1';
+ function limparPraFalar(t){
+  return String(t||'')
+   .replace(/https?:\/\/\S+/g,'link')
+   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2190}-\u{21FF}]/gu,'')
+   .replace(/[*_#`~>|]/g,'')
+   .replace(/\s+/g,' ')
+   .trim();
+ }
+ function vozPtBr(){
+  try{ var vs=window.speechSynthesis.getVoices(); for(var i=0;i<vs.length;i++){ if(/^pt[-_]/i.test(vs[i].lang)) return vs[i]; } }catch(e){}
+  return null;
+ }
+ function falarResposta(texto){
+  if(!audioLigado||!audioSuporte) return;
+  var limpo=limparPraFalar(texto);
+  if(!limpo) return;
+  try{
+   window.speechSynthesis.cancel();
+   var u=new SpeechSynthesisUtterance(limpo);
+   u.lang='pt-BR'; var v=vozPtBr(); if(v)u.voice=v;
+   window.speechSynthesis.speak(u);
+  }catch(e){}
+ }
+ function pararFala(){ if(audioSuporte){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+ function pintarAudioBtn(){
+  if(!chatAudioBtn) return;
+  chatAudioBtn.textContent=audioLigado?'🔊':'🔇';
+  chatAudioBtn.classList.toggle('ligado',audioLigado);
+  chatAudioBtn.setAttribute('aria-pressed',audioLigado?'true':'false');
+ }
+ if(chatAudioBtn){
+  if(!audioSuporte){ chatAudioBtn.style.display='none'; }
+  else{
+   pintarAudioBtn();
+   chatAudioBtn.addEventListener('click',function(){
+    if(audioLigado){ audioLigado=false; localStorage.setItem('viniAudioRespostas','0'); pararFala(); pintarAudioBtn(); }
+    else{ audioLigado=true; localStorage.setItem('viniAudioRespostas','1'); pintarAudioBtn(); falarResposta('Leitura em voz alta ativada.'); }
+   });
+  }
+ }
  function rolarFimChat(){
   // ultima mensagem SEMPRE inteira na tela: rola pro fim agora, no proximo frame
   // (depois que bolhas/imagens assentam) e num reforco curto
@@ -719,7 +774,9 @@ document.querySelectorAll('.montar').forEach(function(b){
  }
  function chatBolha(texto,quem){
   var d=document.createElement('div'); d.className='msg '+quem; d.textContent=texto;
-  chatMsgs.appendChild(d); rolarFimChat(); return d;
+  chatMsgs.appendChild(d); rolarFimChat();
+  if(quem==='vini'&&texto) falarResposta(texto); // audio ligado: le a resposta do Vini (a bolha "digitando" tem quem='vini digitando', nao entra)
+  return d;
  }
  function normSite(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
  var BANCO_SITE=[
@@ -859,6 +916,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  }
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
+  pararFala();
   fecharChatPerguntas();
   chat.classList.remove('aberto','teclado'); el.classList.remove('com-chat');
   el.style.bottom=''; el.style.top=''; chat.style.bottom=''; chat.style.height=''; chat.style.top='';
