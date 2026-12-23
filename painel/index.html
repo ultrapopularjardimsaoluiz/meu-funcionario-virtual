@@ -110,6 +110,22 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .ped-btn{width:100%;margin-top:10px;padding:13px 10px;font-size:.95rem}
 .ped-ok{text-align:center;font-weight:900;color:#0b7a45;background:#d8f5e6;border-radius:999px;padding:9px;margin-top:10px;font-size:.9rem}
 .ped-vazio{color:var(--suave);font-size:.85rem;font-weight:600;text-align:center;padding:12px 4px}
+
+/* ===== Vini flutuante do painel (trabalhando, com aumentar/diminuir) ===== */
+.vini-flut{position:fixed;right:14px;bottom:16px;z-index:45;display:flex;flex-direction:column;align-items:center;gap:5px;transition:bottom .3s ease}
+.vini-flut.acima{bottom:88px}
+.vini-flut .vf-bolha{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.vini-flut video{border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 10px 26px rgba(10,60,140,.35);display:block;background:#eaf3ff;animation:flutua 3s ease-in-out infinite;transition:width .25s ease,height .25s ease}
+.vini-flut.tam-p video{width:58px;height:58px}
+.vini-flut.tam-m video{width:96px;height:96px}
+.vini-flut.tam-g video{width:140px;height:140px}
+@media(min-width:900px){.vini-flut.tam-m video{width:128px;height:128px}.vini-flut.tam-g video{width:188px;height:188px}}
+.vini-flut .vf-status{background:#0a2f6e;color:#fff;font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(6,30,70,.3);max-width:210px;text-align:center;line-height:1.3}
+.vini-flut.tam-p .vf-status{display:none}
+.vini-flut .vf-btns{display:flex;gap:6px}
+.vini-flut .vf-btns button{width:34px;height:34px;border-radius:50%;border:2px solid var(--azul);background:#fff;color:var(--azul);font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(11,94,215,.22);line-height:1;font-family:inherit}
+.vini-flut .vf-btns button:active{transform:scale(.9)}
+@media(prefers-reduced-motion:reduce){.vini-flut video{animation:none}}
 </style></head><body><main class="wrap">
 <div class="barra-topo"><a class="g3d g3d-p" href="../">🏠 Página principal</a></div>
 <div class="demo-grande">🧪 MODO DEMONSTRAÇÃO — vendas, estoque e conversas aqui são de exemplo. Na sua loja, são os seus dados de verdade.</div>
@@ -188,6 +204,11 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 </form>
 </section>
 <p style="color:var(--suave);font-size:.85rem;margin-top:16px;text-align:center">Demonstração com clientes simulados. Quando o WhatsApp real conectar, esta mesma tela mostra o trabalho de verdade.</p>
+<div class="vini-flut tam-m" id="viniFlut">
+  <div class="vf-bolha" id="vfBolha" title="Toca no Vini pra mudar o tamanho"><video id="vfVideo" src="../poses/vini-notebook.mp4" poster="../poses/vini-notebook.webp" muted loop playsinline autoplay></video></div>
+  <span class="vf-status" id="vfStatus">Trabalhando, de olho no WhatsApp...</span>
+  <div class="vf-btns"><button id="vfMenos" aria-label="Diminuir o Vini" title="Diminuir">−</button><button id="vfMais" aria-label="Aumentar o Vini" title="Aumentar">+</button></div>
+</div>
 </main>
 <p style="text-align:center;font-size:.78rem;margin:10px 0 70px"><a href="https://wa.me/5511992623051?text=%F0%9F%92%BB%20Vim%20pelo%20site%20Meu%20Funcion%C3%A1rio%20Virtual.%20Vi%20o%20selo%20%27Feito%20com%20CriaF%C3%A1cil.ai%27%20e%20quero%20saber%20como%20ter%20um%20site%20assim%20pra%20minha%20loja." target="_blank" rel="noopener" style="color:var(--suave)">Feito com CriaFácil.ai</a></p>
 <button class="pill-nova g3d g3d-p" id="pillNova">Nova atividade do Vini ↑</button>
@@ -671,4 +692,42 @@ ViniPaínel.on('numeros', function(n){
 renderEstoque(); renderVendas(); renderVendedores();
 
 if (reduz) video.pause();
+</script>
+<script>
+/* ===== Vini flutuante do painel: poses da simulação + aumentar/diminuir ===== */
+(function(){
+  var box = document.getElementById('viniFlut'); if (!box) return;
+  var vid = document.getElementById('vfVideo');
+  var st = document.getElementById('vfStatus');
+  var TAMS = ['tam-p','tam-m','tam-g'];
+  var idx = 1;
+  try {
+    var s = localStorage.getItem('viniFlutPainelTam');
+    if (s !== null && !isNaN(parseInt(s,10))) idx = Math.max(0, Math.min(2, parseInt(s,10)));
+    else if (window.innerWidth >= 900) idx = 2; /* no computador ele já nasce maior */
+  } catch(e){ if (window.innerWidth >= 900) idx = 2; }
+  function aplicar(){
+    box.classList.remove('tam-p','tam-m','tam-g');
+    box.classList.add(TAMS[idx]);
+    try { localStorage.setItem('viniFlutPainelTam', String(idx)); } catch(e){}
+  }
+  document.getElementById('vfMais').addEventListener('click', function(e){ e.stopPropagation(); if (idx < 2) { idx++; aplicar(); } });
+  document.getElementById('vfMenos').addEventListener('click', function(e){ e.stopPropagation(); if (idx > 0) { idx--; aplicar(); } });
+  document.getElementById('vfBolha').addEventListener('click', function(){ idx = (idx + 1) % 3; aplicar(); });
+  aplicar();
+  var reduzF = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var poseF = '';
+  ViniPaínel.on('status', function(d){
+    if (d.pose && d.pose !== poseF) {
+      poseF = d.pose;
+      vid.src = '../poses/vini-' + d.pose + '.mp4';
+      vid.poster = '../poses/vini-' + d.pose + '.webp';
+      if (!reduzF) vid.play().catch(function(){});
+    }
+    if (d.status) st.textContent = d.status;
+  });
+  /* se a pílula "Nova atividade" aparecer embaixo, o Vini sobe pra não cobrir */
+  var pill = document.getElementById('pillNova');
+  if (pill) setInterval(function(){ box.classList.toggle('acima', pill.style.display === 'block'); }, 700);
+})();
 </script></body></html>
