@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Meu Funcionário Virtual — o funcionário que nunca falta</title>
 <meta name="description" content="O Vini já vem pronto: mesmo nome, mesma cara. Você só cadastra as informações da sua loja e ele responde no WhatsApp, agenda, tira dúvida e só te chama quando precisa de você.">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -776,34 +776,58 @@ document.querySelectorAll('.montar').forEach(function(b){
   .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(d&&d.resposta?d.resposta:bancoSite(p)); },espera); })
   .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(bancoSite(p)); },espera); });
  }
- // Com o chat aberto, Vini e caixa acompanham a AREA VISIVEL da tela.
- // Causa do bug "o Vini sumiu" (print do Luis, 23/12 11:50): o estacionamento antigo
- // usava bottom calculado pela altura TOTAL da tela (vh). Quando o teclado abre, o
- // navegador desloca/encolhe a viewport visivel, mas vh/bottom de elemento fixed
- // continuam medidos pela tela inteira — o Vini, estacionado no alto, saia da area
- // visivel e sumia. Aqui a posicao e recalculada pela visualViewport (area visivel
- // de verdade), descontando a altura do teclado, toda vez que ela muda.
+ // Com o chat aberto, Vini e caixa acompanham a AREA VISIVEL da tela — igual ao
+ // WhatsApp: teclado aberto, o campo de digitar fica COLADO logo acima do teclado,
+ // as mensagens encolhem mas continuam visiveis e roladas pro fim, e o Vini do
+ // topo continua visivel. Nada fica escondido atras do teclado.
+ // Correcao 23/12 13:37 (pedido do Luis): a receita antiga posicionava a caixa por
+ // bottom+altura medidos pela tela INTEIRA (innerHeight/vh). No Android Chrome o
+ // teclado tem dois comportamentos: (a) ENCOLHE a viewport e (b) DESLOCA (pan) a
+ // area visivel pra cima mantendo a tela inteira atras do teclado. No modo (b),
+ // bottom de elemento fixed continua ancorado no fim da tela inteira — o campo
+ // caia atras do teclado e o Vini (fixed no topo da tela inteira) rolava pra fora
+ // da area visivel. A receita nova posiciona os dois DIRETO pelas coordenadas da
+ // visualViewport (offsetTop/height, que sao coordenadas da tela inteira):
+ //  - Vini: top = topo da area visivel + 4
+ //  - Caixa: top = logo abaixo do Vini; altura = ate 8px acima do fim da area
+ //    visivel (= logo acima do teclado). O form e o fim da caixa: campo colado
+ //    no teclado, sempre.
+ // A meta viewport com interactive-widget=resizes-content (Chrome 108+) faz o
+ // proprio navegador encolher a tela junto com o teclado; onde ele nao e
+ // suportado, esta receita pela visualViewport cobre os dois comportamentos.
+ function geometriaChat(visTop,visH,topoH){
+  // funcao pura (testavel): recebe o topo/altura da area visivel e a altura do
+  // Vini; devolve onde Vini e caixa devem ficar, em coordenadas da tela
+  var viniTop=visTop+4;
+  var chatTop=visTop+topoH+8;
+  var chatAlt=Math.max(200,visH-topoH-16); // fim da caixa = visTop+visH-8 (acima do teclado)
+  return {viniTop:viniTop,chatTop:chatTop,chatAlt:chatAlt,chatFim:chatTop+chatAlt};
+ }
+ var ajustando=false;
  function ajustarComChat(){
-  if(!chatAberto)return;
-  var vv=window.visualViewport, H=window.innerHeight;
-  var visH=vv?vv.height:H, visBottom=vv?(vv.offsetTop+vv.height):H;
-  var kb=Math.max(0,H-visBottom); // altura ocupada pelo teclado
-  var topoH=el.offsetHeight+16; // Vini fixo no topo: a caixa do chat nunca sobe pra debaixo dele
-  // Conversa protagonista, estilo WhatsApp: a caixa ocupa quase toda a area
-  // visivel abaixo do Vini (e acima do teclado, quando ele esta aberto) —
-  // nada de caixinha baixa cortando as respostas no meio.
-  var altChat=Math.max(260,visBottom-topoH-16);
-  chat.style.height=altChat+'px';
-  chat.style.bottom=(kb+8)+'px'; // caixa logo acima do teclado; o Vini continua no topo, visivel e trabalhando
-  rolarFimChat(); // redimensionou: a ultima mensagem continua inteira na tela
+  if(!chatAberto||ajustando)return;
+  ajustando=true;
+  requestAnimationFrame(function(){
+   ajustando=false;
+   if(!chatAberto)return;
+   var vv=window.visualViewport;
+   var visTop=vv?vv.offsetTop:0, visH=vv?vv.height:window.innerHeight;
+   var topoH=el.offsetHeight+12; // Vini no topo da area visivel: a caixa nunca sobe pra debaixo dele
+   var g=geometriaChat(visTop,visH,topoH);
+   el.style.top=g.viniTop+'px'; // Vini acompanha o topo VISIVEL (nao some com o pan do teclado)
+   chat.style.top=g.chatTop+'px';
+   chat.style.height=g.chatAlt+'px';
+   chat.style.bottom='auto'; // quem manda e top+altura pela area visivel
+   rolarFimChat(); // redimensionou: a ultima mensagem continua inteira na tela
+  });
  }
  if(window.visualViewport){
   window.visualViewport.addEventListener('resize',ajustarComChat);
   window.visualViewport.addEventListener('scroll',ajustarComChat);
  }
  addEventListener('resize',ajustarComChat);
- chatInput.addEventListener('focus',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); });
- chatInput.addEventListener('blur',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); });
+ chatInput.addEventListener('focus',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); setTimeout(ajustarComChat,650); });
+ chatInput.addEventListener('blur',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); setTimeout(ajustarComChat,650); });
 
  function abrirChat(){
   if(chatAberto)return; chatAberto=true;
@@ -820,7 +844,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   if(!chatAberto)return; chatAberto=false;
   fecharChatPerguntas();
   chat.classList.remove('aberto'); el.classList.remove('com-chat');
-  el.style.bottom=''; chat.style.bottom=''; chat.style.height='';
+  el.style.bottom=''; el.style.top=''; chat.style.bottom=''; chat.style.height=''; chat.style.top='';
   aplicar(); definirStatus(); evitarCobertura();
  }
  document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
