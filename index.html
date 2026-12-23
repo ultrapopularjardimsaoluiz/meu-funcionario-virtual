@@ -154,8 +154,8 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .teste-form button.mic{background:linear-gradient(180deg,#ffffff,#eaf3ff);border-color:#cfe4ff;font-size:1.25rem;padding:14px 14px;line-height:1;text-shadow:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 8px 16px rgba(11,94,215,.15)}
 .teste-form button.mic.ouvindo{background:#e33d2e;animation:micPulso 1s ease-in-out infinite}
 @keyframes micPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.vini-flutuante{position:fixed;right:14px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
-.vini-flutuante{touch-action:none;cursor:grab}.vini-flutuante video{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 24px rgba(10,60,140,.35);animation:flutua 3s ease-in-out infinite}
+.vini-flutuante{position:fixed;left:50%;right:auto;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
+.vini-flutuante{touch-action:none;cursor:pointer}.vini-flutuante video{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 24px rgba(10,60,140,.35);animation:flutua 3s ease-in-out infinite}
 .vini-flutuante span{background:#fff;color:#0a2a5e;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(10,60,140,.25);white-space:nowrap}
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.vini-flutuante video{animation:none}}
@@ -171,19 +171,19 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .vini-flutuante.medio video{width:84px;height:84px}
 .vini-flutuante.grande video{width:120px;height:120px}
 .vini-flutuante.pequeno span{display:none}
-.vini-flutuante{flex-direction:row-reverse;align-items:center;transition:transform .3s ease}
-.vini-flutuante.sobe{transform:translateY(-84px)}
-.vini-flutuante.sobe2{transform:translateY(-168px)}
-.vini-flutuante #viniStatus{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+.vini-flutuante{flex-direction:column;align-items:center;transition:transform .3s ease}
+.vini-flutuante.sobe{transform:translateX(-50%) translateY(-84px)}
+.vini-flutuante.sobe2{transform:translateX(-50%) translateY(-168px)}
+.vini-flutuante #viniStatus{max-width:80vw;overflow:hidden;text-overflow:ellipsis}
 .vini-flutuante.pequeno span{display:block;font-size:10px;padding:2px 8px}
-.vini-flutuante .vini-dica{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%) translateX(6px);background:#0a2a5e;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(10,60,140,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
-.vini-flutuante .vini-dica.on{opacity:1;transform:translateY(-50%) translateX(0)}
+.vini-flutuante .vini-dica{position:absolute;left:50%;right:auto;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(6px);background:#0a2a5e;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(10,60,140,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.vini-flutuante .vini-dica.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes viniPulsa{0%,100%{scale:1}30%{scale:1.12}60%{scale:.96}}
 .vini-flutuante.pulsa{animation:viniPulsa .9s ease-in-out 2}
 @media (prefers-reduced-motion:reduce){.vini-flutuante.pulsa{animation:none}}
 /* ===== Vini atração principal: mini-chat, selo largo, flutuante fica visível com o chat aberto ===== */
 .vini-flutuante.sumiu{display:none}
-.vini-flutuante.com-chat{left:auto!important;top:auto!important;right:12px;bottom:calc(min(72vh,540px) + 18px);z-index:85;transform:none}
+.vini-flutuante.com-chat{left:50%!important;top:auto!important;right:auto!important;bottom:calc(min(72vh,540px) + 30px);z-index:90;transform:translateX(-50%)}
 .vini-flutuante #viniStatus.largo{max-width:80vw}
 .vchat{position:fixed;right:12px;bottom:12px;z-index:80;width:min(92vw,360px);height:min(72vh,540px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
 .vchat.aberto{display:flex}
@@ -646,19 +646,16 @@ document.querySelectorAll('.montar').forEach(function(b){
  // ciclo de status coerente
  setInterval(function(){ ciclo++; definirStatus(); },3000);
 
- // toque alterna pequeno/grande e lembra; arrastar move sem mudar tamanho
- el.addEventListener('pointerdown',function(e){ sx=e.clientX;sy=e.clientY;moved=false; var r=el.getBoundingClientRect();ox=r.left;oy=r.top; try{el.setPointerCapture(e.pointerId);}catch(_){} });
+ // Posicao FIXA centralizada (pedido do Luis, igual o balao da Muse): sem arrastar.
+ // O toque simples abre o chat e o toque duplo comemora; movimento nao faz nada.
+ el.addEventListener('pointerdown',function(e){ sx=e.clientX;sy=e.clientY;moved=false; });
  el.addEventListener('pointermove',function(e){
-  if(sx===undefined)return; var dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dx)+Math.abs(dy)>8)moved=true; if(!moved)return;
-  arrastou=true; el.classList.remove('sobe','sobe2');
-  var x=Math.min(Math.max(0,ox+dx),innerWidth-el.offsetWidth);
-  var y=Math.min(Math.max(0,oy+dy),innerHeight-el.offsetHeight);
-  el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';
+  if(sx===undefined)return;
+  if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8)moved=true;
  });
  el.addEventListener('pointerup',function(){
   if(sx===undefined)return; sx=undefined;
-  if(moved) return; // arrastar so move, nao abre nem comemora
+  if(moved) return; // movimento nao abre nem comemora
   // toque simples abre o mini-chat; toque duplo comemora com frase de efeito
   if(toqueTimer){ clearTimeout(toqueTimer); toqueTimer=null; comemorar(); return; }
   toqueTimer=setTimeout(function(){ toqueTimer=null; abrirChat(); },320);
@@ -760,21 +757,44 @@ document.querySelectorAll('.montar').forEach(function(b){
   .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(d&&d.resposta?d.resposta:bancoSite(p)); },espera); })
   .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(bancoSite(p)); },espera); });
  }
- var posSalva=null;
+ // Com o chat aberto, Vini e caixa acompanham a AREA VISIVEL da tela.
+ // Causa do bug "o Vini sumiu" (print do Luis, 23/12 11:50): o estacionamento antigo
+ // usava bottom calculado pela altura TOTAL da tela (vh). Quando o teclado abre, o
+ // navegador desloca/encolhe a viewport visivel, mas vh/bottom de elemento fixed
+ // continuam medidos pela tela inteira — o Vini, estacionado no alto, saia da area
+ // visivel e sumia. Aqui a posicao e recalculada pela visualViewport (area visivel
+ // de verdade), descontando a altura do teclado, toda vez que ela muda.
+ function ajustarComChat(){
+  if(!chatAberto)return;
+  var vv=window.visualViewport, H=window.innerHeight;
+  var visH=vv?vv.height:H, visBottom=vv?(vv.offsetTop+vv.height):H;
+  var kb=Math.max(0,H-visBottom); // altura ocupada pelo teclado
+  var altChat=kb>60?Math.max(230,visH-150):Math.min(Math.round(H*0.72),540);
+  chat.style.height=altChat+'px';
+  chat.style.bottom=(kb+12)+'px'; // caixa logo acima do teclado
+  el.style.bottom=(kb+12+altChat+10)+'px'; // Vini centralizado logo acima da caixa, sempre visivel
+ }
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',ajustarComChat);
+  window.visualViewport.addEventListener('scroll',ajustarComChat);
+ }
+ addEventListener('resize',ajustarComChat);
+ chatInput.addEventListener('focus',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); });
+ chatInput.addEventListener('blur',function(){ setTimeout(ajustarComChat,60); setTimeout(ajustarComChat,380); });
+
  function abrirChat(){
   if(chatAberto)return; chatAberto=true;
-  // o Vini NÃO some: ele sai do caminho salvo e flutua acima da caixa do chat, visível
-  posSalva={left:el.style.left,top:el.style.top,right:el.style.right,bottom:el.style.bottom};
-  el.style.left=''; el.style.top=''; el.style.right=''; el.style.bottom='';
+  // o Vini NÃO some: fica centralizado flutuando acima da caixa do chat, visível
   el.classList.remove('sobe','sobe2','pequeno','grande'); el.classList.add('medio','com-chat');
   pose('acenando'); status.classList.remove('largo'); status.textContent='Vini · conversando com você 💬';
   chat.classList.add('aberto');
+  ajustarComChat();
   if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou toca num atalho aqui embaixo 👇','vini'); }
  }
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
   chat.classList.remove('aberto'); el.classList.remove('com-chat');
-  if(posSalva){ el.style.left=posSalva.left; el.style.top=posSalva.top; el.style.right=posSalva.right; el.style.bottom=posSalva.bottom; posSalva=null; }
+  el.style.bottom=''; chat.style.bottom=''; chat.style.height='';
   aplicar(); definirStatus(); evitarCobertura();
  }
  document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
