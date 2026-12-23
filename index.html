@@ -139,6 +139,13 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .teste-chat .dig-txt{font-size:.82rem;font-weight:600;color:#527a46;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .teste-chat{max-height:420px;overflow-y:auto}
 .sugestoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto;max-width:560px}
+.perguntas-seletor{max-width:560px;margin:14px auto 0}
+.perguntas-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:linear-gradient(180deg,#ffffff 0%,#eaf3ff 100%);border:2px solid var(--azul);border-radius:999px;padding:11px 18px;cursor:pointer;font-family:inherit;font-weight:800;font-size:.98rem;color:var(--azul2);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 10px 20px rgba(11,94,215,.16);transition:transform .08s ease,box-shadow .08s ease}
+.perguntas-btn:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 1px 0 #b9d4f5,0 5px 12px rgba(11,94,215,.14)}
+.perguntas-btn .ramo-seta{display:inline-block;transition:transform .25s}
+.perguntas-btn.aberto .ramo-seta{transform:rotate(180deg)}
+.perguntas-seletor .sugestoes{margin:12px auto 0}
+.perguntas-seletor .sugestoes[hidden]{display:none}
 .sugestao{border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:700;font-size:.9rem;padding:9px 13px;border-radius:999px;cursor:pointer;font-family:inherit}
 .teste-form{display:flex;gap:8px;max-width:560px;margin:0 auto}
 .teste-form input{flex:1;min-width:0;padding:14px 16px;border:2px solid #cfe4ff;border-radius:14px;font-size:1rem;font-family:inherit}
@@ -259,7 +266,13 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
    <div class="rot" id="testeLoja">Demonstração</div>
    <div class="teste-chat" id="testeChat" aria-live="polite"></div>
   </div>
-  <div class="sugestoes" id="testeSugestoes"></div>
+  <div class="perguntas-seletor">
+   <button type="button" class="perguntas-btn" id="testePerguntasBtn" aria-expanded="false" aria-controls="testeSugestoes">
+    <span>💬 Perguntas frequentes</span>
+    <span class="ramo-seta" aria-hidden="true">▾</span>
+   </button>
+   <div class="sugestoes" id="testeSugestoes" hidden></div>
+  </div>
   <form class="teste-form" id="testeForm">
    <input id="testeInput" type="text" placeholder="Escreve sua pergunta pro Vini..." autocomplete="off" maxlength="200">
    <button type="button" id="testeMic" class="mic" aria-label="Falar a pergunta" title="Falar a pergunta">🎙️</button>
@@ -497,7 +510,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=15" defer></script>
+<script src="teste-vini.js?v=16" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Testar o Vini">
 <video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
 <span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra diminuir</span></a>

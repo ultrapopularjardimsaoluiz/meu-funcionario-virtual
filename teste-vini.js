@@ -391,6 +391,19 @@
     if (ramoBtn) { ramoBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false'); ramoBtn.classList.toggle('aberto', abrir); }
   }
   if (ramoBtn) ramoBtn.addEventListener('click', alternarRamos);
+  var sugEl = document.getElementById('testeSugestoes');
+  var pergBtn = document.getElementById('testePerguntasBtn');
+  function fecharPerguntas(){
+    if (sugEl) sugEl.hidden = true;
+    if (pergBtn) { pergBtn.setAttribute('aria-expanded', 'false'); pergBtn.classList.remove('aberto'); }
+  }
+  function alternarPerguntas(){
+    if (!sugEl) return;
+    var abrir = sugEl.hidden;
+    sugEl.hidden = !abrir;
+    if (pergBtn) { pergBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false'); pergBtn.classList.toggle('aberto', abrir); }
+  }
+  if (pergBtn) pergBtn.addEventListener('click', alternarPerguntas);
   var chatEl = document.getElementById('testeChat');
   var lojaEl = document.getElementById('testeLoja');
   var formEl = document.getElementById('testeForm');
@@ -492,10 +505,11 @@
     bolha(n.saudacao, 'vini');
     var sug = document.getElementById('testeSugestoes');
     sug.innerHTML = '';
+    fecharPerguntas();
     n.qa.slice(0, 6).forEach(function(item){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sugestao'; b.textContent = item[0];
-      b.addEventListener('click', function(){ responder(item[0]); });
+      b.addEventListener('click', function(){ responder(item[0]); fecharPerguntas(); });
       sug.appendChild(b);
     });
     chipsEl.querySelectorAll('button').forEach(function(b){
