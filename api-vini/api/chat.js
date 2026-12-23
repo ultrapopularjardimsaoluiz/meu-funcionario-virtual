@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   else if (h.n >= LIMITE) return res.status(429).json({ erro: 'limite', limite: LIMITE });
   else h.n++;
 
-  const { pergunta, nicho, loja, base, historico, contextoLoja } = req.body || {};
+  const { pergunta, nicho, loja, base, historico, contextoLoja, modoSite } = req.body || {};
   if (!pergunta || String(pergunta).length > 300) return res.status(400).json({ erro: 'pergunta' });
   if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ erro: 'sem-chave' });
 
@@ -33,7 +33,18 @@ module.exports = async (req, res) => {
      painel daquela loja monta na hora (estoque, falta, meta, vendas).
      Sem contextoLoja, segue o modo demo de atendimento ao cliente (abaixo). */
   const ctx = contextoLoja ? String(contextoLoja).slice(0, 4000) : '';
-  const system = ctx ? [
+  /* ===== Modo atendimento do site MFV (mini-chat do Vini flutuante) =====
+     A home manda modoSite:true + base com os fatos oficiais do produto
+     (planos, preços, piloto, instalação, prazos honestos). */
+  const site = modoSite ? String(base || '').slice(0, 4000) : '';
+  const system = site ? [
+    'Você é o Vini, atendente virtual do site Meu Funcionário Virtual. Quem fala com você é um lojista interessado em ter o Vini atendendo na loja dele.',
+    'Explique o produto SOMENTE com as INFORMAÇÕES OFICIAIS abaixo. Nunca invente preço, prazo, condição ou recurso que não esteja nelas.',
+    'Seja honesto sobre prazos: a conexão do WhatsApp real depende da ativação/aprovação da Meta e o produto está em fase piloto — nunca prometa data fechada de ativação.',
+    'Quando a pessoa quiser contratar, ou a dúvida fugir das informações oficiais, ofereça falar com o Luis (o criador) no WhatsApp — é só tocar no atalho "Falar com o Luis" aqui do chat.',
+    'Responda curto, simpático e direto, em português brasileiro, no máximo 4 frases.',
+    'INFORMAÇÕES OFICIAIS:\n' + site
+  ].join('\n') : ctx ? [
     'Você é o Vini, assistente do LOJISTA dono da loja ' + (loja || 'desta loja') + ' (demonstração). Quem fala com você é o dono, não um cliente.',
     'Responda SOMENTE com os dados do CONTEXTO DA LOJA abaixo (estoque, falta, metas, vendas). Nunca invente produto, quantidade, preço ou meta que não esteja no contexto.',
     'Se a resposta não estiver no contexto, diga com sinceridade que esse dado não está no painel agora — não invente nada.',

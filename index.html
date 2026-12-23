@@ -181,6 +181,30 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 @keyframes viniPulsa{0%,100%{scale:1}30%{scale:1.12}60%{scale:.96}}
 .vini-flutuante.pulsa{animation:viniPulsa .9s ease-in-out 2}
 @media (prefers-reduced-motion:reduce){.vini-flutuante.pulsa{animation:none}}
+/* ===== Vini atração principal: mini-chat, selo largo, some com chat aberto ===== */
+.vini-flutuante.sumiu{display:none}
+.vini-flutuante #viniStatus.largo{max-width:80vw}
+.vchat{position:fixed;right:12px;bottom:12px;z-index:80;width:min(92vw,360px);height:min(72vh,540px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
+.vchat.aberto{display:flex}
+.vchat-topo{background:linear-gradient(180deg,#1a74e8,#084fae);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.vchat-topo img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff;flex:none}
+.vchat-topo .t{flex:1;min-width:0}
+.vchat-topo .t b{display:block;font-size:.98rem;line-height:1.15}
+.vchat-topo .t span{font-size:.76rem;opacity:.92}
+.vchat-fechar{background:rgba(255,255,255,.18);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;flex:none;font-family:inherit}
+.vchat-msgs{flex:1;overflow-y:auto;padding:14px 12px;background:#eef4fb}
+.vchat-msgs .msg{opacity:1;transform:none;box-shadow:0 2px 8px rgba(10,60,140,.08);white-space:pre-wrap}
+.vchat-msgs .digitando{display:block;width:auto}
+.vchat-msgs .dig-txt{font-size:.82rem;font-weight:600;color:#527a46;margin-left:6px;vertical-align:middle}
+.vchat-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fff;border-top:1px solid #e3edf9}
+.vchat-chips button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:700;font-size:.8rem;padding:7px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+.vchat-chips button:active{background:#eaf3ff}
+.vchat-form{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e3edf9;align-items:center}
+.vchat-form input{flex:1;min-width:0;padding:12px 14px;border:2px solid #cfe4ff;border-radius:999px;font-size:1rem;font-family:inherit}
+.vchat-form button{flex:none;background:linear-gradient(180deg,#4da3ff 0%,#1a74e8 45%,#0b5ed7 60%,#084fae 100%);color:#fff;border:1px solid #084fae;font-weight:800;font-size:1rem;width:46px;height:46px;border-radius:50%;cursor:pointer;font-family:inherit;text-shadow:0 1px 2px rgba(0,30,80,.45);box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,40,110,.35),0 4px 0 #063a7d,0 8px 14px rgba(11,94,215,.3);transition:transform .08s ease,box-shadow .08s ease}
+.vchat-form button:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 1px 0 #063a7d,0 4px 8px rgba(11,94,215,.28)}
+.vchat-form button.mic{background:linear-gradient(180deg,#ffffff,#eaf3ff);border-color:#cfe4ff;font-size:1.2rem;text-shadow:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 8px 14px rgba(11,94,215,.15)}
+.vchat-form button.mic.ouvindo{background:#e33d2e;animation:micPulso 1s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -513,18 +537,39 @@ document.querySelectorAll('.montar').forEach(function(b){
 })();
 </script>
 <script src="teste-vini.js?v=16" defer></script>
-<a class="vini-flutuante" href="#testar" aria-label="Testar o Vini">
+<a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
 <video id="viniFlutuanteVideo" src="poses/vini-acenando.mp4" poster="poses/vini-acenando.webp" muted loop playsinline autoplay></video>
-<span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra diminuir</span></a>
+<span id="viniStatus">Vini · Testar agora</span><span class="vini-dica" id="viniDica">Toca em mim pra conversar 💬</span></a>
+<div class="vchat" id="viniChat" role="dialog" aria-label="Conversar com o Vini">
+ <div class="vchat-topo">
+  <img src="poses/vini-acenando.webp" alt="">
+  <div class="t"><b>Vini</b><span>Atendente do Meu Funcionário Virtual · responde na hora</span></div>
+  <button class="vchat-fechar" id="viniChatFechar" aria-label="Fechar conversa">✕</button>
+ </div>
+ <div class="vchat-msgs" id="viniChatMsgs"></div>
+ <div class="vchat-chips">
+  <button type="button" data-acao="preco">💰 Quanto custa?</button>
+  <button type="button" data-acao="funciona">🗺️ Como funciona?</button>
+  <button type="button" data-acao="testar">🧪 Quero testar</button>
+  <button type="button" data-acao="luis">💬 Falar com o Luis</button>
+ </div>
+ <form class="vchat-form" id="viniChatForm">
+  <input id="viniChatInput" type="text" placeholder="Pergunta pro Vini..." autocomplete="off" maxlength="300">
+  <button type="button" class="mic" id="viniChatMic" aria-label="Falar por voz">🎙️</button>
+  <button type="submit" aria-label="Enviar">➤</button>
+ </form>
+</div>
 <script>
 (function(){
  var el=document.querySelector('.vini-flutuante'); if(!el) return;
  var video=document.getElementById('viniFlutuanteVideo'), status=document.getElementById('viniStatus'), dica=document.getElementById('viniDica');
  var pref=localStorage.getItem('viniTamanhoPref')||'medio'; // medio (padrao) | pequeno | grande
- var secao='normal', digitando=false, demoAte=0, celebraAte=0, ciclo=0;
+ var secao='normal', digitando=false, demoAte=0, ciclo=0;
+ var fraseAte=0, fraseIdx=0, toqueTimer=null, chatAberto=false;
+ var FRASES_EFEITO=['Atendo às 3 da manhã! 🌙','Nunca falto, nunca atraso ⏰','Fecho pedido enquanto você dorme 💤','Respondo em segundos, 24h por dia ⚡'];
  var sx,sy,ox,oy,moved=false,arrastou=false;
 
- function autoPequeno(){ return digitando || secao==='planos' || secao==='faq'; }
+ function autoPequeno(){ return digitando || secao==='planos' || secao==='faq' || secao==='fim'; }
  function aplicar(){
   var tam=autoPequeno()?'pequeno':pref;
   el.classList.remove('pequeno','medio','grande'); el.classList.add(tam);
@@ -537,16 +582,24 @@ document.querySelectorAll('.montar').forEach(function(b){
  function pose(p){ if(video&&video.dataset.pose!==p){video.dataset.pose=p;video.src='poses/vini-'+p+'.mp4';video.poster='poses/vini-'+p+'.webp';video.play().catch(function(){});} }
  function definirStatus(){
   if(Date.now()<demoAte) return; // expressao da demonstracao tem prioridade
+  if(Date.now()<fraseAte) return; // frase de efeito do toque duplo tem prioridade
+  status.classList.remove('largo');
   if(digitando||secao==='testar'){ status.textContent='Vini · Testar agora'; pose('acenando'); }
-  else if(secao==='planos'){
-   if(Date.now()<celebraAte){ status.textContent='Venda fechada! ✓'; pose('comemorando'); }
-   else { status.textContent='Vini · Ver planos'; pose('acenando'); }
-  }
-  else if(secao==='faq'){ status.textContent='Vini · Tirando dúvidas'; pose('pensando'); }
+  else if(secao==='planos'){ status.textContent='Vendo os planos…'; pose('pensando'); }
+  else if(secao==='faq'||secao==='fim'){ status.textContent='Seus clientes não dormem… eu também não 😴'; status.classList.add('largo'); pose('dormindo'); }
   else {
    var opcoes=[['Vini · Testar agora','acenando'],['Atendendo cliente...','celular'],['Agendando horário...','calendario']];
    var o=opcoes[ciclo%opcoes.length]; status.textContent=o[0]; pose(o[1]);
   }
+ }
+ // toque duplo: comemora com frase de efeito rotativa
+ function comemorar(){
+  fraseAte=Date.now()+3000;
+  pose('comemorando');
+  status.classList.remove('largo');
+  status.textContent=FRASES_EFEITO[fraseIdx%FRASES_EFEITO.length]; fraseIdx++;
+  el.classList.add('pulsa'); setTimeout(function(){ el.classList.remove('pulsa'); },1900);
+  setTimeout(definirStatus,3050);
  }
  // expressoes vindas da demonstracao (teste-vini.js)
  window.viniEstado=function(p,s){ demoAte=Date.now()+4500; pose(p); if(s)status.textContent=s; };
@@ -556,7 +609,8 @@ document.querySelectorAll('.montar').forEach(function(b){
  function detectarSecao(){
   var meio=innerHeight/2, atual='normal';
   alvos.forEach(function(a){ var e=document.getElementById(a[0]); if(!e)return; var r=e.getBoundingClientRect(); if(r.top<=meio&&r.bottom>=meio)atual=a[1]; });
-  if(atual!==secao){ secao=atual; if(secao==='planos')celebraAte=Date.now()+3000; aplicar(); definirStatus(); }
+  if(atual==='normal' && (scrollY+innerHeight>=document.documentElement.scrollHeight-160)) atual='fim';
+  if(atual!==secao){ secao=atual; aplicar(); definirStatus(); }
  }
  // nunca cobrir botao/preco visivel: sobe em degraus ate liberar
  function evitarCobertura(){
@@ -567,7 +621,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   if(colide()){ el.classList.add('sobe'); if(colide())el.classList.add('sobe2'); }
  }
  var tick=false;
- function aoRolar(){ if(tick)return; tick=true; requestAnimationFrame(function(){ tick=false; detectarSecao(); evitarCobertura(); }); }
+ function aoRolar(){ if(chatAberto||tick)return; tick=true; requestAnimationFrame(function(){ tick=false; detectarSecao(); evitarCobertura(); }); }
  addEventListener('scroll',aoRolar,{passive:true}); addEventListener('resize',aoRolar);
 
  var input=document.getElementById('testeInput');
@@ -576,12 +630,8 @@ document.querySelectorAll('.montar').forEach(function(b){
   input.addEventListener('blur',function(){ digitando=false; aplicar(); definirStatus(); evitarCobertura(); });
  }
 
- // ciclo de status coerente + comemoracao ocasional nos planos
- setInterval(function(){
-  ciclo++;
-  if(secao==='planos'&&Date.now()>=celebraAte&&ciclo%4===0)celebraAte=Date.now()+3000;
-  definirStatus();
- },3000);
+ // ciclo de status coerente
+ setInterval(function(){ ciclo++; definirStatus(); },3000);
 
  // toque alterna pequeno/grande e lembra; arrastar move sem mudar tamanho
  el.addEventListener('pointerdown',function(e){ sx=e.clientX;sy=e.clientY;moved=false; var r=el.getBoundingClientRect();ox=r.left;oy=r.top; try{el.setPointerCapture(e.pointerId);}catch(_){} });
@@ -595,7 +645,10 @@ document.querySelectorAll('.montar').forEach(function(b){
  });
  el.addEventListener('pointerup',function(){
   if(sx===undefined)return; sx=undefined;
-  if(!moved){ pref=(pref==='pequeno')?'grande':'pequeno'; localStorage.setItem('viniTamanhoPref',pref); aplicar(); evitarCobertura(); }
+  if(moved) return; // arrastar so move, nao abre nem comemora
+  // toque simples abre o mini-chat; toque duplo comemora com frase de efeito
+  if(toqueTimer){ clearTimeout(toqueTimer); toqueTimer=null; comemorar(); return; }
+  toqueTimer=setTimeout(function(){ toqueTimer=null; abrirChat(); },320);
  });
  el.addEventListener('pointercancel',function(){sx=undefined;});
  el.addEventListener('click',function(e){e.preventDefault();});
@@ -603,12 +656,117 @@ document.querySelectorAll('.montar').forEach(function(b){
  aplicar(); detectarSecao(); definirStatus(); evitarCobertura();
 
  // dica so na primeira visita
- if(!localStorage.getItem('viniDicaVista')){
+ if(!localStorage.getItem('viniDicaVista2')){
   setTimeout(function(){
-   localStorage.setItem('viniDicaVista','1');
+   localStorage.setItem('viniDicaVista2','1');
    el.classList.add('pulsa'); if(dica)dica.classList.add('on');
    setTimeout(function(){ el.classList.remove('pulsa'); if(dica)dica.classList.remove('on'); },3000);
   },2000);
+ }
+
+ /* ===== Mini-chat do Vini (atendimento do site MFV) ===== */
+ var chat=document.getElementById('viniChat'), chatMsgs=document.getElementById('viniChatMsgs'),
+     chatForm=document.getElementById('viniChatForm'), chatInput=document.getElementById('viniChatInput'),
+     chatMic=document.getElementById('viniChatMic'), chatSaudou=false;
+ var WA_LUIS='https://wa.me/5511992623051?text='+encodeURIComponent('🤖 Vim pelo site Meu Funcionário Virtual. Conversei com o Vini aqui no site e quero saber mais sobre ter ele na minha loja.');
+ var BASE_SITE=[
+  'PRODUTO: o Vini é um atendente virtual com inteligência artificial que atende os clientes da loja no WhatsApp oficial (Meta), 24 horas por dia. Ele responde só com os dados cadastrados da loja (serviços, preços, horários), tira dúvidas, agenda, fecha pedidos e chama o dono quando não sabe responder — nunca inventa preço nem promessa.',
+  'PREÇOS REAIS E ATUAIS (não são exemplos): instalação R$ 297 (uma única vez). Planos mensais: Básico R$ 97/mês; Profissional R$ 149/mês; Profissional + Agente Pessoal (Premium) R$ 249/mês. A mensalidade só começa no 2º mês — o 1º mês é instalação e adaptação, sem mensalidade. Sem fidelidade: cancela quando quiser. Pagamento via Pix (Mercado Pago).',
+  'DIFERENÇA DOS PLANOS: o Profissional inclui o painel completo do lojista (pedidos Novo/Separando/Concluído, metas do mês, estoque e lista de falta pra pedir). O Premium faz tudo isso e o Vini vira também o assistente pessoal do dono: lembretes, resumo do dia e alertas no WhatsApp dele.',
+  'PILOTO: estamos na fase piloto, com vagas limitadas. A instalação é assistida e feita pessoalmente pelo Luis, o criador.',
+  'INSTALAÇÃO: assistida, presencial ou remota. Na remota, o lojista só precisa estar com o celular da loja na mão, confirmando os passos que o Luis guia. O Luis cadastra a loja (serviços, preços, horários) e conecta o WhatsApp no canal oficial da Meta.',
+  'NÚMERO DO WHATSAPP: a decisão é feita junto com o lojista, antes de conectar: usar um número novo dedicado só pro Vini, ou manter o número atual da loja funcionando no aplicativo e com o Vini ao mesmo tempo (coexistência). O lojista não perde o número nem o histórico.',
+  'PRAZOS (seja honesto): a conexão do WhatsApp real depende da ativação e aprovação da Meta, então não existe data fechada prometida. O teste aqui do site é uma demonstração do Vini respondendo.',
+  'GARANTIA: se a Meta não aprovar a conexão, o valor da instalação (R$ 297) é devolvido 100%. Os dados da loja são da loja.',
+  'PAINEL: o lojista acompanha pelo celular os pedidos (Novo, Separando, Concluído), as vendas do dia, a meta do mês, o estoque e o que está faltando pra pedir.'
+ ].join('\n');
+ function chatBolha(texto,quem){
+  var d=document.createElement('div'); d.className='msg '+quem; d.textContent=texto;
+  chatMsgs.appendChild(d); chatMsgs.scrollTop=chatMsgs.scrollHeight; return d;
+ }
+ function normSite(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+ var BANCO_SITE=[
+  [/quanto custa|preco|valor|planos?|mensalidade|assinatura/, 'É assim: instalação de R$ 297 (uma vez só) e o plano por mês — Básico R$ 97, Profissional R$ 149 ou Premium R$ 249. A mensalidade só começa no 2º mês e não tem fidelidade. Quer que eu explique a diferença dos planos?'],
+  [/diferenca|qual plano|profissional|premium|agente pessoal/, 'O Básico é o Vini atendendo no WhatsApp. O Profissional (R$ 149) soma o painel completo: pedidos, metas, estoque e falta pra pedir. O Premium (R$ 249) é o Profissional + o Vini como seu assistente pessoal: lembretes, resumo do dia e alertas. Todos com instalação de R$ 297 e mensalidade só do 2º mês.'],
+  [/instalacao|instalar|comeca|comecar|contratar|quero o vini/, 'A instalação é assistida, feita pelo Luis: R$ 297, uma vez só. Pode ser presencial ou remota — na remota você só precisa estar com o celular da loja na mão, ele guia tudo, cadastra sua loja e conecta o WhatsApp oficial. Pra começar, toca em "Falar com o Luis" aqui embaixo 👇'],
+  [/remoto|remota|distancia|precisa ir|presencial/, 'Dá pra fazer tudo remotamente 😊 Você só precisa estar com o celular da loja na mão, confirmando os passos que o Luis guia por chamada ou mensagem. Se preferir presencial, ele combina com você.'],
+  [/prazo|quando fica pronto|demora|ativacao|aprovacao/, 'Sendo bem honesto: a conexão do WhatsApp real depende da ativação e aprovação da Meta, então não prometo data fechada. Estamos na fase piloto, com instalação assistida — o Luis te acompanha em cada etapa até o Vini atender de verdade.'],
+  [/piloto|vagas|fase/, 'Estamos na fase piloto: poucas lojas, instalação assistida pessoalmente pelo Luis e acompanhamento de perto. As vagas são limitadas justamente pra cuidar bem de cada loja.'],
+  [/numero|meu whatsapp|perder o numero|historico|coexistencia|mesmo numero/, 'Você não perde seu número nem seu histórico. A decisão é feita junto, antes de conectar: um número novo dedicado só pro Vini, ou manter seu número atual funcionando no aplicativo e com o Vini ao mesmo tempo (coexistência). Nada é conectado sem essa conversa.'],
+  [/fidelidade|contrato|cancelar|multa|amarrado/, 'Sem fidelidade e sem multa: você cancela quando quiser. A mensalidade é por Pix, mês a mês, e só começa no 2º mês.'],
+  [/pagamento|pagar|pix|boleto|cartao/, 'O pagamento é via Pix (Mercado Pago): a instalação de R$ 297 na contratação e a mensalidade do plano a partir do 2º mês. Confirmação automática.'],
+  [/reembolso|devolve|garantia|meta nao aprovar/, 'Tem garantia: se a Meta não aprovar a conexão do seu número, o valor da instalação (R$ 297) é devolvido 100%. Sem letra miúda.'],
+  [/estoque|painel|pedidos|meta|controle|acompanh/, 'No painel você acompanha tudo pelo celular: pedidos em Novo → Separando → Concluído, vendas do dia, meta do mês, estoque e a lista do que falta pedir hoje. É a tela que o lojista mais gosta 😊'],
+  [/como funciona|o que e|que voce faz|pra que serve/, 'Eu sou o Vini: atendo os clientes da sua loja no WhatsApp oficial, 24h por dia. Respondo com os dados da sua loja, tiro dúvidas, agendo e fecho pedidos — e quando não sei, chamo você. Nunca invento preço nem promessa. No site tem o caminho completo na página do fluxograma 🗺️'],
+  [/testar|teste|demonstra/, 'Pode testar agora: aqui no site tem o "Testar o Vini" — você escolhe o ramo da sua loja e conversa comigo como se fosse um cliente. É só tocar no atalho "Quero testar" aqui do chat 🧪'],
+  [/luis|humano|pessoa|criador|falar com alguem/, 'O Luis é o criador do Vini — farmacêutico e lojista, ele mesmo instala e dá o suporte. Toca no atalho "Falar com o Luis" aqui embaixo que abre o WhatsApp dele 👇'],
+  [/^(oi|ola|opa|bom dia|boa tarde|boa noite)\b/, 'Oi! Eu sou o Vini 😊 Posso te explicar os planos, como funciona a instalação e o piloto. O que você quer saber?'],
+  [/obrigad|valeu/, 'Imagina! Precisando, tô por aqui. E se quiser dar o próximo passo, o atalho "Falar com o Luis" te leva direto pra ele 😊'],
+  [/tchau|ate mais/, 'Até mais! Qualquer dúvida sobre o Vini na sua loja, é só me chamar aqui 👋']
+ ];
+ function bancoSite(p){
+  for(var i=0;i<BANCO_SITE.length;i++){ if(BANCO_SITE[i][0].test(p)) return BANCO_SITE[i][1]; }
+  return 'Essa eu prefiro que o Luis te responda pessoalmente, pra não te passar nada errado 😊 Toca em "Falar com o Luis" aqui embaixo — ou pergunta de planos, instalação e como funciona, que essas eu domino.';
+ }
+ function responderChat(pergunta){
+  chatBolha(pergunta,'cliente');
+  var p=normSite(pergunta);
+  var consulta=/preco|quanto|funciona|instala|prazo|plano|numero|estoque|painel|pagamento|piloto/.test(p);
+  var dig=chatBolha('','vini digitando');
+  dig.innerHTML='<i></i><i></i><i></i><span class="dig-txt">'+(consulta?'Vini está pesquisando… 🔎':'Vini está digitando…')+'</span>';
+  chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  var t0=Date.now();
+  var hist=Array.prototype.slice.call(chatMsgs.querySelectorAll('.msg')).slice(-9,-1).map(function(m){return {role:m.classList.contains('cliente')?'user':'assistant',content:m.textContent};});
+  fetch('https://meu-funcionario-virtual-api-vini.vercel.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({pergunta:pergunta,nicho:'atendimento virtual com IA no WhatsApp para lojas',loja:'Meu Funcionário Virtual',modoSite:true,historico:hist,base:BASE_SITE})})
+  .then(function(r){return r.json();})
+  .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ dig.remove(); if(d&&d.resposta)chatBolha(d.resposta,'vini'); else chatBolha(bancoSite(p),'vini'); },espera); })
+  .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ dig.remove(); chatBolha(bancoSite(p),'vini'); },espera); });
+ }
+ function abrirChat(){
+  if(chatAberto)return; chatAberto=true;
+  el.classList.add('sumiu'); el.classList.remove('sobe','sobe2');
+  chat.classList.add('aberto');
+  if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou toca num atalho aqui embaixo 👇','vini'); }
+ }
+ function fecharChat(){
+  if(!chatAberto)return; chatAberto=false;
+  chat.classList.remove('aberto'); el.classList.remove('sumiu');
+  aplicar(); definirStatus(); evitarCobertura();
+ }
+ document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
+ chatForm.addEventListener('submit',function(e){ e.preventDefault(); var v=chatInput.value.trim(); if(!v)return; chatInput.value=''; responderChat(v); });
+ chat.querySelectorAll('.vchat-chips button').forEach(function(b){
+  b.addEventListener('click',function(){
+   var a=b.dataset.acao;
+   if(a==='preco')responderChat('Quanto custa o Vini?');
+   else if(a==='funciona')responderChat('Como funciona o Vini?');
+   else if(a==='testar'){ fecharChat(); var t=document.getElementById('testar'); if(t)t.scrollIntoView({behavior:'smooth'}); }
+   else if(a==='luis'){ window.open(WA_LUIS,'_blank'); }
+  });
+ });
+ // Microfone do mini-chat: Web Speech pt-BR, igual ao Testar o Vini (transcreve e envia no fim da frase)
+ var SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(chatMic){
+  if(!SRc){ chatMic.style.display='none'; }
+  else{
+   var recC=null, ouvindoC=false, phC=chatInput.getAttribute('placeholder')||'';
+   function pararMicC(){ ouvindoC=false; chatMic.classList.remove('ouvindo'); chatInput.setAttribute('placeholder',phC); }
+   chatMic.addEventListener('click',function(){
+    if(ouvindoC){ if(recC){try{recC.stop();}catch(e){}} return; }
+    recC=new SRc(); recC.lang='pt-BR'; recC.interimResults=true; recC.maxAlternatives=1;
+    ouvindoC=true; chatMic.classList.add('ouvindo'); chatInput.setAttribute('placeholder','Ouvindo... fala sua pergunta 🎙️');
+    recC.onresult=function(ev){
+     var parcial='', finalTxt='';
+     for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal)finalTxt+=ev.results[i][0].transcript; else parcial+=ev.results[i][0].transcript; }
+     if(finalTxt){ var txt=finalTxt.trim(); pararMicC(); chatInput.value=''; if(txt)responderChat(txt); }
+     else if(parcial){ chatInput.value=parcial; }
+    };
+    recC.onerror=function(ev){ pararMicC(); if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ chatInput.setAttribute('placeholder','Permite o microfone pra falar 🎙️'); setTimeout(function(){ chatInput.setAttribute('placeholder',phC); },3000); } };
+    recC.onend=function(){ pararMicC(); };
+    try{ recC.start(); }catch(e){ pararMicC(); }
+   });
+  }
  }
 })();
 </script>
