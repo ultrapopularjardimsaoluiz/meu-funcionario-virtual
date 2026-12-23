@@ -187,15 +187,16 @@ body{padding-top:124px}
 .vini-flutuante.sumiu{display:none}
 .vini-flutuante.com-chat{z-index:90}
 .vini-flutuante #viniStatus.largo{max-width:min(230px,60vw)}
-.vchat{position:fixed;right:12px;bottom:12px;z-index:80;width:min(92vw,360px);height:min(72vh,540px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
+.vchat{position:fixed;left:8px;right:8px;bottom:8px;z-index:80;width:auto;height:94vh;height:min(94dvh,860px);display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(6,40,110,.4);overflow:hidden;border:1px solid #dcebfd}
 .vchat.aberto{display:flex}
+@media (min-width:768px){.vchat{left:auto;width:460px;right:16px;bottom:16px;height:min(88vh,780px);height:min(88dvh,780px)}}
 .vchat-topo{background:linear-gradient(180deg,#1a74e8,#084fae);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
 .vchat-topo img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff;flex:none}
 .vchat-topo .t{flex:1;min-width:0}
 .vchat-topo .t b{display:block;font-size:.98rem;line-height:1.15}
 .vchat-topo .t span{font-size:.76rem;opacity:.92}
 .vchat-fechar{background:rgba(255,255,255,.18);color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;flex:none;font-family:inherit}
-.vchat-msgs{flex:1;overflow-y:auto;padding:14px 12px;background:#eef4fb}
+.vchat-msgs{flex:1;min-height:0;overflow-y:auto;padding:16px 12px 20px;background:#eef4fb;overscroll-behavior:contain}
 .vchat-msgs .msg{opacity:1;transform:none;box-shadow:0 2px 8px rgba(10,60,140,.08);white-space:pre-wrap}
 .vchat-msgs .digitando{display:block;width:auto}
 .vchat-msgs .dig-txt{font-size:.82rem;font-weight:600;color:#527a46;margin-left:6px;vertical-align:middle}
@@ -700,9 +701,16 @@ document.querySelectorAll('.montar').forEach(function(b){
   'GARANTIA: se a Meta não aprovar a conexão, o valor da instalação (R$ 297) é devolvido 100%. Os dados da loja são da loja.',
   'PAINEL: o lojista acompanha pelo celular os pedidos (Novo, Separando, Concluído), as vendas do dia, a meta do mês, o estoque e o que está faltando pra pedir.'
  ].join('\n');
+ function rolarFimChat(){
+  // ultima mensagem SEMPRE inteira na tela: rola pro fim agora, no proximo frame
+  // (depois que bolhas/imagens assentam) e num reforco curto
+  chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  requestAnimationFrame(function(){ chatMsgs.scrollTop=chatMsgs.scrollHeight; });
+  setTimeout(function(){ chatMsgs.scrollTop=chatMsgs.scrollHeight; },60);
+ }
  function chatBolha(texto,quem){
   var d=document.createElement('div'); d.className='msg '+quem; d.textContent=texto;
-  chatMsgs.appendChild(d); chatMsgs.scrollTop=chatMsgs.scrollHeight; return d;
+  chatMsgs.appendChild(d); rolarFimChat(); return d;
  }
  function normSite(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
  var BANCO_SITE=[
@@ -739,7 +747,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   var dig=chatBolha('','vini digitando');
   dig.innerHTML='<i></i><i></i><i></i><span class="dig-txt">'+(consulta?'Vini está pesquisando… 🔎':'Vini está digitando…')+'</span>';
   est.appendChild(av); est.appendChild(dig); chatMsgs.appendChild(est);
-  chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  rolarFimChat();
   if(topoImg)topoImg.src=consulta?'poses/vini-pensando.webp':'poses/vini-falando.webp';
   // e o Vini FLUTUANTE (fora da caixa, acima do chat) trabalha junto: pose + selo de estado
   pose(consulta?'pensando':'notebook');
@@ -754,10 +762,11 @@ document.querySelectorAll('.montar').forEach(function(b){
     dig.innerHTML='<span class="dig-txt">Anotado! 🎉</span>';
     if(topoImg)topoImg.src='poses/vini-comemorando.webp';
     pose('comemorando'); status.textContent='Anotado! 🎉'; el.classList.add('pulsa');
-    chatMsgs.scrollTop=chatMsgs.scrollHeight;
+    rolarFimChat();
     setTimeout(function(){ est.remove(); el.classList.remove('pulsa'); if(topoImg)topoImg.src='poses/vini-acenando.webp'; if(chatAberto){ pose('acenando'); status.textContent='Vini · conversando com você 💬'; } },1400);
    } else {
     est.remove(); if(topoImg)topoImg.src='poses/vini-acenando.webp';
+    rolarFimChat();
     if(chatAberto){ pose('acenando'); status.textContent='Vini · conversando com você 💬'; }
    }
   }
@@ -780,10 +789,13 @@ document.querySelectorAll('.montar').forEach(function(b){
   var visH=vv?vv.height:H, visBottom=vv?(vv.offsetTop+vv.height):H;
   var kb=Math.max(0,H-visBottom); // altura ocupada pelo teclado
   var topoH=el.offsetHeight+16; // Vini fixo no topo: a caixa do chat nunca sobe pra debaixo dele
-  var altChat=kb>60?Math.max(230,visH-150):Math.min(Math.round(H*0.72),540);
-  altChat=Math.min(altChat,Math.max(200,visH-topoH-10));
+  // Conversa protagonista, estilo WhatsApp: a caixa ocupa quase toda a area
+  // visivel abaixo do Vini (e acima do teclado, quando ele esta aberto) —
+  // nada de caixinha baixa cortando as respostas no meio.
+  var altChat=Math.max(260,visBottom-topoH-16);
   chat.style.height=altChat+'px';
-  chat.style.bottom=(kb+12)+'px'; // caixa logo acima do teclado; o Vini continua no topo, visivel e trabalhando
+  chat.style.bottom=(kb+8)+'px'; // caixa logo acima do teclado; o Vini continua no topo, visivel e trabalhando
+  rolarFimChat(); // redimensionou: a ultima mensagem continua inteira na tela
  }
  if(window.visualViewport){
   window.visualViewport.addEventListener('resize',ajustarComChat);
@@ -802,6 +814,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   chat.classList.add('aberto');
   ajustarComChat();
   if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou abre as 💬 Perguntas frequentes aqui embaixo 👇','vini'); }
+  rolarFimChat();
  }
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
