@@ -223,6 +223,15 @@ body{padding-top:124px}
 .vchat-form button:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 1px 0 #063a7d,0 4px 8px rgba(11,94,215,.28)}
 .vchat-form button.mic{background:linear-gradient(180deg,#ffffff,#eaf3ff);border-color:#cfe4ff;font-size:1.2rem;text-shadow:none;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 8px 14px rgba(11,94,215,.15)}
 .vchat-form button.mic.ouvindo{background:#e33d2e;animation:micPulso 1s ease-in-out infinite}
+/* ===== Mini-chat com TECLADO ABERTO no celular (pedido do Luis 23/12 13:54): so a caixa muda, o Vini flutuante nao ===== */
+.vchat.teclado .vchat-topo{padding:5px 10px;gap:8px}
+.vchat.teclado .vchat-topo img{width:28px;height:28px}
+.vchat.teclado .vchat-topo .t b{font-size:.92rem}
+.vchat.teclado .vchat-topo .t span{display:none}
+.vchat.teclado .vchat-fechar{width:28px;height:28px;font-size:14px}
+.vchat.teclado .vchat-perguntas{display:none}
+.vchat.teclado .vchat-msgs{padding:10px 10px 12px}
+.vchat.teclado .vchat-form{padding:8px 10px}
 </style>
 </head>
 <body>
@@ -815,8 +824,16 @@ document.querySelectorAll('.montar').forEach(function(b){
    var topoH=el.offsetHeight+12; // Vini no topo da area visivel: a caixa nunca sobe pra debaixo dele
    var g=geometriaChat(visTop,visH,topoH);
    el.style.top=g.viniTop+'px'; // Vini acompanha o topo VISIVEL (nao some com o pan do teclado)
+   // Teclado aberto = area visivel bem menor que a janela (pedido do Luis 23/12
+   // 13:54): SO a caixa muda — ganha a classe .teclado (cabecalho compacto de
+   // uma linha, botao Perguntas frequentes some, mensagens com todo o resto) e
+   // o fim da caixa encosta EXATO no fim da area visivel: campo colado logo
+   // acima do teclado, sem faixa branca no meio. Teclado fechou, a classe sai
+   // e a caixa volta ao tamanho normal sozinha.
+   var teclado=(window.innerHeight-visH)>120;
+   chat.classList.toggle('teclado',teclado);
    chat.style.top=g.chatTop+'px';
-   chat.style.height=g.chatAlt+'px';
+   chat.style.height=(g.chatAlt+(teclado?8:0))+'px';
    chat.style.bottom='auto'; // quem manda e top+altura pela area visivel
    rolarFimChat(); // redimensionou: a ultima mensagem continua inteira na tela
   });
@@ -843,7 +860,7 @@ document.querySelectorAll('.montar').forEach(function(b){
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
   fecharChatPerguntas();
-  chat.classList.remove('aberto'); el.classList.remove('com-chat');
+  chat.classList.remove('aberto','teclado'); el.classList.remove('com-chat');
   el.style.bottom=''; el.style.top=''; chat.style.bottom=''; chat.style.height=''; chat.style.top='';
   aplicar(); definirStatus(); evitarCobertura();
  }
