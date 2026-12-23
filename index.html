@@ -207,6 +207,10 @@ video.pose{border-radius:22px;box-shadow:0 14px 32px rgba(10,47,110,.15)}
 .teste-chat .estado-vini .msg{margin-bottom:0}
 .teste-chat .estado-vini.celebra img{animation:viniPulsa .9s ease-in-out 2}
 @media (prefers-reduced-motion:reduce){.vchat-msgs .estado img,.teste-chat .estado-vini img{animation:none}}
+.vchat-perguntas{padding:8px 10px;background:#fff;border-top:1px solid #e3edf9}
+.vchat-perguntas .perguntas-btn{padding:9px 14px;font-size:.9rem}
+.vchat-perguntas .vchat-chips{border-top:0;padding:8px 0 0}
+.vchat-perguntas .vchat-chips[hidden]{display:none}
 .vchat-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fff;border-top:1px solid #e3edf9}
 .vchat-chips button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:700;font-size:.8rem;padding:7px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
 .vchat-chips button:active{background:#eaf3ff}
@@ -558,11 +562,17 @@ document.querySelectorAll('.montar').forEach(function(b){
   <button class="vchat-fechar" id="viniChatFechar" aria-label="Fechar conversa">✕</button>
  </div>
  <div class="vchat-msgs" id="viniChatMsgs"></div>
- <div class="vchat-chips">
-  <button type="button" data-acao="preco">💰 Quanto custa?</button>
-  <button type="button" data-acao="funciona">🗺️ Como funciona?</button>
-  <button type="button" data-acao="testar">🧪 Quero testar</button>
-  <button type="button" data-acao="luis">💬 Falar com o Luis</button>
+ <div class="vchat-perguntas">
+  <button type="button" class="perguntas-btn" id="viniChatPerguntasBtn" aria-expanded="false" aria-controls="viniChatChips">
+   <span>💬 Perguntas frequentes</span>
+   <span class="ramo-seta" aria-hidden="true">▾</span>
+  </button>
+  <div class="vchat-chips" id="viniChatChips" hidden>
+   <button type="button" data-acao="preco">💰 Quanto custa?</button>
+   <button type="button" data-acao="funciona">🗺️ Como funciona?</button>
+   <button type="button" data-acao="testar">🧪 Quero testar</button>
+   <button type="button" data-acao="luis">💬 Falar com o Luis</button>
+  </div>
  </div>
  <form class="vchat-form" id="viniChatForm">
   <input id="viniChatInput" type="text" placeholder="Pergunta pro Vini..." autocomplete="off" maxlength="300">
@@ -789,18 +799,24 @@ document.querySelectorAll('.montar').forEach(function(b){
   pose('acenando'); status.classList.remove('largo'); status.textContent='Vini · conversando com você 💬';
   chat.classList.add('aberto');
   ajustarComChat();
-  if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou toca num atalho aqui embaixo 👇','vini'); }
+  if(!chatSaudou){ chatSaudou=true; chatBolha('Oi! Eu sou o Vini 😊 Posso te explicar os planos e preços, como funciona a instalação (dá pra fazer remota!) e a fase piloto. Pergunta aí — ou abre as 💬 Perguntas frequentes aqui embaixo 👇','vini'); }
  }
  function fecharChat(){
   if(!chatAberto)return; chatAberto=false;
+  fecharChatPerguntas();
   chat.classList.remove('aberto'); el.classList.remove('com-chat');
   el.style.bottom=''; chat.style.bottom=''; chat.style.height='';
   aplicar(); definirStatus(); evitarCobertura();
  }
  document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
  chatForm.addEventListener('submit',function(e){ e.preventDefault(); var v=chatInput.value.trim(); if(!v)return; chatInput.value=''; responderChat(v); });
+ var chatChips=document.getElementById('viniChatChips'), chatPergBtn=document.getElementById('viniChatPerguntasBtn');
+ function fecharChatPerguntas(){ if(chatChips)chatChips.hidden=true; if(chatPergBtn){ chatPergBtn.classList.remove('aberto'); chatPergBtn.setAttribute('aria-expanded','false'); } }
+ function alternarChatPerguntas(){ if(!chatChips)return; var abrir=chatChips.hidden; chatChips.hidden=!abrir; if(chatPergBtn){ chatPergBtn.classList.toggle('aberto',abrir); chatPergBtn.setAttribute('aria-expanded',abrir?'true':'false'); } }
+ if(chatPergBtn)chatPergBtn.addEventListener('click',alternarChatPerguntas);
  chat.querySelectorAll('.vchat-chips button').forEach(function(b){
   b.addEventListener('click',function(){
+   fecharChatPerguntas();
    var a=b.dataset.acao;
    if(a==='preco')responderChat('Quanto custa o Vini?');
    else if(a==='funciona')responderChat('Como funciona o Vini?');
