@@ -6,7 +6,7 @@
 // WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN. Nenhum segredo no código.
 const { gerarResposta } = require('./_vini');
 
-const GRAPH_VERSAO = 'v21.0';
+const GRAPH_VERSAO = 'v25.0';
 const LIMITE_DIA = 15;              // mesmo espírito do /api/chat: 15 msgs/dia por pessoa
 const MAX_ENTRADA = 500;            // caracteres aceitos da mensagem do cliente
 const MAX_RESPOSTA = 1000;          // caracteres da resposta (WhatsApp aceita até 4096)
