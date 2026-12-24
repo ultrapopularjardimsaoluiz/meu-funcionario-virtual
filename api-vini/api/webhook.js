@@ -43,6 +43,7 @@ async function enviarWhatsApp(para, texto) {
     return false;
   }
   try {
+    console.log('[webhook] DEBUG tokenLen=' + String(token||'').length + ' ini=' + String(token||'').slice(0,6) + ' fim=' + String(token||'').slice(-4) + ' phoneId=' + phoneId);
     const r = await fetch('https://graph.facebook.com/' + GRAPH_VERSAO + '/' + phoneId + '/messages', {
       method: 'POST',
       headers: {
@@ -62,8 +63,8 @@ async function enviarWhatsApp(para, texto) {
       console.error('[webhook] Graph API respondeu ' + r.status + ': ' + detalhe.slice(0, 300));
       return false;
     }
-    const tok = token || '';
-    console.log('[webhook] ENVIO OK tokenLen=' + tok.length + ' tokenIni=' + tok.slice(0, 6) + ' tokenFim=' + tok.slice(-4) + ' phoneId=' + phoneId);
+    const corpo = await r.text().catch(() => '');
+    console.log('[webhook] ENVIO RESPOSTA META: ' + corpo.slice(0, 300));
     return true;
   } catch (e) {
     console.error('[webhook] Falha ao enviar pelo Graph API:', e && e.message);
