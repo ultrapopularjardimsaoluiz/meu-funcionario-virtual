@@ -39,7 +39,7 @@ async function enviarWhatsApp(para, texto) {
   const token = process.env.WHATSAPP_TOKEN;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   if (!token || !phoneId) {
-    console.error('[webhook] WHATSAPP_TOKEN ou WHATSAPP_PHONE_NUMBER_ID ausente — resposta não enviada.');
+    console.error('[webhook] WHATSAPP_TOKEN ou WHATSAPP_PHONE_NUMBER_ID ausente — resposta não enviada. tokenExiste=' + !!token + ' phoneIdExiste=' + !!phoneId);
     return false;
   }
   try {
@@ -62,6 +62,8 @@ async function enviarWhatsApp(para, texto) {
       console.error('[webhook] Graph API respondeu ' + r.status + ': ' + detalhe.slice(0, 300));
       return false;
     }
+    const tok = token || '';
+    console.log('[webhook] ENVIO OK tokenLen=' + tok.length + ' tokenIni=' + tok.slice(0, 6) + ' tokenFim=' + tok.slice(-4) + ' phoneId=' + phoneId);
     return true;
   } catch (e) {
     console.error('[webhook] Falha ao enviar pelo Graph API:', e && e.message);
