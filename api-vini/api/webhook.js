@@ -82,10 +82,11 @@ async function responderMensagem(de, textoCliente) {
   try {
     resposta = await gerarResposta({
       pergunta: String(textoCliente).slice(0, MAX_ENTRADA),
-      nicho: 'comércio em geral',
-      loja: 'Loja Exemplo — demonstração do Meu Funcionário Virtual',
+      nicho: 'perfumaria',
+      loja: 'Inspired Fragrâncias (loja de teste)',
       base: BASE_DEMO,
-      historico
+      historico,
+      catalogoInspired: true
     });
   } catch (e) {
     console.error('[webhook] IA falhou para ' + de + ':', e && e.message);

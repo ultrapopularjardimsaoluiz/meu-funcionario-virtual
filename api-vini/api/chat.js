@@ -26,12 +26,12 @@ module.exports = async (req, res) => {
   else if (h.n >= LIMITE) return res.status(429).json({ erro: 'limite', limite: LIMITE });
   else h.n++;
 
-  const { pergunta, nicho, loja, base, historico, contextoLoja, modoSite } = req.body || {};
+  const { pergunta, nicho, loja, base, historico, contextoLoja, modoSite, catalogoInspired } = req.body || {};
   if (!pergunta || String(pergunta).length > 300) return res.status(400).json({ erro: 'pergunta' });
   if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ erro: 'sem-chave' });
 
   try {
-    const texto = await gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite });
+    const texto = await gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite, catalogoInspired });
     return res.status(200).json({ resposta: texto });
   } catch (e) {
     return res.status(502).json({ erro: 'ia' });

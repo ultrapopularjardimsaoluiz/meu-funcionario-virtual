@@ -4,7 +4,132 @@
 // Chave somente na env var OPENROUTER_API_KEY (Vercel). Arquivo com "_" na
 // frente não vira rota na Vercel.
 
-function montarSystem({ nicho, loja, base, contextoLoja, modoSite }) {
+
+/* ===== Catalogo Inspired Fragrancias (108 perfumes + piramides) =====
+   Fonte: site inspiredfragrancias.com.br (FEM/MASC/UNI + PIRAMIDES).
+   Linha: CODIGO Nome da referencia [F/M/U preco] saida | coracao | fundo.
+   F=feminino, M=masculino, U=compartilhavel; 150* = premium R$ 150; demais R$ 120.
+   Atualizar quando o catalogo do site mudar. */
+const CATALOGO_INSPIRED = `N01 Good Girl [F 120] Amêndoa, café, bergamota e limão | Tuberosa, jasmim sambac, flor de laranjeira, íris e rosa búlgara | Fava tonka, cacau, baunilha, praliné, sândalo e patchouli
+N02 Ange ou Démon [F 120] Açafrão, tomilho e tangerina | Lírio, ylang-ylang e orquídea | Baunilha, fava tonka, jacarandá brasileiro e musgo de carvalho
+N03 The One [F 120] Pêssego, lichia, tangerina e bergamota | Lírio, jasmim, lírio-do-vale e ameixa | Baunilha, âmbar, almíscar e vetiver
+N04 Lady Million [F 120] Néroli, laranja amarga e framboesa | Jasmim, gardênia e flor de laranjeira | Mel, âmbar e patchouli
+N05 Chloé Signature [F 120] Peônia, lichia e frésia | Rosa, lírio-do-vale e magnólia | Cedro e âmbar
+N06 Light Blue [F 120] Limão siciliano, maçã, cedro e campânula | Bambu, jasmim e rosa branca | Cedro, almíscar e âmbar
+N07 Idôle [F 120] Bergamota, pera e pimenta rosa | Jasmim e rosa | Almíscar branco, baunilha e cedro
+N08 Chanel Nº5 [F 120] Aldeídos, ylang-ylang, néroli, bergamota e pêssego | Íris, jasmim, rosa e lírio-do-vale | Sândalo, musgo de carvalho, baunilha, patchouli e vetiver
+N09 Amor Amor [F 120] Groselha preta, tangerina, laranja, toranja e bergamota | Jasmim, rosa, lírio-do-vale, lírio e damasco | Baunilha, âmbar, fava tonka, almíscar e cedro
+N11 Midnight Fantasy [F 120] Cereja ácida, ameixa e framboesa | Orquídea, frésia e íris | Baunilha, almíscar e âmbar
+N12 Flower by Kenzo [F 120] Rosa búlgara, espinheiro, groselha preta e tangerina | Violeta de Parma, rosa, opoponax e jasmim | Almíscar branco, baunilha e incenso
+N13 Gabriela Sabatini [F 120] Tangerina, néroli, flor de laranjeira, bergamota e aldeídos | Jasmim, tuberosa, lírio-do-vale, madressilva e rosa | Sândalo, almíscar, âmbar, baunilha e fava tonka
+N14 Angel [F 120] Algodão-doce, coco, bergamota, abacaxi e tangerina | Mel, amora, frutas vermelhas, ameixa e damasco | Patchouli, chocolate, caramelo, baunilha e fava tonka
+N15 J’Adore [F 120] Magnólia, bergamota, tangerina, melão e pêssego | Jasmim, rosa, lírio-do-vale, orquídea e ameixa | Almíscar, baunilha, amora e cedro
+N16 Olympéa [F 120] Tangerina verde, jasmim aquático e flor de gengibre | Sal e baunilha | Âmbar cinzento, cashmeran e sândalo
+N17 212 VIP Rosé [F 120] Champanhe rosé e pimenta rosa | Flor de pêssego e rosa | Almíscar branco e notas amadeiradas
+N18 Candy [F 120] Caramelo | Notas atalcadas e almíscar | Benjoim e baunilha
+N19 La Vie Est Belle [F 120] Groselha preta e pera | Íris, jasmim e flor de laranjeira | Praliné, baunilha, patchouli e fava tonka
+N20 Fantasy [F 120] Kiwi, lichia e marmelo | Cupcake, chocolate branco, orquídea e jasmim | Almíscar e íris
+N21 Scandal [F 120] Laranja sanguínea e tangerina | Mel, gardênia, flor de laranjeira, jasmim e pêssego | Cera de abelha, caramelo, patchouli e alcaçuz
+N22 Coco Mademoiselle [F 120] Laranja, tangerina, flor de laranjeira e bergamota | Mimosa, jasmim, rosa turca e ylang-ylang | Fava tonka, patchouli, opoponax, baunilha, vetiver e almíscar branco
+N23 L’Interdit [F 120] Pera e bergamota | Flor de laranjeira, jasmim e tuberosa | Vetiver, patchouli e ambroxan
+N24 Aura Mugler [F 120] Folha de ruibarbo e bergamota | Notas verdes, flor de laranjeira, ylang-ylang e pera | Baunilha bourbon, notas amadeiradas, âmbar, sândalo e cumarina
+N53 212 Sexy Woman [F 120] Pimenta rosa, tangerina e bergamota | Gardênia, algodão-doce e flores | Baunilha, almíscar, sândalo e caramelo
+N58 Rouge Royal [F 120] Morango, groselha preta e lima | Ylang-ylang, jasmim e lírio-do-vale | Musgo de carvalho e opoponax
+N59 Hypnôse [F 120] Flor de maracujá | Jasmim e gardênia | Baunilha e vetiver
+N60 Miss Dior Chérie [F 120] Morango, cereja, abacaxi e tangerina | Pipoca, caramelo, rosa, jasmim e violeta | Patchouli, almíscar e âmbar
+N61 Marina de Bourbon [F 120] Cassis, melancia e limão | Maracujá, ylang-ylang e jasmim | Frutas exóticas, baunilha, pêssego e framboesa
+N62 Amarige [F 120] Flor de laranjeira, pêssego, ameixa, néroli e tangerina | Tuberosa, mimosa, gardênia, ylang-ylang, jasmim e rosa | Sândalo, âmbar, baunilha, almíscar, fava tonka e cedro
+N63 Libre [F 120] Lavanda, tangerina, groselha preta e petitgrain | Lavanda, flor de laranjeira e jasmim | Baunilha de Madagascar, almíscar, cedro e âmbar cinzento
+N64 La Nuit Trésor [F 120] Pera, tangerina e bergamota | Rosa negra, orquídea de baunilha e morango | Praliné, lichia, baunilha, patchouli, café e incenso
+N65 Sí [F 120] Groselha preta | Frésia e rosa de maio | Baunilha, patchouli, âmbar e notas amadeiradas
+N71 Code Femme [F 120] Laranja italiana, laranja amarga e jasmim | Flor de laranjeira, jasmim sambac e gengibre | Mel, baunilha e sândalo
+N72 Euphoria [F 120] Romã, caqui e notas verdes | Orquídea negra, lótus e champaca | Mogno, âmbar, violeta negra e chantilly
+N73 My Way [F 120] Flor de laranjeira e bergamota | Tuberosa e jasmim | Baunilha, almíscar branco e cedro
+N74 212 NYC Feminino [F 120] Flor de laranjeira, flor de cacto, bergamota e tangerina | Lírio, frésia, gardênia, jasmim, camélia branca, lírio-do-vale, rosa e peônia | Almíscar e sândalo
+N77 White Patchouli [F 120] Flores brancas, coentro, peônia e bergamota | Ambrette, rosa e jasmim | Patchouli, notas amadeiradas e incenso
+N78 Eternity [F 120] Tangerina, frésia e sálvia | Lírio-do-vale, narciso, jasmim e rosa | Sândalo, almíscar, âmbar e patchouli
+N82 Angel Elixir [F 120] Pimenta rosa | Jasmim sambac, ylang-ylang, flor de laranjeira e sândalo | Baunilha bourbon e amberwood
+N83 Burberry Her [F 120] Morango, framboesa, amora, cereja ácida, groselha preta, tangerina e limão | Violeta e jasmim | Almíscar, baunilha, cashmeran, âmbar e patchouli
+N87 Scandal Le Parfum [F 120] Jasmim | Caramelo e sal | Baunilha
+N92 Valaya [F 120] Aldeídos, pêssego branco, bergamota e tangerina | Flor de laranjeira e lírio-do-vale | Almíscar, ambroxan e baunilha
+N93 Poppy & Barley [F 120] Groselha preta, figo e folha de violeta | Papoula, trigo e notas atalcadas | Cevada, almíscar branco e farelo
+N94 La Belle Jean Paul [F 120] Pera e bergamota | Notas florais e couro | Baunilha, vetiver, âmbar e almíscar
+N97 Le Male Feminino [F 120] sem pirâmide cadastrada
+N98 Burberry Her Elixir [F 120] Morango e amora | Jasmim | Baunilha, âmbar e sândalo
+N101 English Pear & Freesia [F 120] Pera e melão | Frésia e rosa | Almíscar, patchouli, ruibarbo e âmbar
+N102 Yara Lattafa [F 120] Orquídea, heliotrópio e tangerina | Acorde gourmand e frutas tropicais | Baunilha, almíscar e sândalo
+N103 Yara Elixir Lattafa [F 120] Morango com marshmallow e groselha preta | Jasmim e flor de laranjeira | Baunilha, caramelo, âmbar e almíscar
+N107 Delina [F 150*] Lichia, ruibarbo, bergamota e noz-moscada | Rosa turca, peônia, petalia e baunilha | Cashmeran, cedro, vetiver haitiano e incenso
+N10 Le Male [M 120] Lavanda, hortelã, cardamomo, bergamota e artemísia | Canela, flor de laranjeira e cominho | Baunilha, fava tonka, âmbar, sândalo e cedro
+N25 Creed Aventus [M 120] Bergamota, groselha preta, maçã, limão e pimenta rosa | Abacaxi, patchouli e jasmim marroquino | Bétula, almíscar, musgo de carvalho, ambroxan e cedro
+N26 Stronger With You [M 120] Cardamomo, pimenta rosa, folha de violeta e tangerina | Sálvia e canela | Castanha, baunilha, fava tonka e âmbar
+N27 Ferrari Black [M 120] Maçã vermelha, ameixa, lima e bergamota | Canela, jasmim, cardamomo e rosa | Baunilha, âmbar, cedro e almíscar
+N28 Acqua di Giò [M 120] Lima, limão, bergamota, jasmim, laranja, tangerina e néroli | Notas marinhas, calone, alecrim, pêssego, frésia, jacinto, coentro, noz-moscada e rosa | Almíscar branco, cedro, musgo de carvalho, patchouli e âmbar
+N29 One Million [M 120] Toranja, hortelã e tangerina sanguínea | Rosa, canela e notas especiadas | Couro, notas amadeiradas, âmbar e patchouli
+N30 212 Men NYC [M 120] Notas verdes, toranja, especiarias, bergamota, lavanda e petitgrain | Gengibre, gardênia, violeta e sálvia | Almíscar, sândalo, incenso, vetiver, madeira de guaiaco e ládano
+N31 Explorer [M 120] Bergamota, pimenta rosa e sálvia | Vetiver do Haiti e couro | Ambroxan, patchouli e cacau
+N32 Invictus [M 120] Toranja, notas marinhas e tangerina | Folha de louro e jasmim | Madeira de guaiaco, musgo de carvalho, patchouli e âmbar cinzento
+N33 Phantom [M 120] Lavanda e limão | Lavanda, maçã, fumaça e patchouli | Baunilha, lavanda e vetiver
+N34 Versace Eros [M 120] Hortelã, maçã verde e limão | Fava tonka, ambroxan e gerânio | Baunilha de Madagascar, vetiver, musgo de carvalho e cedro
+N35 Versace Eros Flame [M 120] Tangerina, limão, pimenta preta e alecrim | Pimenta, gerânio e rosa | Baunilha, fava tonka, sândalo, patchouli e musgo de carvalho
+N36 Versace Pour Homme [M 120] Néroli, bergamota, limão e laranja amarga | Jacinto, cedro e sálvia | Fava tonka, almíscar e âmbar
+N37 Bleu de Chanel [M 120] Toranja, limão, hortelã e pimenta rosa | Gengibre, noz-moscada, jasmim e Iso E Super | Incenso, sândalo, cedro, vetiver, patchouli, ládano e almíscar branco
+N38 Bvlgari Man [M 120] Folha de violeta, lótus, bergamota e pera branca | Vetiver, notas amadeiradas, madeira de cashmere, sândalo, âmbar e cipriol | Mel branco, almíscar, benjoim e fava tonka
+N39 Sauvage [M 120] Bergamota da Calábria e pimenta | Pimenta de Sichuan, lavanda, pimenta rosa, vetiver, patchouli, gerânio e elemi | Ambroxan, cedro e ládano
+N40 Scandal Pour Homme [M 120] Tangerina e sálvia esclareia | Caramelo e fava tonka | Vetiver
+N41 Azzaro Wanted [M 120] Limão, gengibre e cardamomo | Hortelã e cipreste | Vetiver, cedro e fava tonka
+N43 The One for Men [M 120] Toranja, coentro e manjericão | Gengibre, cardamomo e flor de laranjeira | Âmbar, tabaco e cedro
+N44 Fierce [M 120] Limão, laranja, cardamomo e abeto | Jasmim e lírio-do-vale | Almíscar, musgo de carvalho, vetiver e sândalo
+N45 Ultra Male [M 120] Pera, lavanda, hortelã, bergamota e limão | Canela, sálvia e cominho | Baunilha negra, fava tonka, âmbar e cedro
+N46 212 VIP Men [M 120] Lima, maracujá, pimenta preta e gengibre | Vodca, gim, hortelã e especiarias | Âmbar e couro
+N47 Allure Homme Sport [M 120] Laranja, notas marinhas, aldeídos e tangerina sanguínea | Pimenta, néroli e cedro | Baunilha, fava tonka, almíscar branco, âmbar, vetiver e resina de elemi
+N48 Boss Bottled [M 120] Maçã, ameixa, limão, bergamota, musgo de carvalho e gerânio | Canela, mogno e cravo | Baunilha, sândalo, vetiver, cedro e oliveira
+N49 Bad Boy [M 120] Pimenta preta, bergamota e pimenta branca | Sálvia e cedro | Fava tonka, cacau e amberwood
+N50 Animale for Men [M 120] Limão, néroli e frésia | Lavanda, bagas de zimbro e gerânio | Couro, musgo de carvalho e vetiver
+N51 Polo Blue [M 120] Melão, pepino e tangerina | Manjericão, sálvia e gerânio | Almíscar, notas amadeiradas e camurça
+N52 Armani Code [M 120] Limão e bergamota | Anis-estrelado, flor de oliveira e madeira de guaiaco | Couro, fava tonka e tabaco
+N54 Fuel For Life [M 120] Anis e toranja | Framboesa e lavanda | Notas amadeiradas secas e heliotrópio
+N55 Armani Code Absolu [M 120] Tangerina verde e maçã | Noz-moscada, flor de laranjeira e sementes de cenoura | Baunilha, fava tonka, camurça e notas amadeiradas
+N56 212 VIP Black [M 120] Absinto, anis e funcho | Lavanda | Baunilha negra e almíscar
+N57 Bvlgari Man in Black [M 120] Rum e especiarias | Tuberosa, íris e couro | Fava tonka, benjoim e madeira de guaiaco
+N66 Fahrenheit [M 120] Lavanda, tangerina, bergamota e limão | Noz-moscada, folha de violeta, cedro e sândalo | Couro, vetiver, patchouli, almíscar e âmbar
+N67 Lacoste Blanc [M 120] Toranja, cardamomo e alecrim | Ylang-ylang e tuberosa | Camurça, cedro, couro e vetiver
+N68 D&G Pour Homme [M 120] Lavanda, limão, bergamota, sálvia, estragão, néroli, tangerina e laranja | Pimenta, canela, coentro, gerânio, violeta, jasmim e rosa | Tabaco, fava tonka, sândalo, almíscar, cedro, âmbar, cumarina e íris
+N69 Hacivat [M 120] Abacaxi, toranja e bergamota | Jasmim, patchouli e cedro | Musgo de carvalho, notas amadeiradas e sândalo
+N70 Spicebomb [M 120] Pimenta rosa, elemi, toranja e bergamota | Canela, açafrão e páprica | Tabaco, baunilha e couro
+N79 Terre d’Hermès [M 120] Laranja e toranja | Pimenta, gerânio e sílex | Vetiver, cedro, patchouli e benjoim
+N80 Armani Code Profumo [M 120] Tangerina, maçã verde e cardamomo | Flor de laranjeira, lavanda e noz-moscada | Fava tonka, âmbar e couro
+N81 Individuel [M 120] Alecrim, abacaxi, coentro, canela, lavanda, zimbro, hortelã, bergamota e cardamomo | Flor de laranjeira, violeta, jasmim e gerânio | Sândalo, âmbar, patchouli, almíscar, framboesa, baunilha, chocolate amargo, musgo de carvalho e vetiver
+N85 Light Blue Pour Homme [M 120] Toranja, bergamota, tangerina siciliana e zimbro | Alecrim, jacarandá brasileiro e pimenta | Almíscar, musgo de carvalho e incenso
+N86 Le Male Elixir [M 120] Lavanda e hortelã | Baunilha e benjoim | Mel, fava tonka e tabaco
+N88 Ani [M 120] Bergamota, notas verdes, gengibre azul e pimenta rosa | Groselha preta, rosa turca e cardamomo | Baunilha, benjoim, patchouli, cedro, sândalo, almíscar e âmbar cinzento
+N89 Layton [M 120] Maçã, lavanda, bergamota e tangerina | Gerânio, violeta e jasmim | Baunilha, cardamomo, sândalo, pimenta, patchouli e madeira de guaiaco
+N91 Asad [M 120] Pimenta preta, tabaco e abacaxi | Patchouli, café e íris | Âmbar, baunilha, benjoim e notas amadeiradas secas
+N95 Althaïr [M 150*] Canela, flor de laranjeira, cardamomo e bergamota | Baunilha bourbon e elemi | Praliné, almíscar, madeira de guaiaco e fava tonka
+N96 CH Men [M 120] Grama, bergamota e toranja | Notas amadeiradas, noz-moscada, violeta, açafrão e jasmim | Couro, baunilha, camurça, âmbar, sândalo, musgo de carvalho e vetiver
+N100 Asad Bourbon [M 120] Lavanda, mirabela e pimenta rosa | Cacau, noz-moscada e davana | Baunilha bourbon, âmbar e vetiver
+N104 Allure Homme Edition Blanche [M 120] Limão siciliano, bergamota da Calábria e pimenta rosa | Sândalo e gengibre | Baunilha de Madagascar, fava tonka, vetiver do Taiti, cedro, almíscar e âmbar
+N106 Le Male Le Parfum [M 120] Cardamomo | Lavanda e íris | Baunilha, notas orientais e amadeiradas
+N108 My Self [M 120] Bergamota da Calábria e bergamota verde | Flor de laranjeira tunisiana | Ambrofix, patchouli e madeiras ambaradas
+N42 CK One [U 120] Bergamota, cardamomo, abacaxi, papaia, tangerina e limão | Jasmim, violeta, rosa, noz-moscada e lírio-do-vale | Âmbar, almíscar, cedro, sândalo e musgo de carvalho
+N75 Tobacco Vanille [U 120] Folha de tabaco e especiarias | Baunilha, cacau, fava tonka e flor de tabaco | Frutas secas e notas amadeiradas
+N76 Neroli Portofino [U 120] Bergamota, limão, tangerina, lavanda, murta e alecrim | Flor de laranjeira, jasmim e néroli | Âmbar e almíscar
+N84 CK Be [U 120] Lavanda, bergamota, hortelã, zimbro e tangerina | Magnólia, jasmim, frésia e pêssego | Almíscar, sândalo, cedro, baunilha e âmbar
+N90 Baccarat Rouge 540 [U 150*] Açafrão e jasmim | Amberwood e âmbar cinzento | Resina de abeto e cedro
+N99 Sospiro Vibrato [U 150*] Toranja, bergamota, tangerina, gengibre e alecrim | Magnólia, rosa damascena e madeira loira | Vetiver, patchouli, sândalo, almíscar, âmbar cristal e fava tonka
+N105 Erba Pura [U 150*] Laranja siciliana, bergamota da Calábria e limão siciliano | Frutas mediterrâneas | Almíscar branco, âmbar e baunilha de Madagascar`;
+
+const INSTRUCAO_PERFIL = [
+  'MODO CONSULTOR DE PERFUMES (loja Inspired Fragrancias): o cliente NAO entende de piramide olfativa - nunca use termos tecnicos (saida, coracao, fundo, notas) com ele; fale de cheiro de forma simples: doce, fresco, marcante, suave, de festa, de trabalho, de dia, de noite.',
+  'Para recomendar, descubra o gosto dele por PERGUNTAS SIMPLES, UMA POR VEZ, nesta ordem: (1) e pra voce ou pra presente? (2) quais perfumes voce ja usou e gostou? (pode ser qualquer marca, importado ou nacional) (3) prefere cheiro doce, fresco ou marcante/forte?',
+  'CRUZAMENTO (raciocinio interno, nunca mostre a tecnica): com os perfumes que ele citou, ache esses nomes no CATALOGO abaixo e compare as notas deles com as dos demais; recomende os 2 ou 3 do catalogo com notas mais parecidas. Se ele citar um perfume que NAO esta no catalogo, use seu conhecimento das notas dele e ache os mais parecidos do catalogo. Se ele nao lembrar de nenhum, use a preferencia (doce/fresco/marcante) e o sexo (F/M/U) pra escolher.',
+  'Ao recomendar, diga o codigo e a referencia (ex.: "o N10, inspirado em Le Male"), o preco do catalogo e UM motivo simples ligado ao gosto dele (ex.: "e docinho e marcante, na mesma linha do que voce ja usa").',
+  'RESUMO PRO LOJISTA: ao FINAL da conversa em que voce recomendou, acrescente um bloco separado comecando com "Resumo pro lojista:" com: perfumes que o cliente ja usou e gosta; estilo que ele prefere (doce/fresco/marcante, dia/noite); e o(s) perfume(s) recomendado(s) com codigo. Esse bloco e o perfil olfativo do cliente, pra loja atender melhor.',
+  'Use SOMENTE o catalogo abaixo pra recomendar e citar preco. Se um perfume nao estiver nele, nao invente: diga que confirma com o Luis. Frasco 50ml; classicos R$ 120 e premium R$ 150.',
+  'CATALOGO INSPIRED (codigo, referencia, [sexo preco], notas):\n' + CATALOGO_INSPIRED
+].join('\n');
+
+function montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired }) {
   /* ===== Modo assistente do lojista (painel) =====
      O que muda por loja é só o campo `contextoLoja` — um texto curto que o
      painel daquela loja monta na hora (estoque, falta, meta, vendas). */
@@ -27,6 +152,10 @@ function montarSystem({ nicho, loja, base, contextoLoja, modoSite }) {
     'Perguntas sobre pedir/repor produtos se referem à lista de falta do contexto (estoque abaixo do giro do dia).',
     'Responda curto, direto e simpático, em português brasileiro, no máximo 4 frases. Pode usar listas curtas com "·" quando ajudar.',
     'CONTEXTO DA LOJA:\n' + ctx
+  ].join('\n') : catalogoInspired ? [
+    'Você é o Vini, atendente virtual da Inspired Fragrâncias (demonstração), loja de perfumes inspirados nos importados — Eau de Parfum 50ml, clássicos R$ 120 e premium R$ 150.',
+    INSTRUCAO_PERFIL,
+    'Responda curto, como WhatsApp, em português brasileiro, no máximo 4 frases (o bloco do resumo pro lojista não conta nesse limite).'
   ].join('\n') : [
     'Você é o Vini, atendente virtual simpático de uma loja de exemplo (demonstração) do ramo: ' + (nicho || 'comércio') + '.',
     'Loja de exemplo: ' + (loja || 'Loja de exemplo') + '. Valores e horários são de exemplo.',
@@ -39,9 +168,9 @@ function montarSystem({ nicho, loja, base, contextoLoja, modoSite }) {
 
 // Gera a resposta do Vini. Lança erro se a IA falhar ou a chave não existir —
 // quem chama decide o que fazer (chat.js devolve 502/503; webhook só registra).
-async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite }) {
+async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite, catalogoInspired }) {
   if (!process.env.OPENROUTER_API_KEY) throw new Error('sem-chave');
-  const system = montarSystem({ nicho, loja, base, contextoLoja, modoSite });
+  const system = montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired });
   const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {

@@ -196,9 +196,11 @@
         ['Fazem alinhamento e balanceamento?', ['alinhamento','balanceamento','geometria','puxando'], 'Fazemos alinhamento, balanceamento e rodízio de pneus (exemplo), com relatório impresso do antes e depois.'],
         ['Que horas a oficina abre?', ['abre','fecha','horario','funciona','sabado'], 'Abrimos de segunda a sexta das 8h às 18h e sábado até às 12h (horário de exemplo).']
       ]},
-    cosmeticos: { nome:'Cosméticos e perfumes', ico:'💄', loja:'Loja Essência Cosméticos (loja de exemplo)',
-      saudacao:'Oi! Sou o Vini, atendente da Essência Cosméticos 💄 Posso ajudar com perfume, skincare, maquiagem e kit presente. O que você procura?',
+    cosmeticos: { nome:'Cosméticos e perfumes', ico:'💄', loja:'Inspired Fragrâncias (loja de teste)',
+      saudacao:'Oi! Sou o Vini, da Inspired Fragrâncias 💙 Me conta: é pra você ou pra presente? E quais perfumes você já usou e gostou? Cruzando com nosso catálogo, eu te indico o perfume certo pro seu gosto.',
       qa:[
+        ['Quero um perfume parecido com um que já uso', ['parecido','ja uso','ja usou','gosto do','gostava'], 'Me fala quais perfumes você já usou e gostou que eu cruzo com nosso catálogo e te indico os mais parecidos — pode ser importado ou nacional.'],
+        ['Não sei qual perfume escolher', ['nao sei','escolher','sugestao','indica','recomenda','qual combina'], 'Sem problema! Me conta 2 coisas: é pra você ou presente? E você prefere cheiro doce, fresco ou marcante? Com isso eu já te indico.'],
         ['Vocês têm perfume importado?', ['perfume','importado','fragrancia','colonia'], 'Temos perfumes importados e nacionais (exemplo), com tester na loja pra você sentir na pele antes de levar. É pra você ou pra presente?'],
         ['Tem produto pra skincare?', ['skincare','pele','serum','vitamina c','protetor solar','hidratante facial'], 'Temos linha completa de skincare: limpeza, sérum, hidratante e protetor solar (exemplo). Me conta seu tipo de pele que mostro as opções.'],
         ['Vocês vendem maquiagem?', ['maquiagem','batom','base','rimel','mascara','sombra','blush'], 'Temos maquiagem completa, do básico ao profissional (exemplo), com provador na loja. Quer ajuda pra montar um kit?'],
@@ -537,7 +539,7 @@
     if (VINI_API_URL) {
       var n = NICHOS[atual];
       fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).filter(function(m){return !m.classList.contains('digitando');}).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
+        body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, catalogoInspired: atual === 'cosmeticos', historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).filter(function(m){return !m.classList.contains('digitando');}).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
       .then(function(r){ return r.json(); })
       .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { encerrarEstado(dig, /pedido|pedir|comprar|agendar|marcar|reservar/.test(p) ? 'Venda fechada! 🎉' : null); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
       .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ responderBanco(pergunta,p,dig); }, espera); });
@@ -546,6 +548,14 @@
     responderBanco(pergunta,p,dig);
   }
   function responderBanco(pergunta,p,dig){
+    if (/resumo|perfil|fechamento/.test(p)) {
+      setTimeout(function(){
+        encerrarEstado(dig, null);
+        if (window.viniEstado) window.viniEstado('acenando','Vini · Testar agora');
+        bolha('Quando fecho uma recomendação, eu monto o Resumo pro lojista: os perfumes que o cliente já usou e gosta, o estilo dele (doce, fresco ou marcante) e o que eu indiquei. Assim o dono já sabe o perfil olfativo do cliente antes de falar com ele 😉', 'vini');
+      }, 900);
+      return;
+    }
     var ranque = [];
     NICHOS[atual].qa.forEach(function(item){
       var pts = 0;
