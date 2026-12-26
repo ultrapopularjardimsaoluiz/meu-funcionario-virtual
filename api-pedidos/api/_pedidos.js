@@ -1,8 +1,15 @@
 "use strict";
 /* _pedidos.js — núcleo dos pedidos da loja (SOMENTE servidor).
    - Catálogo com preço SÓ no servidor: o cliente manda código+quantidade,
-     nunca o valor. Catálogo = os 14 produtos do painel do lojista da
-     Inspired (mesmos códigos/preços exibidos no painel).
+     nunca o valor. Catálogo = TODOS os 108 perfumes do site (nomes e
+     códigos das listas públicas FEM/MASC/UNI do index.html) + os itens
+     especiais (BS, EXC50/EXC100, VALE120/VALE180). Preço pela regra da
+     loja: clássico R$ 120; premium R$ 150 (só N95, N105, N99, N90, N107).
+   - Kit montado (KITM): o cliente monta na seção "Monte seu kit" do
+     site (base + perfume) e o preço é calculado AQUI, pela tabela de
+     bases + regra do premium (ver KIT_BASES abaixo) — nunca vem valor
+     do cliente. Complementos do montador NÃO têm preço e NÃO entram
+     na compra pelo site (a loja confirma no WhatsApp).
    - Frete: grátis a partir de R$ 299; abaixo, taxa fixa de R$ 15
      (regra simples v1 — o site já dizia "frete calculado no atendimento";
      aqui o cálculo é a taxa fixa, mostrada antes de pagar).
@@ -16,19 +23,114 @@ const crypto = require("crypto");
 const { fetchPayment } = require("./_lib");
 
 const CATALOGO = {
-  N21:  { nome: "Scandal", preco: 120 },
-  N10:  { nome: "Le Male", preco: 120 },
-  N90:  { nome: "Baccarat Rouge 540", preco: 150 },
   N01:  { nome: "Good Girl", preco: 120 },
-  N108: { nome: "My Self", preco: 120 },
+  N02:  { nome: "Ange ou Démon", preco: 120 },
+  N03:  { nome: "The One", preco: 120 },
+  N04:  { nome: "Lady Million", preco: 120 },
+  N05:  { nome: "Chloé Signature", preco: 120 },
+  N06:  { nome: "Light Blue", preco: 120 },
+  N07:  { nome: "Idôle", preco: 120 },
+  N08:  { nome: "Chanel Nº5", preco: 120 },
+  N09:  { nome: "Amor Amor", preco: 120 },
+  N11:  { nome: "Midnight Fantasy", preco: 120 },
+  N12:  { nome: "Flower by Kenzo", preco: 120 },
+  N13:  { nome: "Gabriela Sabatini", preco: 120 },
+  N14:  { nome: "Angel", preco: 120 },
+  N15:  { nome: "J’Adore", preco: 120 },
+  N16:  { nome: "Olympéa", preco: 120 },
+  N17:  { nome: "212 VIP Rosé", preco: 120 },
+  N18:  { nome: "Candy", preco: 120 },
+  N19:  { nome: "La Vie Est Belle", preco: 120 },
+  N20:  { nome: "Fantasy", preco: 120 },
+  N21:  { nome: "Scandal", preco: 120 },
+  N22:  { nome: "Coco Mademoiselle", preco: 120 },
+  N23:  { nome: "L’Interdit", preco: 120 },
+  N24:  { nome: "Aura Mugler", preco: 120 },
+  N53:  { nome: "212 Sexy Woman", preco: 120 },
+  N58:  { nome: "Rouge Royal", preco: 120 },
+  N59:  { nome: "Hypnôse", preco: 120 },
+  N60:  { nome: "Miss Dior Chérie", preco: 120 },
+  N61:  { nome: "Marina de Bourbon", preco: 120 },
+  N62:  { nome: "Amarige", preco: 120 },
+  N63:  { nome: "Libre", preco: 120 },
+  N64:  { nome: "La Nuit Trésor", preco: 120 },
+  N65:  { nome: "Sí", preco: 120 },
+  N71:  { nome: "Code Femme", preco: 120 },
+  N72:  { nome: "Euphoria", preco: 120 },
+  N73:  { nome: "My Way", preco: 120 },
+  N74:  { nome: "212 NYC Feminino", preco: 120 },
+  N77:  { nome: "White Patchouli", preco: 120 },
+  N78:  { nome: "Eternity", preco: 120 },
+  N82:  { nome: "Angel Elixir", preco: 120 },
+  N83:  { nome: "Burberry Her", preco: 120 },
+  N87:  { nome: "Scandal Le Parfum", preco: 120 },
+  N92:  { nome: "Valaya", preco: 120 },
+  N93:  { nome: "Poppy & Barley", preco: 120 },
+  N94:  { nome: "La Belle Jean Paul", preco: 120 },
+  N97:  { nome: "Le Male Feminino", preco: 120 },
+  N98:  { nome: "Burberry Her Elixir", preco: 120 },
+  N101:  { nome: "English Pear & Freesia", preco: 120 },
+  N102:  { nome: "Yara Lattafa", preco: 120 },
+  N103:  { nome: "Yara Elixir Lattafa", preco: 120 },
+  N107:  { nome: "Delina", preco: 150 },
+  N10:  { nome: "Le Male", preco: 120 },
+  N25:  { nome: "Creed Aventus", preco: 120 },
+  N26:  { nome: "Stronger With You", preco: 120 },
+  N27:  { nome: "Ferrari Black", preco: 120 },
+  N28:  { nome: "Acqua di Giò", preco: 120 },
   N29:  { nome: "One Million", preco: 120 },
   N30:  { nome: "212 Men NYC", preco: 120 },
-  N107: { nome: "Delina", preco: 150 },
-  N105: { nome: "Erba Pura", preco: 150 },
-  N95:  { nome: "Althair", preco: 150 },
-  N102: { nome: "Yara Lattafa", preco: 120 },
-  N20:  { nome: "Fantasy", preco: 120 },
-  KIT:  { nome: "Kit presente (perfume + caixa)", preco: 180 },
+  N31:  { nome: "Explorer", preco: 120 },
+  N32:  { nome: "Invictus", preco: 120 },
+  N33:  { nome: "Phantom", preco: 120 },
+  N34:  { nome: "Versace Eros", preco: 120 },
+  N35:  { nome: "Versace Eros Flame", preco: 120 },
+  N36:  { nome: "Versace Pour Homme", preco: 120 },
+  N37:  { nome: "Bleu de Chanel", preco: 120 },
+  N38:  { nome: "Bvlgari Man", preco: 120 },
+  N39:  { nome: "Sauvage", preco: 120 },
+  N40:  { nome: "Scandal Pour Homme", preco: 120 },
+  N41:  { nome: "Azzaro Wanted", preco: 120 },
+  N43:  { nome: "The One for Men", preco: 120 },
+  N44:  { nome: "Fierce", preco: 120 },
+  N45:  { nome: "Ultra Male", preco: 120 },
+  N46:  { nome: "212 VIP Men", preco: 120 },
+  N47:  { nome: "Allure Homme Sport", preco: 120 },
+  N48:  { nome: "Boss Bottled", preco: 120 },
+  N49:  { nome: "Bad Boy", preco: 120 },
+  N50:  { nome: "Animale for Men", preco: 120 },
+  N51:  { nome: "Polo Blue", preco: 120 },
+  N52:  { nome: "Armani Code", preco: 120 },
+  N54:  { nome: "Fuel For Life", preco: 120 },
+  N55:  { nome: "Armani Code Absolu", preco: 120 },
+  N56:  { nome: "212 VIP Black", preco: 120 },
+  N57:  { nome: "Bvlgari Man in Black", preco: 120 },
+  N66:  { nome: "Fahrenheit", preco: 120 },
+  N67:  { nome: "Lacoste Blanc", preco: 120 },
+  N68:  { nome: "D&G Pour Homme", preco: 120 },
+  N69:  { nome: "Hacivat", preco: 120 },
+  N70:  { nome: "Spicebomb", preco: 120 },
+  N79:  { nome: "Terre d’Hermès", preco: 120 },
+  N80:  { nome: "Armani Code Profumo", preco: 120 },
+  N81:  { nome: "Individuel", preco: 120 },
+  N85:  { nome: "Light Blue Pour Homme", preco: 120 },
+  N86:  { nome: "Le Male Elixir", preco: 120 },
+  N88:  { nome: "Ani", preco: 120 },
+  N89:  { nome: "Layton", preco: 120 },
+  N91:  { nome: "Asad", preco: 120 },
+  N95:  { nome: "Althaïr", preco: 150 },
+  N96:  { nome: "CH Men", preco: 120 },
+  N100:  { nome: "Asad Bourbon", preco: 120 },
+  N104:  { nome: "Allure Homme Edition Blanche", preco: 120 },
+  N106:  { nome: "Le Male Le Parfum", preco: 120 },
+  N108:  { nome: "My Self", preco: 120 },
+  N42:  { nome: "CK One", preco: 120 },
+  N75:  { nome: "Tobacco Vanille", preco: 120 },
+  N76:  { nome: "Neroli Portofino", preco: 120 },
+  N84:  { nome: "CK Be", preco: 120 },
+  N90:  { nome: "Baccarat Rouge 540", preco: 150 },
+  N99:  { nome: "Sospiro Vibrato", preco: 150 },
+  N105:  { nome: "Erba Pura", preco: 150 },
   BS:   { nome: "Body splash 200 ml", preco: 59.9 },
   /* Entrada (50%) do Perfume Exclusivo — SEM frete (ver totais). */
   EXC50:  { nome: "Perfume Exclusivo 50 ml — ENTRADA (50%)", preco: 90 },
@@ -38,6 +140,23 @@ const CATALOGO = {
   VALE120: { nome: "Vale-presente R$ 120 — qualquer perfume clássico", preco: 120 },
   VALE180: { nome: "Vale-presente R$ 180 — perfume exclusivo 50 ml ou kit", preco: 180 },
 };
+
+/* ===== Kit montado (KITM) =====
+   O cliente monta o kit na seção "Monte seu kit" do site (base +
+   perfume dos 108) e manda { cod:"KITM", base, perfume }: o preço é
+   calculado AQUI, com a MESMA tabela e a MESMA regra do montador do
+   site: base de 50 ml com perfume premium (N95, N105, N99, N90,
+   N107) soma +R$ 30; as bases de 100 ml já são preço cheio, sem
+   acréscimo. Complementos do montador (vela, chaveiro, Ferrero,
+   cartão, polaroid, extras) NÃO têm preço e NÃO entram na compra
+   pelo site — a loja confirma no WhatsApp. */
+const KIT_BASES = {
+  caneca50:  { nome: "Kit 50ml + caneca exclusiva", preco: 159.9, somaPremium: true },
+  caneca100: { nome: "Kit 100ml + caneca exclusiva", preco: 219.9 },
+  copo50:    { nome: "Kit 50ml + copo térmico exclusivo", preco: 179.9, somaPremium: true },
+  copo100:   { nome: "Kit 100ml + copo térmico exclusivo", preco: 239.9 },
+};
+const KIT_PREMIUM = { N95: true, N105: true, N99: true, N90: true, N107: true };
 const FRETE_CENTS = 1500;
 const FRETE_GRATIS_CENTS = 29900;
 const STATUS_ORDEM = ["aguardando_pagamento", "pago", "separando", "concluido", "cancelado"];
@@ -47,6 +166,27 @@ function itensValidos(brutos) {
   const out = [];
   for (const it of brutos) {
     const cod = String((it && it.cod) || "").toUpperCase().trim();
+    if (cod === "KITM") {
+      /* Kit montado: o preço é calculado AQUI (base + regra do
+         premium) — nunca vem do cliente. A qtd do kit é sempre 1 por
+         item e kit NÃO funde com outro item (cada kit tem sua base e
+         seu perfume): dois kits = dois itens KITM na lista. Se vier
+         qtd > 1 num item de kit, vale 1 (decisão registrada). O item
+         guarda base e perfume pra exibição no painel. */
+      const baseCod = String((it && it.base) || "");
+      const base = KIT_BASES[baseCod];
+      const perfume = String((it && it.perfume) || "").toUpperCase().trim();
+      const perf = CATALOGO[perfume];
+      if (!base || !perf || !/^N\d+$/.test(perfume)) return null;
+      let preco = base.preco;
+      if (base.somaPremium && KIT_PREMIUM[perfume]) preco += 30;
+      out.push({
+        cod: "KITM",
+        nome: base.nome + " — Inspired " + perfume + " · " + perf.nome,
+        preco, qtd: 1, base: baseCod, perfume,
+      });
+      continue;
+    }
     const prod = CATALOGO[cod];
     const qtd = Math.floor(Number(it && it.qtd));
     if (!prod || !(qtd >= 1 && qtd <= 20)) return null;
@@ -130,7 +270,7 @@ function visaoPublica(p) {
 }
 
 module.exports = {
-  CATALOGO, FRETE_CENTS, FRETE_GRATIS_CENTS, STATUS_ORDEM,
+  CATALOGO, KIT_BASES, KIT_PREMIUM, FRETE_CENTS, FRETE_GRATIS_CENTS, STATUS_ORDEM,
   itensValidos, totais, lerToken, tokenDoPedido, numeroPedido,
   sincronizar, visaoPublica,
 };

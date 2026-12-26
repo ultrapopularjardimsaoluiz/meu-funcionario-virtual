@@ -797,7 +797,7 @@ if (reduz) video.pause();
   try{ [880,1174].forEach(function(f,i){ var o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=f; o.type='sine'; g.gain.value=.12; o.connect(g); g.connect(audioCtx.destination); var t=audioCtx.currentTime+i*.18; o.start(t); o.stop(t+.16); }); }catch(e){}
  }
  function salvar(){ try{ localStorage.setItem('mfvPedidosReais', JSON.stringify(conhecidos)); }catch(e){} }
- function itensTxt(itens){ return itens.map(function(i){ return (i.cod.indexOf('VALE')===0?'🎁 VALE-PRESENTE · ':'')+i.cod+' · '+i.nome+' ×'+i.qtd; }).join(' · '); }
+ function itensTxt(itens){ return itens.map(function(i){ if(i.cod==='KITM') return '🎁 KIT · '+i.nome+' ×'+i.qtd; return (i.cod.indexOf('VALE')===0?'🎁 VALE-PRESENTE · ':'')+i.cod+' · '+i.nome+' ×'+i.qtd; }).join(' · '); }
 
  function aplicar(j, tokenNovo){
   var p=j.pedido; if(!p) return;
