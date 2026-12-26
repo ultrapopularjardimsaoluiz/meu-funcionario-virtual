@@ -30,6 +30,9 @@ const CATALOGO = {
   N20:  { nome: "Fantasy", preco: 120 },
   KIT:  { nome: "Kit presente (perfume + caixa)", preco: 180 },
   BS:   { nome: "Body splash 200 ml", preco: 59.9 },
+  /* Entrada (50%) do Perfume Exclusivo — SEM frete (ver totais). */
+  EXC50:  { nome: "Perfume Exclusivo 50 ml — ENTRADA (50%)", preco: 90 },
+  EXC100: { nome: "Perfume Exclusivo 100 ml — ENTRADA (50%)", preco: 150 },
 };
 const FRETE_CENTS = 1500;
 const FRETE_GRATIS_CENTS = 29900;
@@ -51,7 +54,10 @@ function itensValidos(brutos) {
 }
 function totais(itens) {
   const subtotal = itens.reduce((a, i) => a + Math.round(i.preco * 100) * i.qtd, 0);
-  const frete = subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
+  /* Pedido SÓ de entrada do exclusivo (EXC50/EXC100): sem frete — é
+     sinal de encomenda; o restante (e a entrega) acerta na entrega. */
+  const soEntrada = itens.length > 0 && itens.every((i) => i.cod === "EXC50" || i.cod === "EXC100");
+  const frete = soEntrada || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
   return { subtotalCents: subtotal, freteCents: frete, totalCents: subtotal + frete };
 }
 
