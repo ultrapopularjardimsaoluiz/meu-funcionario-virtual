@@ -151,7 +151,17 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 
 <h2>📦 Pedidos</h2>
 <section class="card" style="padding:14px 10px">
-<p class="nota" style="padding:0 6px">Pedido que o Vini fecha no WhatsApp cai aqui na hora. Quem separa acompanha pelo status: <b>🆕 Novo → 📦 Separando → ✅ Concluído</b>. Toca no botão do pedido pra avançar.</p>
+<p class="nota" style="padding:0 6px">Pedido que o Vini fecha no site ou no WhatsApp cai aqui na hora. Quem separa acompanha pelo status: <b>🆕 Novo → 📦 Separando → ✅ Concluído</b>. Toca no botão do pedido pra avançar.</p>
+<div style="margin:0 2px 10px;padding:10px;border:1.5px dashed #007BFF;border-radius:12px;background:#F2F8FF">
+ <b style="color:#0B2D68">📥 Pedidos reais do site (Inspired)</b>
+ <div style="font-size:.85rem;margin-top:2px">Cola o <b>código do pedido</b> do cliente (ou abre o link do pedido neste aparelho). Pedido pago entra no quadro, dá baixa no estoque de perfumes e apita 🔊</div>
+ <textarea id="pedRealTokenM" placeholder="Cola o código do pedido aqui…" style="width:100%;box-sizing:border-box;min-height:52px;border:1.5px solid #BFE0FF;border-radius:9px;padding:8px;font-size:.78rem;font-family:inherit;margin-top:6px"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <button type="button" id="pedRealBtnM" style="padding:10px 14px;border-radius:999px;border:1.5px solid #0B2D68;background:#0B2D68;color:#fff;font-weight:800;cursor:pointer;font-family:inherit">📥 Trazer pedido</button>
+  <button type="button" id="pedRealSomM" style="padding:10px 14px;border-radius:999px;border:1.5px solid #0B2D68;background:#fff;color:#0B2D68;font-weight:800;cursor:pointer;font-family:inherit">🔔 Ativar som de pedido novo</button>
+ </div>
+ <div id="pedRealOkM" style="color:#1d7a3a;font-weight:700;font-size:.85rem;margin-top:6px"></div>
+</div>
 <div class="ped-festa" id="pedFesta"></div>
 <div class="ped-board" id="pedBoard"></div>
 <p class="nota" style="padding:0 6px">Demonstração com pedidos de exemplo. Na loja real, cada venda fechada pelo Vini vira um card aqui, com cliente, itens e valor.</p>
@@ -732,4 +742,125 @@ if (reduz) video.pause();
   var pill = document.getElementById('pillNova');
   if (pill) setInterval(function(){ box.classList.toggle('acima', pill.style.display === 'block'); }, 700);
 })();
-</script></body></html>
+</script>
+<script>
+/* ===== Fonte de eventos REAL do painel MFV (26/12/2026) =====
+   Luis aprovou: as conversas do Vini com clientes acontecem de verdade
+   no WhatsApp (webhook -> api-vini) e na loja real, FORA do painel.
+   Aqui, o painel é a JANELA: as cenas só rodam com o painel aberto
+   (é assim que ele assiste o Vini trabalhando). Sem inventar canal
+   novo: quando o WhatsApp real responder, esta mesma fonte troca a
+   simulação pelos eventos do webhook — a tela não muda. */
+(function(){
+ var API_PED='https://meu-funcionario-virtual-api-pedidos.vercel.app';
+ var ta=document.getElementById('pedRealTokenM'); if(!ta) return;
+ var okEl=document.getElementById('pedRealOkM');
+ var ESTOQUE_PERFUMES=[
+  {nome:'N21 · Scandal',preco:120,estoque:18,giroDia:5,vendidosHoje:4},
+  {nome:'N10 · Le Male',preco:120,estoque:4,giroDia:6,vendidosHoje:5},
+  {nome:'N90 · Baccarat Rouge 540',preco:150,estoque:7,giroDia:2,vendidosHoje:1},
+  {nome:'N01 · Good Girl',preco:120,estoque:22,giroDia:4,vendidosHoje:3},
+  {nome:'N108 · My Self',preco:120,estoque:9,giroDia:3,vendidosHoje:2},
+  {nome:'N29 · One Million',preco:120,estoque:0,giroDia:5,vendidosHoje:3},
+  {nome:'N30 · 212 Men NYC',preco:120,estoque:14,giroDia:3,vendidosHoje:1},
+  {nome:'N107 · Delina',preco:150,estoque:3,giroDia:3,vendidosHoje:2},
+  {nome:'N105 · Erba Pura',preco:150,estoque:11,giroDia:2,vendidosHoje:1},
+  {nome:'N95 · Althair',preco:150,estoque:6,giroDia:2,vendidosHoje:0},
+  {nome:'N102 · Yara Lattafa',preco:120,estoque:16,giroDia:4,vendidosHoje:2},
+  {nome:'N20 · Fantasy',preco:120,estoque:2,giroDia:2,vendidosHoje:0},
+  {nome:'KIT · Kit presente (perfume + caixa)',preco:180,estoque:5,giroDia:2,vendidosHoje:1},
+  {nome:'BS · Body splash 200 ml',preco:59.9,estoque:0,giroDia:4,vendidosHoje:0}
+ ];
+ var ehPerfumes=false;
+ // Se o estoque atual é o de farmácia (padrão), troca UMA vez pelo de
+ // perfumes da loja real do Luis (Inspired) — via o MESMO evento que o
+ // XML da loja usará no futuro. Se já for perfumes, não mexe.
+ try{
+  if(PRODUTOS.length && /dipirona/i.test(PRODUTOS[0].nome||'')){
+   ViniPaínel.emit('estoque', ESTOQUE_PERFUMES); ehPerfumes=true;
+  } else { ehPerfumes = PRODUTOS.length && /Scandal|Le Male/i.test(PRODUTOS[0].nome||''); }
+ }catch(e){}
+
+ var conhecidos={};
+ try{ conhecidos=JSON.parse(localStorage.getItem('mfvPedidosReais')||'{}')||{}; }catch(e){ conhecidos={}; }
+ var audioCtx=null, somLigado=false;
+ document.getElementById('pedRealSomM').addEventListener('click',function(){
+  try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); somLigado=true; apitar(); this.textContent='🔔 Som ativado'; }catch(e){}
+ });
+ function apitar(){
+  if(!somLigado||!audioCtx) return;
+  try{ [880,1174].forEach(function(f,i){ var o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=f; o.type='sine'; g.gain.value=.12; o.connect(g); g.connect(audioCtx.destination); var t=audioCtx.currentTime+i*.18; o.start(t); o.stop(t+.16); }); }catch(e){}
+ }
+ function salvar(){ try{ localStorage.setItem('mfvPedidosReais', JSON.stringify(conhecidos)); }catch(e){} }
+ function itensTxt(itens){ return itens.map(function(i){ return i.cod+' · '+i.nome+' ×'+i.qtd; }).join(' · '); }
+
+ function aplicar(j, tokenNovo){
+  var p=j.pedido; if(!p) return;
+  var reg=conhecidos[p.numero]||{token:tokenNovo||null, baixado:false};
+  if(tokenNovo) reg.token=tokenNovo;
+  if(j.token) reg.token=j.token;
+  conhecidos[p.numero]=reg; salvar();
+  if(p.status!=='pago'&&p.status!=='separando'&&p.status!=='concluido') return;
+  var existente=null;
+  for(var i=0;i<PEDIDOS.length;i++){ if(PEDIDOS[i].numeroReal===p.numero){ existente=PEDIDOS[i]; break; } }
+  if(!existente){
+   PEDIDOS.unshift({ id:9000+p.numero, numeroReal:p.numero, cliente:p.nome, itens:itensTxt(p.itens), valor:p.totalCents/100, status:p.status==='pago'?'novo':p.status, desde:p.criadoEm||Date.now(), token:reg.token });
+   renderPedidos(9000+p.numero);
+   if(p.status==='pago') apitar();
+  }
+  if(!reg.baixado){
+   reg.baixado=true; salvar();
+   if(ehPerfumes){
+    p.itens.forEach(function(it){
+     for(var k=0;k<PRODUTOS.length;k++){
+      if(PRODUTOS[k].nome.indexOf(it.cod+' ·')===0){ PRODUTOS[k].estoque=Math.max(0,PRODUTOS[k].estoque-it.qtd); PRODUTOS[k].vendidosHoje=(PRODUTOS[k].vendidosHoje||0)+it.qtd; }
+     }
+    });
+    renderEstoque();
+   }
+  }
+ }
+ function trazer(token, silencioso){
+  if(!token) return Promise.resolve();
+  return fetch(API_PED+'/api/pedidos/status?token='+encodeURIComponent(token))
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+   if(j && j.pedido){ aplicar(j, token); if(!silencioso) okEl.textContent='✅ Pedido #'+j.pedido.numero+': '+j.pedido.status.replace('_',' ')+'.'; }
+   else if(!silencioso) okEl.textContent='⚠️ Não reconheci esse código.';
+  })
+  .catch(function(){ if(!silencioso) okEl.textContent='⚠️ Sem conexão com a API de pedidos (pode ainda não estar no ar).'; });
+ }
+ document.getElementById('pedRealBtnM').addEventListener('click',function(){
+  var t=(ta.value||'').trim();
+  var m=t.match(/pedido=([A-Za-z0-9_\-.]+)/); if(m) t=m[1];
+  if(!t){ okEl.textContent='Cola o código do pedido primeiro.'; return; }
+  trazer(t); ta.value='';
+ });
+ try{ var q=new URLSearchParams(location.search).get('pedido'); if(q) trazer(q); }catch(e){}
+ setInterval(function(){ Object.keys(conhecidos).forEach(function(n){ if(conhecidos[n].token) trazer(conhecidos[n].token, true); }); }, 30000);
+ Object.keys(conhecidos).forEach(function(n){ if(conhecidos[n].token) trazer(conhecidos[n].token, true); });
+
+ // Avanço real no quadro (captura): pedidos reais chamam a API
+ var board=document.getElementById('pedBoard');
+ if(board){
+  board.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('[data-ped]'):null; if(!b) return;
+   var id=Number(b.getAttribute('data-ped'));
+   var p=null; for(var i=0;i<PEDIDOS.length;i++){ if(PEDIDOS[i].id===id) p=PEDIDOS[i]; }
+   if(!p || !p.numeroReal || !p.token) return;
+   e.stopImmediatePropagation();
+   var para=p.status==='novo'?'separando':(p.status==='separando'?'concluido':null);
+   if(!para) return;
+   fetch(API_PED+'/api/admin/avancar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:p.token,para:para})})
+   .then(function(r){ return r.json(); })
+   .then(function(j){
+    if(j && j.token){ p.token=j.token; p.status=para; if(conhecidos[p.numeroReal]){ conhecidos[p.numeroReal].token=j.token; salvar(); } renderPedidos(); }
+    else okEl.textContent='⚠️ '+((j&&j.erro)||'Não consegui avançar agora.');
+   })
+   .catch(function(){ okEl.textContent='⚠️ Sem conexão pra avançar o status agora.'; });
+  }, true);
+ }
+})();
+</script>
+
+</body></html>
