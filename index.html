@@ -967,7 +967,8 @@ document.querySelectorAll('.montar').forEach(function(b){
   aplicar(); definirStatus(); evitarCobertura();
  }
  document.getElementById('viniChatFechar').addEventListener('click',fecharChat);
- chatForm.addEventListener('submit',function(e){ e.preventDefault(); var v=chatInput.value.trim(); if(!v)return; chatInput.value=''; responderChat(v); });
+ var pararMicAoEnviarC=null; /* preenchido pelo bloco do microfone: enviar com o mic aberto para a escuta antes de mandar */
+ chatForm.addEventListener('submit',function(e){ e.preventDefault(); if(pararMicAoEnviarC)pararMicAoEnviarC(); var v=chatInput.value.trim(); if(!v)return; chatInput.value=''; responderChat(v); });
  var chatChips=document.getElementById('viniChatChips'), chatPergBtn=document.getElementById('viniChatPerguntasBtn');
  function fecharChatPerguntas(){ if(chatChips)chatChips.hidden=true; if(chatPergBtn){ chatPergBtn.classList.remove('aberto'); chatPergBtn.setAttribute('aria-expanded','false'); } }
  function alternarChatPerguntas(){ if(!chatChips)return; var abrir=chatChips.hidden; chatChips.hidden=!abrir; if(chatPergBtn){ chatPergBtn.classList.toggle('aberto',abrir); chatPergBtn.setAttribute('aria-expanded',abrir?'true':'false'); } }
@@ -982,26 +983,66 @@ document.querySelectorAll('.montar').forEach(function(b){
    else if(a==='luis'){ window.open(WA_LUIS,'_blank'); }
   });
  });
- // Microfone do mini-chat: Web Speech pt-BR, igual ao Testar o Vini (transcreve e envia no fim da frase)
+ // Microfone do mini-chat: Web Speech pt-BR, modelo WhatsApp (mesma
+ // logica do chat da Inspired): a fala ACUMULA no campo e quem envia
+ // e a pessoa — pausa nao envia nada sozinha.
  var SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(chatMic){
   if(!SRc){ chatMic.style.display='none'; }
   else{
-   var recC=null, ouvindoC=false, phC=chatInput.getAttribute('placeholder')||'';
-   function pararMicC(){ ouvindoC=false; chatMic.classList.remove('ouvindo'); chatInput.setAttribute('placeholder',phC); }
-   chatMic.addEventListener('click',function(){
-    if(ouvindoC){ if(recC){try{recC.stop();}catch(e){}} return; }
-    recC=new SRc(); recC.lang='pt-BR'; recC.interimResults=true; recC.maxAlternatives=1;
-    ouvindoC=true; chatMic.classList.add('ouvindo'); chatInput.setAttribute('placeholder','Ouvindo... fala sua pergunta 🎙️');
-    recC.onresult=function(ev){
-     var parcial='', finalTxt='';
-     for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal)finalTxt+=ev.results[i][0].transcript; else parcial+=ev.results[i][0].transcript; }
-     if(finalTxt){ var txt=finalTxt.trim(); pararMicC(); chatInput.value=''; if(txt)responderChat(txt); }
-     else if(parcial){ chatInput.value=parcial; }
+   /* O Chrome fecha um trecho "final" a cada PAUSA de quem fala,
+      entao NADA pode ser enviado sozinho. A fala vai ACUMULANDO no
+      campo (continuous) e quem envia e a pessoa: toca no mic de novo
+      pra parar (o texto fica no campo pra revisar) ou toca no botao
+      enviar (➤). Se o Chrome/Android encerrar a escuta sozinho, ela
+      recomeca sozinha sem perder o que ja foi dito. */
+   var recC=null, ouvindoC=false, intencaoPararC=true, erroPermC=false, restartsC=0;
+   var bufferVozC='', sessaoVozC='';
+   var phC=chatInput.getAttribute('placeholder')||'';
+   var LIMITE_VOZ_C=500;
+   function juntarVozC(partes){ var out=[]; for(var i=0;i<partes.length;i++){ var p=(partes[i]||'').replace(/\s+/g,' ').trim(); if(p)out.push(p); } return out.join(' '); }
+   function encerrarEscutaC(){ ouvindoC=false; chatMic.classList.remove('ouvindo'); if(!erroPermC)chatInput.setAttribute('placeholder',phC); /* com erro de permissao, quem manda no placeholder e o aviso do onerror */ }
+   function pararMicC(){ intencaoPararC=true; if(recC){try{recC.stop();}catch(e){}} encerrarEscutaC(); }
+   pararMicAoEnviarC=pararMicC;
+   function criarRecC(){
+    var rec=new SRc(); rec.lang='pt-BR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+    sessaoVozC='';
+    rec.onresult=function(ev){
+     if(!ouvindoC)return;
+     restartsC=0;
+     var finais='', parcial='';
+     for(var i=0;i<ev.results.length;i++){ if(ev.results[i].isFinal)finais+=ev.results[i][0].transcript; else parcial+=ev.results[i][0].transcript; }
+     sessaoVozC=finais.replace(/\s+/g,' ').trim();
+     chatInput.value=juntarVozC([bufferVozC,sessaoVozC,parcial]);
+     if(chatInput.value.length>=LIMITE_VOZ_C)pararMicC();
     };
-    recC.onerror=function(ev){ pararMicC(); if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ chatInput.setAttribute('placeholder','Permite o microfone pra falar 🎙️'); setTimeout(function(){ chatInput.setAttribute('placeholder',phC); },3000); } };
-    recC.onend=function(){ pararMicC(); };
-    try{ recC.start(); }catch(e){ pararMicC(); }
+    rec.onerror=function(ev){
+     if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){
+      erroPermC=true; intencaoPararC=true; encerrarEscutaC();
+      chatInput.setAttribute('placeholder','Permite o microfone pra falar 🎙️');
+      setTimeout(function(){ if(!ouvindoC)chatInput.setAttribute('placeholder',phC); },3000);
+     }
+     /* outros erros: quem decide e o onend (reinicia se a pessoa nao pediu pra parar) */
+    };
+    rec.onend=function(){
+     if(intencaoPararC||erroPermC){ encerrarEscutaC(); return; }
+     bufferVozC=juntarVozC([bufferVozC,sessaoVozC]); sessaoVozC='';
+     if(restartsC>=5){ encerrarEscutaC(); return; }
+     restartsC++;
+     setTimeout(function(){
+      if(intencaoPararC||erroPermC||!ouvindoC)return;
+      recC=criarRecC();
+      try{ recC.start(); }catch(e){ encerrarEscutaC(); }
+     },300);
+    };
+    return rec;
+   }
+   chatMic.addEventListener('click',function(){
+    if(ouvindoC){ pararMicC(); return; }
+    bufferVozC=chatInput.value||''; sessaoVozC=''; restartsC=0; erroPermC=false; intencaoPararC=false;
+    ouvindoC=true; chatMic.classList.add('ouvindo'); chatInput.setAttribute('placeholder','Ouvindo... pode falar com calma, sem pressa 🎙️');
+    recC=criarRecC();
+    try{ recC.start(); }catch(e){ intencaoPararC=true; encerrarEscutaC(); }
    });
   }
  }
