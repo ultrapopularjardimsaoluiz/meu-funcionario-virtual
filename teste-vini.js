@@ -541,8 +541,8 @@
       fetch(VINI_API_URL + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({pergunta: pergunta, nicho: n.nome, loja: n.loja, catalogoInspired: atual === 'cosmeticos', historico: Array.prototype.slice.call(chatEl.querySelectorAll('.msg')).filter(function(m){return !m.classList.contains('digitando');}).slice(-9,-1).map(function(m){return {role: m.classList.contains('cliente') ? 'user' : 'assistant', content: m.textContent};}), base: n.qa.map(function(q){return q[0]+' -> '+q[2];}).join('\n')})})
       .then(function(r){ return r.json(); })
-      .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { encerrarEstado(dig, /pedido|pedir|comprar|agendar|marcar|reservar/.test(p) ? 'Venda fechada! 🎉' : null); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
-      .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ responderBanco(pergunta,p,dig); }, espera); });
+      .then(function(d){ var espera=Math.max(0,(consulta?1900:1200)-(Date.now()-t0)); setTimeout(function(){ if (d && d.resposta) { encerrarEstado(dig, /pedido|pedir|comprar|agendar|marcar|reservar/.test(p) ? 'Venda fechada! 🎉' : null); bolha(d.resposta,'vini'); if(window.viniEstado) window.viniEstado('acenando','Vini · Testar agora'); } else { responderBanco(pergunta,p,dig); } }, espera); })
+      .catch(function(){ var espera=Math.max(0,(consulta?1900:1200)-(Date.now()-t0)); setTimeout(function(){ responderBanco(pergunta,p,dig); }, espera); });
       return;
     }
     responderBanco(pergunta,p,dig);

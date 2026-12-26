@@ -122,6 +122,7 @@ N105 Erba Pura [U 150*] Laranja siciliana, bergamota da Calábria e limão sicil
 const INSTRUCAO_PERFIL = [
   'MODO CONSULTOR DE PERFUMES (loja Inspired Fragrancias): o cliente NAO entende de piramide olfativa - nunca use termos tecnicos (saida, coracao, fundo, notas) com ele; fale de cheiro de forma simples: doce, fresco, marcante, suave, de festa, de trabalho, de dia, de noite.',
   'Para recomendar, descubra o gosto dele por PERGUNTAS SIMPLES, UMA POR VEZ, nesta ordem: (1) e pra voce ou pra presente? (2) quais perfumes voce ja usou e gostou? (pode ser qualquer marca, importado ou nacional) (3) prefere cheiro doce, fresco ou marcante/forte?',
+  'NUNCA escreva frases de espera na resposta (\"um momento\", \"so um instante\", \"deixa eu ver\", \"vou verificar\", \"vou pesquisar\"): a tela ja mostra voce digitando/pesquisando antes da resposta. Va direto ao ponto: responda ou recomende, sem anunciar que vai fazer.',
   'CRUZAMENTO (raciocinio interno, nunca mostre a tecnica): com os perfumes que ele citou, ache esses nomes no CATALOGO abaixo e compare as notas deles com as dos demais; recomende os 2 ou 3 do catalogo com notas mais parecidas. Se ele citar um perfume que NAO esta no catalogo, use seu conhecimento das notas dele e ache os mais parecidos do catalogo. Se ele nao lembrar de nenhum, use a preferencia (doce/fresco/marcante) e o sexo (F/M/U) pra escolher.',
   'Ao recomendar, diga o codigo e a referencia (ex.: "o N10, inspirado em Le Male"), o preco do catalogo e UM motivo simples ligado ao gosto dele (ex.: "e docinho e marcante, na mesma linha do que voce ja usa").',
   'RESUMO PRO LOJISTA: ao FINAL da conversa em que voce recomendou, acrescente um bloco separado comecando com "Resumo pro lojista:" com: perfumes que o cliente ja usou e gosta; estilo que ele prefere (doce/fresco/marcante, dia/noite); e o(s) perfume(s) recomendado(s) com codigo. Esse bloco e o perfil olfativo do cliente, pra loja atender melhor.',
@@ -182,7 +183,7 @@ async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoL
       max_tokens: 220,
       temperature: 0.4,
       messages: [
-        { role: 'system', content: system + '\nUse o histórico da conversa: respostas curtas do cliente (ex.: "minha esposa", "para presente", "sim") continuam o assunto anterior. Nunca trate continuação como pergunta nova.' },
+        { role: 'system', content: system + '\nUse o histórico da conversa: respostas curtas do cliente (ex.: "minha esposa", "para presente", "sim") continuam o assunto anterior. Nunca trate continuação como pergunta nova.\nNunca comece a resposta com frase de espera ("um momento", "só um instante", "deixa eu ver", "vou verificar"): a tela já mostra você digitando/pesquisando. Vá direto à resposta.' },
         ...(Array.isArray(historico) ? historico.slice(-8).filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content).map(m => ({ role: m.role, content: String(m.content).slice(0, 300) })) : []),
         { role: 'user', content: String(pergunta) }
       ]
@@ -192,7 +193,18 @@ async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoL
   const j = await r.json();
   const texto = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   if (!texto) throw new Error('ia-vazia');
-  return texto.trim();
+  // A interface ja mostra "Vini esta digitando/pesquisando" com o personagem
+  // trabalhando (pedido do Luis, 26/12/2026: ele QUER a pausa visivel — e a
+  // apresentacao do produto). A resposta em si nunca pode vir com muletas
+  // de espera: "um momento", "so um instante", "deixa eu ver", "vou
+  // verificar" — isso duplicaria o estado visual e soa robo esperando.
+  // Remove a muleta de espera do COMECO da resposta (ex.: "Um momento!
+  // Recomendo..." vira "Recomendo..."), mantendo o restante intacto.
+  let limpo = texto.trim();
+  limpo = limpo.replace(/^(um momento|so um (momento|instante|segundo|segundinho)|um instante|um segundo|um segundinho|so um minutinho|um minutinho|aguarde( um pouco)?|pera[ií]|pera|calma a[ií])[\s.!…,;:-]*/i, '');
+  limpo = limpo.replace(/^(deixa eu ver|deixa eu verificar|vou verificar|vou pesquisar|vou consultar|vou checar|vou ver|vou buscar)[\s.!…,;:-]*/i, '');
+  if (limpo && limpo !== texto.trim()) limpo = limpo.charAt(0).toUpperCase() + limpo.slice(1);
+  return limpo || texto.trim();
 }
 
 module.exports = { gerarResposta, montarSystem };

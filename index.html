@@ -593,7 +593,7 @@ document.querySelectorAll('.montar').forEach(function(b){
   digitar();
 })();
 </script>
-<script src="teste-vini.js?v=20" defer></script>
+<script src="teste-vini.js?v=21" defer></script>
 <a class="vini-flutuante" href="#testar" aria-label="Conversar com o Vini">
 <img id="viniFlutuanteImg" src="poses/vini-acenando.webp" alt="Vini, o funcionário virtual, de corpo inteiro, em pé no topo da página">
 <span class="vini-balao" id="viniStatus">Oi, eu sou o Vini! Me testa aí 👇</span></a>
@@ -883,8 +883,8 @@ document.querySelectorAll('.montar').forEach(function(b){
   fetch('https://meu-funcionario-virtual-api-vini.vercel.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({pergunta:pergunta,nicho:'atendimento virtual com IA no WhatsApp para lojas',loja:'Meu Funcionário Virtual',modoSite:true,historico:hist,base:BASE_SITE})})
   .then(function(r){return r.json();})
-  .then(function(d){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(d&&d.resposta?d.resposta:bancoSite(p)); },espera); })
-  .catch(function(){ var espera=Math.max(0,900-(Date.now()-t0)); setTimeout(function(){ fimChat(bancoSite(p)); },espera); });
+  .then(function(d){ var espera=Math.max(0,(consulta?1900:1200)-(Date.now()-t0)); setTimeout(function(){ fimChat(d&&d.resposta?d.resposta:bancoSite(p)); },espera); })
+  .catch(function(){ var espera=Math.max(0,(consulta?1900:1200)-(Date.now()-t0)); setTimeout(function(){ fimChat(bancoSite(p)); },espera); });
  }
  // Com o chat aberto, Vini e caixa acompanham a AREA VISIVEL da tela — igual ao
  // WhatsApp: teclado aberto, o campo de digitar fica COLADO logo acima do teclado,
