@@ -1050,16 +1050,30 @@ document.querySelectorAll('.montar').forEach(function(b){
 </script>
 <div id="instalarVini" style="display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:70;background:#0B2D68;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);align-items:center;gap:12px">
 <img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px">
-<div style="flex:1;font-size:14px"><strong>Fixar o Vini na tela</strong><br>Abre igual aplicativo, sem procurar o link.</div>
+<div id="instalarTexto" style="flex:1;font-size:14px"><strong>Fixar o Vini na tela</strong><br>Abre igual aplicativo, sem procurar o link.</div>
 <button id="instalarBtn" style="background:#fff;color:#0B2D68;border:0;border-radius:999px;padding:10px 16px;font-weight:800">Fixar</button>
 <button id="instalarFechar" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:18px">✕</button></div>
 <script>
 (function(){
  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
- var deferred=null,box=document.getElementById('instalarVini');
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='flex';});
- document.getElementById('instalarBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
- document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';});
+ var deferred=null,box=document.getElementById('instalarVini'),btn=document.getElementById('instalarBtn'),texto=document.getElementById('instalarTexto');
+ var textoOriginal=texto.innerHTML;
+ var CHAVE_FECHADO='viniInstalarFechadoEm',SETE_DIAS=7*24*60*60*1000;
+ function dispensadoRecente(){try{var t=parseInt(localStorage.getItem(CHAVE_FECHADO)||'0',10);return !!t&&(Date.now()-t<SETE_DIAS);}catch(e){return false;}}
+ function estaInstalado(){return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true);}
+ function ehIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&(navigator.maxTouchPoints||0)>1);}
+ function ehMobile(){return ehIOS()||/android|mobile/i.test(navigator.userAgent);}
+ function mostrarNormal(){if(dispensadoRecente()||estaInstalado())return;texto.innerHTML=textoOriginal;btn.style.display='';box.style.display='flex';}
+ function mostrarInstrucao(){
+  if(deferred||dispensadoRecente()||estaInstalado()||!ehMobile())return;
+  if(ehIOS()){texto.innerHTML='<strong>Fixar o Vini na tela:</strong><br>toca em Compartilhar ⬆ e depois em \'Adicionar à Tela de Início\'.';}
+  else{texto.innerHTML='<strong>Fixar o Vini na tela:</strong><br>toca nos ⋮ do navegador (canto superior direito) e depois em \'Adicionar à tela inicial\'.';}
+  btn.style.display='none';box.style.display='flex';
+ }
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;mostrarNormal();});
+ setTimeout(mostrarInstrucao,2500);
+ btn.addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';});}});
+ document.getElementById('instalarFechar').addEventListener('click',function(){box.style.display='none';try{localStorage.setItem(CHAVE_FECHADO,String(Date.now()));}catch(e){}});
 })();
 </script>
 </body>
