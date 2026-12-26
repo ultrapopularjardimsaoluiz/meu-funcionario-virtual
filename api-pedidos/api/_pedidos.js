@@ -33,6 +33,10 @@ const CATALOGO = {
   /* Entrada (50%) do Perfume Exclusivo — SEM frete (ver totais). */
   EXC50:  { nome: "Perfume Exclusivo 50 ml — ENTRADA (50%)", preco: 90 },
   EXC100: { nome: "Perfume Exclusivo 100 ml — ENTRADA (50%)", preco: 150 },
+  /* Vale-presente — SEM frete (ver totais): é um código (o número do
+     pedido pago), não entrega física. Resgate v1 = manual com a loja. */
+  VALE120: { nome: "Vale-presente R$ 120 — qualquer perfume clássico", preco: 120 },
+  VALE180: { nome: "Vale-presente R$ 180 — perfume exclusivo 50 ml ou kit", preco: 180 },
 };
 const FRETE_CENTS = 1500;
 const FRETE_GRATIS_CENTS = 29900;
@@ -54,14 +58,17 @@ function itensValidos(brutos) {
 }
 function totais(itens, entrega) {
   const subtotal = itens.reduce((a, i) => a + Math.round(i.preco * 100) * i.qtd, 0);
-  /* Pedido SÓ de entrada do exclusivo (EXC50/EXC100): sem frete — é
-     sinal de encomenda; o restante (e a entrega) acerta na entrega.
+  /* Pedido SÓ de entrada do exclusivo (EXC50/EXC100) ou SÓ de
+     vale-presente (VALE120/VALE180): sem frete — entrada é sinal de
+     encomenda (o restante e a entrega acertam na entrega) e vale é um
+     código (o número do pedido), não entrega física. Mistura com
+     produto físico segue a regra normal abaixo.
      Retirada / combinar com a loja (entrega === false): sem frete.
      Entrega em casa: frete FIXO de R$ 15 abaixo de R$ 299 e grátis a
      partir de R$ 299 (decisão do Luis, 26/12 — nada de tabela por CEP).
      totais(itens) sem o 2º argumento = entrega em casa (padrão). */
-  const soEntrada = itens.length > 0 && itens.every((i) => i.cod === "EXC50" || i.cod === "EXC100");
-  const frete = entrega === false || soEntrada || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
+  const soSemFrete = itens.length > 0 && itens.every((i) => /^(EXC50|EXC100|VALE120|VALE180)$/.test(i.cod));
+  const frete = entrega === false || soSemFrete || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
   return { subtotalCents: subtotal, freteCents: frete, totalCents: subtotal + frete };
 }
 
