@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paínel do dono — Vini trabalhando</title><meta name="theme-color" content="#0b5ed7"><link rel="icon" href="../favicon.png">
+<title>Paínel do dono — Vini trabalhando</title><meta name="theme-color" content="#007BFF"><link rel="icon" href="../favicon.png">
 <style>
-:root{--azul:#0b5ed7;--azul2:#0a2f6e;--claro:#eaf3ff;--texto:#16324f;--suave:#5a7186;--verde:#18b26b}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#f4f8ff}
+:root{--azul:#007BFF;--azul2:#0B2D68;--claro:#E8F4FF;--texto:#0B2D68;--suave:#486581;--verde:#18b26b}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#F2F8FF}
 .wrap{max-width:520px;margin:0 auto;padding:16px 18px 40px}body{overflow-x:clip}
 .barra-topo{position:sticky;top:0;z-index:40;background:rgba(244,248,255,.97);padding:8px 0;margin:-8px 0 6px}
 .barra-topo a{display:block;text-align:center;padding:11px;border-radius:12px;background:var(--azul2);color:#fff;font-weight:800;font-size:.92rem;text-decoration:none}
@@ -16,7 +16,7 @@ h1{font-size:1.35rem;color:var(--azul2)}.sub{color:var(--suave);font-size:.92rem
 .acoes{display:flex;gap:10px;margin:14px 0}.acoes button{flex:1;padding:12px;border-radius:14px;border:2px solid var(--azul);background:#fff;color:var(--azul);font-weight:800;font-size:.95rem;cursor:pointer}
 .acoes button.primario{background:var(--azul);color:#fff}
 .palco{background:linear-gradient(180deg,var(--claro),#fff);border-radius:24px;padding:18px 14px 16px;text-align:center;box-shadow:0 10px 30px rgba(10,60,140,.10)}
-.balao{background:#fff;border:2px solid #cfe4ff;border-radius:18px;padding:10px 14px;font-weight:700;color:var(--azul2);min-height:48px;display:flex;align-items:center;justify-content:center}
+.balao{background:#fff;border:2px solid #BFE0FF;border-radius:18px;padding:10px 14px;font-weight:700;color:var(--azul2);min-height:48px;display:flex;align-items:center;justify-content:center}
 .vini-wrap{position:relative;width:min(320px,84vw);margin:6px auto 0}
 .vini-float{animation:flutua 3.4s ease-in-out infinite;will-change:transform}
 @keyframes flutua{0%,100%{transform:translateY(4px)}50%{transform:translateY(-10px)}}
@@ -25,7 +25,7 @@ h1{font-size:1.35rem;color:var(--azul2)}.sub{color:var(--suave);font-size:.92rem
  mask-image:radial-gradient(ellipse 74% 72% at 50% 47%,#000 58%,transparent 76%)}
 .sombra{width:52%;height:20px;margin:-14px auto 2px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,50,120,.38),transparent 68%);animation:sombra 3.4s ease-in-out infinite}
 @keyframes sombra{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.72);opacity:.45}}
-.pill-nova{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;background:#0a2f6e;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 10px 26px rgba(6,30,70,.35);cursor:pointer;font:inherit}
+.pill-nova{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;background:#0B2D68;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 10px 26px rgba(6,30,70,.35);cursor:pointer;font:inherit}
 .status{font-weight:900;color:var(--azul2);margin-top:10px;font-size:1.05rem}
 .numeros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
 .num{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(10,60,140,.07)}
@@ -41,7 +41,7 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 .msg{max-width:82%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.45}
 .msg.cliente{background:#fff;margin-right:auto;border-bottom-left-radius:4px}
 .msg.vini{background:#d9f8c4;margin-left:auto;border-bottom-right-radius:4px}
-.aviso{display:none;background:#0a2f6e;color:#fff;border-radius:16px;padding:13px 15px;margin:12px 0;font-weight:700}
+.aviso{display:none;background:#0B2D68;color:#fff;border-radius:16px;padding:13px 15px;margin:12px 0;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
 .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(10,60,140,.07);margin:10px 0}
@@ -62,7 +62,7 @@ h2{color:var(--azul2);font-size:1.1rem;margin:18px 0 10px}
 .preench{height:100%;background:linear-gradient(90deg,var(--azul),#18b26b);border-radius:999px;transition:width .6s ease;min-width:4px}
 .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label.campo{display:block;font-size:.82rem;font-weight:800;color:var(--suave)}
-label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border:2px solid #cfe4ff;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff}
+label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border:2px solid #BFE0FF;border-radius:12px;font:inherit;font-weight:700;color:var(--azul2);background:#fbfdff}
 .ticket{font-size:1.7rem;font-weight:900;color:var(--azul2)}
 .vend{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e6eef8}
 .vend .info{flex:1}.vend b{color:var(--azul2);display:block}.vend small{color:var(--suave);font-weight:700}
@@ -82,14 +82,14 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 
 /* ===== botões glossy 3D (mesmo padrão da home ?v=29) ===== */
 .g3d{border-radius:999px!important;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;text-shadow:0 1px 2px rgba(0,30,80,.35)}
-.g3d-p{background:linear-gradient(180deg,#4da3ff 0%,#1a74e8 45%,#0b5ed7 60%,#084fae 100%);color:#fff!important;border:1px solid #084fae!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,40,110,.35),0 6px 0 #063a7d,0 14px 26px rgba(11,94,215,.30)}
+.g3d-p{background:linear-gradient(180deg,#33A1FF 0%,#007BFF 45%,#007BFF 60%,#0B2D68 100%);color:#fff!important;border:1px solid #0B2D68!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,40,110,.35),0 6px 0 #082452,0 14px 26px rgba(11,94,215,.30)}
 .g3d-p:hover{filter:brightness(1.06)}
-.g3d-p:active{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,40,110,.3),0 1px 0 #063a7d,0 6px 14px rgba(11,94,215,.28)}
+.g3d-p:active{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,40,110,.3),0 1px 0 #082452,0 6px 14px rgba(11,94,215,.28)}
 .g3d-v{background:linear-gradient(180deg,#3ed68d 0%,#1cb96e 45%,#18b26b 60%,#0e8a50 100%);color:#fff!important;border:1px solid #0e8a50!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,80,45,.35),0 6px 0 #076038,0 14px 26px rgba(24,178,107,.30)}
 .g3d-v:hover{filter:brightness(1.05)}
 .g3d-v:active{transform:translateY(5px);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 1px 0 #076038,0 6px 14px rgba(24,178,107,.28)}
-.g3d-c{background:linear-gradient(180deg,#ffffff 0%,#eaf3ff 100%);color:var(--azul)!important;border:2px solid var(--azul)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #b9d4f5,0 10px 20px rgba(11,94,215,.16);text-shadow:none}
-.g3d-c:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 1px 0 #b9d4f5,0 5px 12px rgba(11,94,215,.14)}
+.g3d-c{background:linear-gradient(180deg,#ffffff 0%,#E8F4FF 100%);color:var(--azul)!important;border:2px solid var(--azul)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 4px 0 #9CCBFF,0 10px 20px rgba(11,94,215,.16);text-shadow:none}
+.g3d-c:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.9),0 1px 0 #9CCBFF,0 5px 12px rgba(11,94,215,.14)}
 
 /* ===== quadro de pedidos (modelo das grandes plataformas de delivery) ===== */
 .ped-festa{display:none;background:linear-gradient(180deg,#3ed68d,#18b26b);color:#fff;font-weight:900;text-align:center;border-radius:16px;padding:12px;margin:0 2px 10px;box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 8px 20px rgba(24,178,107,.35);font-size:1rem}
@@ -115,18 +115,20 @@ label.campo input,.vend-form input{width:100%;margin-top:5px;padding:11px;border
 .vini-flut{position:fixed;right:14px;bottom:16px;z-index:45;display:flex;flex-direction:column;align-items:center;gap:5px;transition:bottom .3s ease}
 .vini-flut.acima{bottom:88px}
 .vini-flut .vf-bolha{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
-.vini-flut video{border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 10px 26px rgba(10,60,140,.35);display:block;background:#eaf3ff;animation:flutua 3s ease-in-out infinite;transition:width .25s ease,height .25s ease}
+.vini-flut video{border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 10px 26px rgba(10,60,140,.35);display:block;background:#E8F4FF;animation:flutua 3s ease-in-out infinite;transition:width .25s ease,height .25s ease}
 .vini-flut.tam-p video{width:58px;height:58px}
 .vini-flut.tam-m video{width:96px;height:96px}
 .vini-flut.tam-g video{width:140px;height:140px}
 @media(min-width:900px){.vini-flut.tam-m video{width:128px;height:128px}.vini-flut.tam-g video{width:188px;height:188px}}
-.vini-flut .vf-status{background:#0a2f6e;color:#fff;font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(6,30,70,.3);max-width:210px;text-align:center;line-height:1.3}
+.vini-flut .vf-status{background:#0B2D68;color:#fff;font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(6,30,70,.3);max-width:210px;text-align:center;line-height:1.3}
 .vini-flut.tam-p .vf-status{display:none}
 .vini-flut .vf-btns{display:flex;gap:6px}
 .vini-flut .vf-btns button{width:34px;height:34px;border-radius:50%;border:2px solid var(--azul);background:#fff;color:var(--azul);font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(11,94,215,.22);line-height:1;font-family:inherit}
 .vini-flut .vf-btns button:active{transform:scale(.9)}
 @media(prefers-reduced-motion:reduce){.vini-flut video{animation:none}}
-</style></head><body><main class="wrap">
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head><body>
+<div style="display:flex;align-items:center;gap:9px;max-width:520px;margin:0 auto;padding:14px 18px 2px"><img src="../logo-simbolo.svg" alt="Logomarca Vini" width="36" height="36"><div style="font-weight:800;color:#0B2D68;font-size:1.08rem;letter-spacing:-.02em">Vini <span style="color:#007BFF;font-weight:700;font-size:.85rem">· Meu Funcionário Virtual</span></div></div><main class="wrap">
 <div class="barra-topo"><a class="g3d g3d-p" href="../">🏠 Página principal</a></div>
 <div class="demo-grande">🧪 MODO DEMONSTRAÇÃO — vendas, estoque e conversas aqui são de exemplo. Na sua loja, são os seus dados de verdade.</div>
 <div class="topo"><div><h1>Olá, Luis 👋</h1><p class="sub"><span class="dot" id="dot"></span><span id="subTopo">Seu Vini está trabalhando</span></p></div><span class="demo">MODO DEMONSTRAÇÃO</span></div>
@@ -606,7 +608,7 @@ function renderVendas(){
   var valsCal=metasDoMes(metas.mensal,hoje);
   valsCal.forEach(function(vv,dd){
     var ehHoje=dd+1===hoje.getDate();
-    cal+='<div style="text-align:center;padding:5px 1px;border-radius:8px;'+(ehHoje?'background:#0b5ed7;color:#fff;font-weight:800':'background:#eef4ff')+'"><div>'+(dd+1)+'</div><div style="font-size:.62rem">'+(vv?('R$ '+Math.round(vv).toLocaleString('pt-BR')):'—')+'</div></div>';
+    cal+='<div style="text-align:center;padding:5px 1px;border-radius:8px;'+(ehHoje?'background:#007BFF;color:#fff;font-weight:800':'background:#eef4ff')+'"><div>'+(dd+1)+'</div><div style="font-size:.62rem">'+(vv?('R$ '+Math.round(vv).toLocaleString('pt-BR')):'—')+'</div></div>';
   });
   document.getElementById('calendarioMes').innerHTML=cal;
   var valoresMes=metasDoMes(metas.mensal,hoje);
