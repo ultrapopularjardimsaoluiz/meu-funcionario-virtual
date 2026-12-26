@@ -52,12 +52,16 @@ function itensValidos(brutos) {
   }
   return out.length ? out : null;
 }
-function totais(itens) {
+function totais(itens, entrega) {
   const subtotal = itens.reduce((a, i) => a + Math.round(i.preco * 100) * i.qtd, 0);
   /* Pedido SÓ de entrada do exclusivo (EXC50/EXC100): sem frete — é
-     sinal de encomenda; o restante (e a entrega) acerta na entrega. */
+     sinal de encomenda; o restante (e a entrega) acerta na entrega.
+     Retirada / combinar com a loja (entrega === false): sem frete.
+     Entrega em casa: frete FIXO de R$ 15 abaixo de R$ 299 e grátis a
+     partir de R$ 299 (decisão do Luis, 26/12 — nada de tabela por CEP).
+     totais(itens) sem o 2º argumento = entrega em casa (padrão). */
   const soEntrada = itens.length > 0 && itens.every((i) => i.cod === "EXC50" || i.cod === "EXC100");
-  const frete = soEntrada || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
+  const frete = entrega === false || soEntrada || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
   return { subtotalCents: subtotal, freteCents: frete, totalCents: subtotal + frete };
 }
 
@@ -90,7 +94,8 @@ function numeroPedido(pid) {
 function tokenDoPedido(p) {
   return assinar({
     v: 1, pid: p.pid, itens: p.itens, totalCents: p.totalCents,
-    nome: p.nome, endereco: p.endereco, status: p.status, criadoEm: p.criadoEm,
+    nome: p.nome, endereco: p.endereco, entrega: p.entrega !== false,
+    status: p.status, criadoEm: p.criadoEm,
   });
 }
 /* Confere no Mercado Pago e devolve o pedido com o status atualizado.
@@ -112,7 +117,8 @@ function visaoPublica(p) {
   return {
     numero: numeroPedido(p.pid),
     itens: p.itens, totalCents: p.totalCents,
-    nome: p.nome, endereco: p.endereco, status: p.status, criadoEm: p.criadoEm,
+    nome: p.nome, endereco: p.endereco, entrega: p.entrega !== false,
+    status: p.status, criadoEm: p.criadoEm,
   };
 }
 
