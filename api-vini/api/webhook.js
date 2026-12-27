@@ -4,6 +4,11 @@
 //        (./_vini.js, modo demonstração) e devolve pelo Graph API.
 // Env vars (Vercel): OPENROUTER_API_KEY (já existe), WHATSAPP_TOKEN,
 // WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN. Nenhum segredo no código.
+// DIAGNÓSTICO 27/12/2026 (sessão do token): adicionados logs de depuração —
+// (a) no POST: quantas mensagens/statuses vieram em cada payload;
+// (b) no envio: imprime o corpo INTEIRO da resposta da Meta (inclui o
+// messages[0].id do envio aceito) e marca explicitamente "FALHOU" quando
+// a Meta aceita (HTTP 200) mas não devolve id de mensagem.
 const { gerarResposta } = require('./_vini');
 
 const GRAPH_VERSAO = 'v27.0';
@@ -64,8 +69,17 @@ async function enviarWhatsApp(para, texto) {
       return false;
     }
     const corpo = await r.text().catch(() => '');
-    console.log('[webhook] ENVIO RESPOSTA META: ' + corpo.slice(0, 300));
-    return true;
+    console.log('[webhook] ENVIO RESPOSTA META (corpo inteiro): ' + corpo);
+    // Diagnóstico: HTTP 200 sem messages[0].id = a Meta "aceitou" o POST mas
+    // não gerou mensagem nenhuma (aceite vazio) — deixar isso gritante no log.
+    let idEnvio = null;
+    try { const j = JSON.parse(corpo); idEnvio = j && j.messages && j.messages[0] && j.messages[0].id; } catch (e) { /* corpo não-JSON */ }
+    if (idEnvio) {
+      console.log('[webhook] ENVIO OK id=' + idEnvio + ' para=' + para);
+    } else {
+      console.error('[webhook] FALHOU: Meta respondeu HTTP ' + r.status + ' mas SEM id de mensagem — corpo: ' + corpo.slice(0, 500));
+    }
+    return !!idEnvio;
   } catch (e) {
     console.error('[webhook] Falha ao enviar pelo Graph API:', e && e.message);
     return false;
@@ -130,8 +144,15 @@ module.exports = async (req, res) => {
       const changes = Array.isArray(entry && entry.changes) ? entry.changes : [];
       for (const change of changes) {
         const value = (change && change.value) || {};
-        // value.statuses (enviada/entregue/lida) é ignorado de propósito.
         const mensagens = Array.isArray(value.messages) ? value.messages : [];
+        const statuses = Array.isArray(value.statuses) ? value.statuses : [];
+        // Diagnóstico 27/12: loga TODO payload que chega — inclusive os só de
+        // statuses (entregue/lida/erro das NOSSAS respostas), que antes eram
+        // ignorados em silêncio e escondiam falhas de entrega da Meta.
+        console.log('[webhook] POST recebido: field=' + (change && change.field) + ' mensagens=' + mensagens.length + ' statuses=' + statuses.length);
+        for (const st of statuses) {
+          console.log('[webhook] STATUS: ' + JSON.stringify(st).slice(0, 600));
+        }
         for (const msg of mensagens) {
           try {
             if (!msg || msg.type !== 'text' || !msg.from || !msg.text || !msg.text.body) continue;
