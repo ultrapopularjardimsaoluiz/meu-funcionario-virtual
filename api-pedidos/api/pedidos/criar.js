@@ -102,7 +102,7 @@ module.exports = async function handler(req, res) {
     if (endInvalido) return sendJson(res, 400, { erro: "Endereço de entrega: " + endInvalido });
   }
 
-  const { subtotalCents, freteCents, totalCents } = totais(itens, entrega);
+  const { subtotalCents, freteCents, totalCents, descontoParCents } = totais(itens, entrega);
   const externalReference = "inspired_pedido_" + crypto.randomBytes(12).toString("hex");
   const itensTxt = itens.map((i) => i.cod + "×" + i.qtd).join(", ");
 
@@ -130,7 +130,7 @@ module.exports = async function handler(req, res) {
       numero: numeroPedido(pedido.pid),
       token: tokenDoPedido(pedido),
       qr_code: charge.qr_code, qr_code_base64: charge.qr_code_base64,
-      subtotalCents, freteCents, totalCents, entrega,
+      subtotalCents, freteCents, totalCents, descontoParCents, entrega,
     });
   } catch (err) {
     if (err instanceof PixNeedsAddressError)

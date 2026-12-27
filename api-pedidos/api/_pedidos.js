@@ -10,6 +10,11 @@
      bases + regra do premium (ver KIT_BASES abaixo) — nunca vem valor
      do cliente. Complementos do montador NÃO têm preço e NÃO entram
      na compra pelo site (a loja confirma no WhatsApp).
+   - Oferta do PAR DE CLÁSSICOS (decisão do Luis, 27/12/2026):
+     levando 2 ou mais clássicos (R$ 120), cada par sai por R$ 199
+     (economia de R$ 41 por par) — ver a seção da oferta abaixo e
+     totais(). Premium NÃO entra (par premium de R$ 225 é acerto
+     manual no WhatsApp).
    - Frete: grátis a partir de R$ 299; abaixo, taxa fixa de R$ 15
      (regra simples v1 — o site já dizia "frete calculado no atendimento";
      aqui o cálculo é a taxa fixa, mostrada antes de pagar).
@@ -157,6 +162,35 @@ const KIT_BASES = {
   copo100:   { nome: "Kit 100ml + copo térmico exclusivo", preco: 239.9 },
 };
 const KIT_PREMIUM = { N95: true, N105: true, N99: true, N90: true, N107: true };
+
+/* ===== Oferta do PAR DE CLÁSSICOS (decisão do Luis, 27/12/2026) =====
+   Clássico = perfume Nxx de R$ 120 — todos MENOS os premium (N95,
+   N105, N99, N90, N107 = conjunto KIT_PREMIUM acima). A contagem soma
+   as unidades clássicas do pedido INTEIRO: códigos diferentes contam
+   juntos ("monte o seu par"). A cada PAR (2 un), o par sai por
+   R$ 199 em vez de R$ 240 — economia de R$ 41 por par; a unidade
+   ímpar que sobrar paga os R$ 120 cheios. Ex.: 2 → 199; 3 → 319;
+   4 → 398. Premium NÃO tem desconto de par aqui (o par premium de
+   R$ 225 é acerto manual no WhatsApp — o Vini não promete 225 no Pix
+   do site). KITM, EXC50/EXC100, VALE120/VALE180 e BS NÃO contam como
+   clássico. Forma de aplicar (a menos invasiva): o item guarda o
+   preço CHEIO (R$ 120) no token do pedido e o desconto entra como
+   AJUSTE no subtotal dentro de totais() — o total (token, resumo do
+   cliente e painel) sai correto e totais() devolve descontoParCents
+   pra exibição ("Par de clássicos: −R$ 41"). O frete é calculado
+   sobre o subtotal JÁ com o desconto. */
+const CLASSICO_CENTS = 12000;                    /* R$ 120 a unidade */
+const PAR_CLASSICO_CENTS = 19900;                /* R$ 199 o par */
+const DESCONTO_PAR_CENTS = 2 * CLASSICO_CENTS - PAR_CLASSICO_CENTS; /* R$ 41 */
+function ehClassico(cod) {
+  return /^N\d+$/.test(cod) && !KIT_PREMIUM[cod] && !!CATALOGO[cod]
+    && Math.round(CATALOGO[cod].preco * 100) === CLASSICO_CENTS;
+}
+function descontoParClassicos(itens) {
+  const qtd = (itens || []).reduce((a, i) => a + (ehClassico(i.cod) ? (i.qtd || 0) : 0), 0);
+  return Math.floor(qtd / 2) * DESCONTO_PAR_CENTS;
+}
+
 const FRETE_CENTS = 1500;
 const FRETE_GRATIS_CENTS = 29900;
 const STATUS_ORDEM = ["aguardando_pagamento", "pago", "separando", "concluido", "cancelado"];
@@ -197,7 +231,14 @@ function itensValidos(brutos) {
   return out.length ? out : null;
 }
 function totais(itens, entrega) {
-  const subtotal = itens.reduce((a, i) => a + Math.round(i.preco * 100) * i.qtd, 0);
+  const bruto = itens.reduce((a, i) => a + Math.round(i.preco * 100) * i.qtd, 0);
+  /* Oferta do par de clássicos: o desconto (R$ 41 por par de
+     clássicos, ver a seção da oferta) sai do subtotal ANTES do frete —
+     o corte dos R$ 299 do frete grátis vale sobre o valor já com o
+     desconto. subtotalCents devolvido é o LÍQUIDO (bruto − desconto);
+     descontoParCents vai junto só pra exibição. */
+  const descontoParCents = descontoParClassicos(itens);
+  const subtotal = bruto - descontoParCents;
   /* Pedido SÓ de entrada do exclusivo (EXC50/EXC100) ou SÓ de
      vale-presente (VALE120/VALE180): sem frete — entrada é sinal de
      encomenda (o restante e a entrega acertam na entrega) e vale é um
@@ -209,7 +250,7 @@ function totais(itens, entrega) {
      totais(itens) sem o 2º argumento = entrega em casa (padrão). */
   const soSemFrete = itens.length > 0 && itens.every((i) => /^(EXC50|EXC100|VALE120|VALE180)$/.test(i.cod));
   const frete = entrega === false || soSemFrete || subtotal >= FRETE_GRATIS_CENTS ? 0 : FRETE_CENTS;
-  return { subtotalCents: subtotal, freteCents: frete, totalCents: subtotal + frete };
+  return { subtotalCents: subtotal, freteCents: frete, totalCents: subtotal + frete, descontoParCents };
 }
 
 /* ---------- token do pedido (HMAC) ---------- */
@@ -271,6 +312,8 @@ function visaoPublica(p) {
 
 module.exports = {
   CATALOGO, KIT_BASES, KIT_PREMIUM, FRETE_CENTS, FRETE_GRATIS_CENTS, STATUS_ORDEM,
+  CLASSICO_CENTS, PAR_CLASSICO_CENTS, DESCONTO_PAR_CENTS,
+  ehClassico, descontoParClassicos,
   itensValidos, totais, lerToken, tokenDoPedido, numeroPedido,
   sincronizar, visaoPublica,
 };
