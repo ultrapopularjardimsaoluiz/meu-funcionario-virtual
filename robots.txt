@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /painel/
+Disallow: /acesso/
+
+Sitemap: https://meufuncionariovirtual.com.br/sitemap.xml
