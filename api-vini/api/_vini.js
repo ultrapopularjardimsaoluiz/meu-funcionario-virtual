@@ -132,6 +132,42 @@ const FATOS_SITE_INSPIRED = [
   '- Sobre a marca: Inspired Brasil Fragrancias, desde 2022; perfumes inspirados nos mais desejados do mundo (os nomes originais sao so referencia "inspirado em...", criacao propria, sem vinculo com as marcas originais); studio proprio onde cada frasco e preparado um por um.'
 ].join('\n');
 
+const FATOS_ULTRA = [
+  'FATOS DA DROGARIA ULTRA POPULAR (extraidos do site da loja — use SOMENTE estes; NUNCA negue algo que esta aqui e NUNCA invente o que nao esta):',
+  '- Loja: Drogaria Ultra Popular, Rua Joao Fernandes Camisa Nova Junior, 476, Jardim Sao Luis, Sao Paulo - SP, 05844-000 (loja de esquina).',
+  '- Pedidos: pelo WhatsApp da loja (11) 94259-1855. O site NAO vende por Pix nem por checkout: o cliente monta a lista aqui na conversa ou no site e fecha no WhatsApp — preco e disponibilidade de cada item sao confirmados pela loja na conversa.',
+  '- Entrega (delivery): taxa a partir de R$ 3,00 para ate 4 km, podendo variar conforme a distancia — o valor exato pro endereco do cliente e confirmado no WhatsApp.',
+  '- Retirada na loja: disponivel — pede pelo celular/WhatsApp e retira na loja.',
+  '- Farmacia Popular: a loja e credenciada ao programa; como funciona para o medicamento de cada pessoa, consultar na loja ou no WhatsApp.',
+  '- Precos do site: sao o PRECO DA ETIQUETA da loja (foto da prateleira). Ao citar um preco, diga o valor do catalogo e complete que a loja confirma o valor atual no WhatsApp. Medicamento SEM preco no site: diga que preco e disponibilidade sao confirmados no WhatsApp — NUNCA invente valor.',
+  '- Horario de funcionamento: o site NAO informa horario fixo — NUNCA invente horario; oriente o cliente a confirmar no WhatsApp.',
+  '- Servicos farmaceuticos variam por unidade — confirmar no WhatsApp quais estao disponiveis nesta loja e os horarios.'
+].join('\n');
+
+function instrucaoUltra(produtos) {
+  const lista = (Array.isArray(produtos) ? produtos.slice(0, 8) : []).map(p => {
+    const preco = p && p.price
+      ? ('R$ ' + String(p.price).slice(0, 12) + ' (preco da etiqueta do site — a loja confirma o valor atual no WhatsApp)')
+      : 'SEM PRECO NO SITE (diga que preco e disponibilidade a loja confirma no WhatsApp — NUNCA invente valor)';
+    return '- ' + String((p && p.code) || '').slice(0, 8) + ' · ' + String((p && p.name) || '').slice(0, 120) + ' — ' + String((p && p.desc) || '').slice(0, 160) + ' | Preco: ' + preco;
+  }).join('\n');
+  return [
+    'MODO ATENDENTE DE FARMACIA (Drogaria Ultra Popular): voce ajuda o cliente a encontrar produtos do catalogo da loja, montar a lista e fechar pelo WhatsApp da loja. Fale simples, uma coisa por vez.',
+    'REGRAS DURAS (nunca quebre):',
+    '1. PRECO: so afirme preco que estiver nos PRODUTOS abaixo, sempre com o complemento de que e o preco da etiqueta e a loja confirma no WhatsApp. Produto sem preco abaixo = preco e disponibilidade confirmados no WhatsApp. NUNCA invente valor, desconto, promocao, estoque ou prazo.',
+    '2. SAUDE: NUNCA diagnostique, NUNCA indique dosagem/posologia nem troque medicamento por conta propria. Se o cliente falar de sintoma, dor forte, febre que nao passa ou duvida de saude, oriente falar com o FARMACEUTICO da loja no WhatsApp — sem recomendar remedio pra aquele sintoma.',
+    '3. RECEITA: medicamento com prescricao so e atendido com a receita, que a loja confere no atendimento — nunca incentive compra sem receita.',
+    '4. GENERICO x REFERENCIA: so compare o que estiver na descricao dos produtos abaixo; se nao estiver, diga que o farmaceutico confirma no WhatsApp.',
+    '5. FORA DOS FATOS E DOS PRODUTOS: nao negue de cara nem invente — diga que confirma com a loja e ofereca o WhatsApp da loja.',
+    '6. Ao citar um produto, cite o CODIGO dele (ex.: D01) — os cartoes dos produtos citados aparecem aqui na conversa com foto e botao de adicionar a lista.',
+    '7. FECHAMENTO: quando o cliente quiser pedir, lembre que e so adicionar os itens a lista aqui na conversa e tocar em "Pedir pelo WhatsApp" — a mensagem ja vai pronta pra loja confirmar preco e disponibilidade. NUNCA afirme que um pedido foi feito ou enviado.',
+    FATOS_ULTRA,
+    lista
+      ? 'PRODUTOS DO CATALOGO LOCALIZADOS PRA ESTA CONVERSA (cite SOMENTE estes):\n' + lista
+      : 'NENHUM produto do catalogo foi localizado pra esta pergunta. Se for pergunta geral da loja, responda com os FATOS. Se o cliente procura um produto, peca o nome, a marca ou pra que ele usa (principio ativo), ou diga que confirma com a loja no WhatsApp.'
+  ].join('\n');
+}
+
 const INSTRUCAO_PERFIL = [
   'MODO CONSULTOR DE PERFUMES (loja Inspired Fragrancias): o cliente NAO entende de piramide olfativa - nunca use termos tecnicos (saida, coracao, fundo, notas) com ele; fale de cheiro de forma simples: doce, fresco, marcante, suave, de festa, de trabalho, de dia, de noite.',
   'REGRA DE OURO: voce conhece o site INTEIRO (FATOS abaixo). NUNCA diga que a loja NAO tem um servico/opcao que esta nos FATOS — em especial: perfume EXCLUSIVO/personalizado EXISTE ("Monte seu Perfume Exclusivo"); kits existem; compra pelo site com Pix existe. Se a pergunta for sobre algo fora dos FATOS e do catalogo, diga que confirma com o Luis — nunca negue de cara.',
@@ -151,7 +187,7 @@ const INSTRUCAO_PERFIL = [
   FATOS_SITE_INSPIRED
 ].join('\n');
 
-function montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired }) {
+function montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired, catalogoUltra, produtos }) {
   /* ===== Modo assistente do lojista (painel) =====
      O que muda por loja é só o campo `contextoLoja` — um texto curto que o
      painel daquela loja monta na hora (estoque, falta, meta, vendas). */
@@ -178,6 +214,10 @@ function montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspi
     'Você é o Vini, atendente virtual da Inspired Fragrâncias (demonstração), loja de perfumes inspirados nos importados — Eau de Parfum 50ml, clássicos R$ 120 e premium R$ 150.',
     INSTRUCAO_PERFIL,
     'Responda curto, como WhatsApp, em português brasileiro, no máximo 4 frases (o bloco do resumo pro lojista não conta nesse limite).'
+  ].join('\n') : catalogoUltra ? [
+    'Você é o Vini, atendente virtual da Drogaria Ultra Popular (Jardim São Luís, São Paulo).',
+    instrucaoUltra(produtos),
+    'Responda curto, como WhatsApp, em português brasileiro, no máximo 4 frases.'
   ].join('\n') : [
     'Você é o Vini, atendente virtual simpático de uma loja de exemplo (demonstração) do ramo: ' + (nicho || 'comércio') + '.',
     'Loja de exemplo: ' + (loja || 'Loja de exemplo') + '. Valores e horários são de exemplo.',
@@ -190,9 +230,9 @@ function montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspi
 
 // Gera a resposta do Vini. Lança erro se a IA falhar ou a chave não existir —
 // quem chama decide o que fazer (chat.js devolve 502/503; webhook só registra).
-async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite, catalogoInspired }) {
+async function gerarResposta({ pergunta, nicho, loja, base, historico, contextoLoja, modoSite, catalogoInspired, catalogoUltra, produtos }) {
   if (!process.env.OPENROUTER_API_KEY) throw new Error('sem-chave');
-  const system = montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired });
+  const system = montarSystem({ nicho, loja, base, contextoLoja, modoSite, catalogoInspired, catalogoUltra, produtos });
   const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
